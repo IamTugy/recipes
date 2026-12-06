@@ -1,0 +1,41 @@
+# A small merge queue on top of GitHub's auto-merge (the native merge queue needs an organization-owned repo).
+# Branch protection requires `verify` on a branch that is up to date with `main`, so each PR is checked against the
+# `main` it will land on. When `main` moves, this brings every PR that has auto-merge turned on up to date and re-runs
+# Verify on it; auto-merge then lands whichever passes first, and the next push to `main` starts this again.
+name: Merge queue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: merge-queue
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Bring queued pull requests up to date and re-verify them
+        run: |
+          gh pr list --state open --limit 100 \
+            --json number,headRefName,isDraft,autoMergeRequest,mergeStateStatus,isCrossRepository \
+            --jq '.[] | select(.autoMergeRequest != null and (.isDraft | not) and (.isCrossRepository | not) and .mergeStateStatus == "BEHIND") | "\(.number) \(.headRefName)"' |
+          while read -r number branch; do
+            echo "Updating #$number ($branch)"
+            if gh pr update-branch "$number"; then
+              gh workflow run verify.yml --ref "$branch"
+            else
+              gh pr comment "$number" --body "The merge queue could not bring this branch up to date with \`main\` (likely a conflict). Merge \`main\` into it to rejoin the queue."
+            fi
+          done
