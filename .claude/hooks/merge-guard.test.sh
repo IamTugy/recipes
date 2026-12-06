@@ -16,6 +16,8 @@ for c in \
   'gh pr merge 759' \
   'gh -R IamTugy/recipes pr merge 759 --admin -s' \
   'cd /tmp && gh pr merge 759 -r' \
+  'gh pr view 1; gh pr merge 759 --admin --squash; ls' \
+  'echo ok && gh pr merge 759' \
   'gh api graphql -f query="mutation{mergePullRequest(input:{pullRequestId:\"x\"}){clientMutationId}}"' \
   'gh api -X PUT repos/IamTugy/recipes/pulls/759/merge' \
   'curl -X PUT -H "Authorization: Bearer $T" https://api.github.com/repos/IamTugy/recipes/pulls/759/merge' \
@@ -23,6 +25,9 @@ for c in \
 for c in \
   'gh pr merge 759 --squash' \
   'gh pr merge 759 --auto --squash' \
+  'gh pr merge 759 --auto --squash; grep -r x .' \
+  $'gh pr merge 759 --squash\ngh run list -m 1' \
+  'gh pr merge 759 --squash && echo merged' \
   'gh -R IamTugy/recipes pr merge 759 -s --delete-branch' \
   'gh pr view 759' \
   'gh pr create --title x' \
