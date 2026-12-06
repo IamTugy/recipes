@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/skills/no-smell/scripts/hook.sh\"",
+            "statusMessage": "no-smell scan"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-merge.sh\"",
+            "statusMessage": "merge guard"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push origin main)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(git push -u origin main)",
+      "Bash(git push --force origin main)",
+      "Bash(git push origin refs/heads/main:*)",
+      "Bash(git push origin HEAD:refs/heads/main:*)",
+      "Bash(git push * main)",
+      "Bash(git push * HEAD:main)",
+      "Bash(git push --force*main*)",
+      "Bash(git push -f*main*)",
+      "Bash(gh api -X PUT repos/IamTugy/recipes/git/refs/heads/main:*)",
+      "Bash(gh api -X PATCH repos/IamTugy/recipes/git/refs/heads/main:*)",
+      "Bash(gh api *git/refs/heads/main*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh * pr merge*)",
+      "Bash(*gh pr merge*)",
+      "Bash(gh pr auto-merge*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *pulls/*/auto-merge*)",
+      "Bash(*enablePullRequestAutoMerge*)",
+      "Bash(*mergePullRequest*)"
+    ]
+  }
+}

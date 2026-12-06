@@ -29,6 +29,11 @@ jobs:
         run: pnpm lint:hooks
       - name: Build
         run: pnpm build
+      - name: Agent hooks and the no-smell scanner
+        run: |
+          bash .claude/hooks/block-merge.test.sh
+          bash .claude/skills/no-smell/tests/run.sh
+          pnpm check:pr-body --body-file <(pnpm --silent pr:draft | sed 's/TODO[^|]*/done/g') >/dev/null
 
   api:
     runs-on: ubuntu-24.04-arm
