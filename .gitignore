@@ -22,7 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-public/images/*.jpg
+apps/app/public/images/*.jpg
 
 # Feature-request worker scratch worktrees
 .worktrees/

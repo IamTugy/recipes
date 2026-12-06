@@ -1,7 +1,7 @@
 # Recipes App
 
-NestJS API in `api/`, React/Vite frontend in `src/`, MCP server in `mcp/`, MongoDB, Clerk auth. Deploys via GitHub
-Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
+pnpm workspace: React/Vite web app in `apps/app/`, NestJS API in `api/`, MCP server in `mcp/` (both still on npm
+until they move to `apps/`). MongoDB, Clerk auth. Deploys via GitHub Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
 setup this app runs on).
 
 The app is moving to a new stack in small PRs: **`docs/plans/app-stack.md`** (Tauri 2 for Android phone and tablet,
