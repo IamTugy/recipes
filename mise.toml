@@ -9,3 +9,6 @@ minimum_release_age = "7d"
 node = "24.14.0"
 pnpm = "10.30.3"
 gh = "2.102.0"
+# The no-smell scan (`pnpm smell`) and the Claude hooks.
+ripgrep = "14.1.1"
+jq = "1.8.1"
