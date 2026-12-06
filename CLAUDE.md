@@ -11,8 +11,10 @@ extend a legacy pattern the plan replaces.
 ## Rules
 
 - **Ship through `pnpm pr:open`** (the `ship-a-change` skill). `main` is protected: it moves only through PRs that pass
-  the `verify` check on an up-to-date branch, and every merge deploys. Never push to `main` and never merge by hand
-  (`gh pr merge`); `.claude/hooks/block-merge.sh` refuses it.
+  the `verify` check on an up-to-date branch, and every merge deploys. Never push to `main`.
+- **Merge your own PRs as soon as Verify is green, without asking** (owner, 2026-12-06): squash only,
+  `gh pr merge <pr> --squash` (or `--auto --squash`). A PR isn't done until it's merged. Never `--admin` (it skips
+  the checks); `.claude/hooks/merge-guard.sh` refuses that and any merge that isn't a squash.
 - **PR titles are Conventional Commits** (`type(scope)!: headline`, at most 60 characters after the colon), and every
   description follows the `describe-a-pr` skill ("For users" first). `pnpm check:pr-body` checks it.
 - **TS work:** invoke the `no-smell` skill and run its scan before saying done. ts-pattern `.exhaustive()` instead of

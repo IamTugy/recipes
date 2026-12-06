@@ -26,9 +26,10 @@ pnpm pr:open --title "feat: <headline>" --body-file /tmp/pr.md
 
 Rerun the same command after a fix; it updates the PR instead of opening a second one.
 
-**After it opens**, nothing to babysit: when `main` moves, the merge queue workflow brings the branch up to date and
-re-runs Verify, and auto-merge lands it once Verify is green. If the queue comments that it hit a conflict, merge
-`origin/main` into the branch, fix it, and rerun `pr:open`.
+**After it opens, merge it yourself as soon as Verify is green, without asking** (owner, 2026-12-06):
+`gh pr merge <pr> --squash` (auto-merge from `pr:open` usually does it first). When `main` moves, the merge queue
+workflow brings the branch up to date and re-runs Verify. If the queue comments that it hit a conflict, merge
+`origin/main` into the branch, fix it, and rerun `pr:open`. A PR isn't done until it's merged.
 
 ## Builds on an open PR?
 
@@ -50,5 +51,5 @@ checks, small enough to read alone.
 Scope is optional and kebab-case (`feat(cook):`); `!` before the colon marks a breaking change. The headline says what
 changed for the user, at most 60 characters, no full stop.
 
-Never push to `main`, force-push it, or merge by hand (`gh pr merge`): that skips Verify, and the
-`.claude/hooks/block-merge.sh` hook refuses it.
+Never push to `main` or force-push it, and never merge around the checks: no `--admin`, no `--merge`/`--rebase` (main
+is squash-only), no API or GraphQL merges. `.claude/hooks/merge-guard.sh` refuses those.
