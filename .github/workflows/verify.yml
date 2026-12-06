@@ -33,7 +33,8 @@ jobs:
         run: |
           bash .claude/hooks/block-merge.test.sh
           bash .claude/skills/no-smell/tests/run.sh
-          pnpm check:pr-body --body-file <(pnpm --silent pr:draft | sed 's/TODO[^|]*/done/g') >/dev/null
+          pnpm --silent pr:draft | sed 's/TODO[^|]*/done/g' > "$RUNNER_TEMP/pr.md"
+          pnpm --silent check:pr-body --body-file "$RUNNER_TEMP/pr.md"
 
   api:
     runs-on: ubuntu-24.04-arm
