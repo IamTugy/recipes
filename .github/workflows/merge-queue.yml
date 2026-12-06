@@ -1,7 +1,8 @@
 # A small merge queue on top of GitHub's auto-merge (the native merge queue needs an organization-owned repo).
 # Branch protection requires `verify` on a branch that is up to date with `main`, so each PR is checked against the
-# `main` it will land on. When `main` moves, this brings every PR that has auto-merge turned on up to date and re-runs
-# Verify on it; auto-merge then lands whichever passes first, and the next push to `main` starts this again.
+# `main` it will land on. When `main` moves (or on demand), this brings every PR with auto-merge on up to date and runs
+# Verify on it when its newest commit has no run yet. Auto-merge then lands whichever passes first, and that push to
+# `main` starts this again.
 name: Merge queue
 
 on:
@@ -29,13 +30,23 @@ jobs:
       - name: Bring queued pull requests up to date and re-verify them
         run: |
           gh pr list --state open --limit 100 \
-            --json number,headRefName,isDraft,autoMergeRequest,mergeStateStatus,isCrossRepository \
-            --jq '.[] | select(.autoMergeRequest != null and (.isDraft | not) and (.isCrossRepository | not) and .mergeStateStatus == "BEHIND") | "\(.number) \(.headRefName)"' |
-          while read -r number branch; do
-            echo "Updating #$number ($branch)"
-            if gh pr update-branch "$number"; then
-              gh workflow run verify.yml --ref "$branch"
-            else
-              gh pr comment "$number" --body "The merge queue could not bring this branch up to date with \`main\` (likely a conflict). Merge \`main\` into it to rejoin the queue."
+            --json number,headRefName,headRefOid,isDraft,autoMergeRequest,isCrossRepository \
+            --jq '.[] | select(.autoMergeRequest != null and (.isDraft | not) and (.isCrossRepository | not)) | "\(.number) \(.headRefName) \(.headRefOid)"' |
+          while read -r number branch sha; do
+            behind=$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .behind_by)
+            if [ "$behind" -gt 0 ]; then
+              echo "#$number ($branch) is $behind behind main: updating"
+              if ! gh pr update-branch "$number"; then
+                gh pr comment "$number" --body "The merge queue could not bring this branch up to date with \`main\` (likely a conflict). Merge \`main\` into it to rejoin the queue."
+                continue
+              fi
+            # statusCheckRollup holds only the results branch protection counts (a PR run's check, or the status a
+            # dispatched run posts), so a dispatched run's own check runs don't make a PR look verified.
+            elif [ "$(gh pr view "$number" --json statusCheckRollup --jq '[.statusCheckRollup[] | select((.name // .context) == "verify")] | length')" -gt 0 ]; then
+              echo "#$number ($branch) is up to date and already verified"
+              continue
             fi
+            # A push made with the workflow token starts no pull_request run, so Verify is started here.
+            echo "#$number ($branch): running Verify"
+            gh workflow run verify.yml --ref "$branch"
           done

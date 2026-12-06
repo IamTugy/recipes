@@ -1,7 +1,8 @@
 # The checks every pull request must pass before it can merge. Branch protection on `main` requires the `verify` job
 # (the last one, which needs all the others), so a new check only has to be added to its `needs`.
 # `workflow_dispatch` lets the merge queue (merge-queue.yml) re-run this on a branch it just brought up to date: a push
-# made with the workflow token does not start `pull_request` runs on its own.
+# made with the workflow token does not start `pull_request` runs on its own. Branch protection ignores check runs from
+# a dispatched run, so that run also posts its result as a `verify` commit status, which protection does count.
 name: Verify
 
 on:
@@ -78,12 +79,22 @@ jobs:
     if: ${{ always() }}
     needs: [web, api, mcp]
     runs-on: ubuntu-latest
+    permissions:
+      statuses: write
     steps:
       - name: Every check passed
         env:
+          GH_TOKEN: ${{ github.token }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo "Results: $RESULTS"
+          state=success
           for result in $RESULTS; do
-            [ "$result" = "success" ] || exit 1
+            [ "$result" = "success" ] || state=failure
           done
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state="$state" -f context=verify -f target_url="$RUN_URL" -f description="Verify (merge queue run)"
+          fi
+          [ "$state" = "success" ]
