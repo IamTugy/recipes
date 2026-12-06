@@ -1,0 +1,7 @@
+packages:
+  - "."
+# Supply-chain safety: pnpm resolves only versions published at least a week ago (in minutes), the same rule as
+# mise.toml's minimum_release_age and renovate.json's minimumReleaseAge.
+minimumReleaseAge: 10080
+onlyBuiltDependencies:
+  - esbuild
