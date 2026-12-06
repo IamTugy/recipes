@@ -1,7 +1,6 @@
 # Plan: rebuild the recipes web and Android app on a new stack
 
-Status: **proposal, step 1 of the migration (no code yet)**. Nothing here starts until the owner answers the open
-decisions at the end.
+Status: **approved 2026-12-06**. The owner's decisions are in §7.
 
 Goal: the website (`recipes.tugy.dev`) and the Android app stop breaking. Get there by moving to one stack and one dev
 process:
@@ -229,14 +228,14 @@ PRs 8 to 16 can run in parallel once 7 lands. 17 to 20 can start after 7 as well
 - **Two-stage deploy:** a green CI on this repo does not mean the cluster runs it. The deploy check verifies the pod's
   image tag after the server-repo workflow.
 
-## 7. Open decisions (for the owner)
+## 7. Decisions (owner, 2026-12-06)
 
-1. Backend: keep the NestJS + Mongo API and add a zod contract (recommended), or move it to an oRPC/Hono server?
-2. Auth: keep Clerk, with Android signing in through the system browser and a deep link (recommended)?
-3. puter.js is not used anywhere (all AI runs through Gemini on the API). Remove it?
-4. Repos: one monorepo in `recipes` and archive `recipes-android` (recommended), or keep two?
-5. Android distribution: Play Store under the existing `dev.tugy.recipes` listing, or sideloaded APK + OTA only?
-6. iOS: later or never? If later, no Android-only plugins without an iOS path.
-7. GitHub settings: turn on auto-merge, protect `main`, and add a merge queue on `IamTugy/recipes`? (All off today.)
-8. Release channels: should phones take every `main` merge over the air (dev channel), or have a stable channel you
-   promote by hand?
+1. **Backend:** keep NestJS + Mongo and add the zod contract (`packages/contract`).
+2. **Auth:** keep Clerk. Android signs in through the system browser and a deep link (PR 18).
+3. **puter.js:** remove it (PR 1).
+4. **Repos:** one monorepo in `recipes`. Archive `recipes-android` once the new app replaces it (PR 21).
+5. **Android distribution:** Play Store under the existing `dev.tugy.recipes` listing, signed with the same key so it
+   updates in place, with over-the-air web updates on top.
+6. **iOS:** later. Keep the code ready for it (no Android-only plugin without an iOS path), but don't build it now.
+7. **GitHub:** turn on auto-merge, protect `main`, add a merge queue and PR checks.
+8. **Release channel:** every merge to `main` goes over the air (dev channel). There is no hand-promoted stable channel.
