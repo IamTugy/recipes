@@ -38,7 +38,7 @@ Checked on 2026-12-06 against `main` (4b5160e): the live site, `/api/health`, a 
 | API | NestJS 10, Mongo (mongoose), Redis, class-validator, 63 jest spec files + e2e | The healthiest part | DTO validation is class-validator, separate from the frontend's `types.ts`, so the two drift silently |
 | MCP | `mcp/` (OAuth + PKCE, wraps the REST API) | Works | Has its own copy of the API's types |
 | i18n | `i18n.ts` (1060 lines, `he` + `en`, RTL) | Works | Untyped key access and hand-written units. Physical left/right classes break RTL in places |
-| Deploy | `.github/workflows/deploy.yaml` → Docker Hub → k3d via the server repo | Works | No checks on PRs at all: tests and a hooks-only lint run **after** merge, on `main`. Images are deployed as `:latest`. Node 20 in the web Dockerfile, 22 in CI |
+| Deploy | `.github/workflows/deploy.yaml` → Docker Hub → k3d via the server repo | Works | No checks on PRs at all: tests and a hooks-only lint run **after** merge, on `main`. Node 20 in the web Dockerfile, 22 in CI |
 | Android | `recipes-android`: Bubblewrap TWA, `dev.tugy.recipes`, v1.0.1 | Fragile | It is the website in Chrome: no native notifications, no reliable background timers, PiP broken, offline only as good as `sw.js` |
 
 ### 1.2 Root causes (why "buggy and often doesn't work")
@@ -82,7 +82,7 @@ one codebase. We copy its stack and process, not its product.
 | `.claude/` | skills (no-smell, describe-a-pr, ship-a-change, deterministic-tests), a PostToolUse no-smell hook, a PreToolUse merge guard, deny rules for pushing to `main` | Copy the four skills and both hooks, with paths and names adapted |
 | PR flow | `pnpm pr:open` (typecheck, lint, smell, tests, PR title and body checks, then opens the PR), `pr-evidence` screenshots, `gh stack` for dependent PRs | Same command, a smaller check list |
 | Merge | `verify.yml` on PRs, a merge queue (`merge-queue.yml`, `main-gate.yml`), `auto-label.yml`, automerge | Same, once the repo enables auto-merge and protects `main` (decision 7) |
-| Releases | `dev-channel.yml`: every push to `main` becomes `dev-<n>`; a **signed OTA web bundle** the phone takes over the air; an **APK** only when `dev-channel/native-version` is bumped (`pnpm check:native` enforces it); signing code in CODEOWNERS-only folders | Same model. Web and OTA ship on every merge, the APK only when native code changes. The k3d deploy stays, with images tagged by commit SHA instead of `:latest` |
+| Releases | `dev-channel.yml`: every push to `main` becomes `dev-<n>`; a **signed OTA web bundle** the phone takes over the air; an **APK** only when `dev-channel/native-version` is bumped (`pnpm check:native` enforces it); signing code in CODEOWNERS-only folders | Same model. Web and OTA ship on every merge, the APK only when native code changes. The k3d deploy stays as it is (it already deploys SHA-tagged images) |
 
 ### 2.2 Does not fit (leave out)
 
@@ -114,7 +114,7 @@ recipes/                       (one pnpm + turbo monorepo; decision 4)
 ├─ packages/
 │  └─ contract/                zod schemas for every request and response, plus AI output schemas
 ├─ docs/DESIGN.md              tokens, type scale, layouts per device, component catalogue rules
-├─ k8s/, Dockerfiles           unchanged deploy target, SHA-tagged images
+├─ k8s/, Dockerfiles           unchanged deploy target
 └─ .claude/, CLAUDE.md, mise.toml, biome.json, renovate.json
 ```
 
@@ -163,7 +163,7 @@ Key choices:
 | PDF | **Keep** react-pdf | Move into `features/recipe/pdf`, lazy-loaded, fonts as assets |
 | i18n | **Keep content, retype** | Same he/en strings, typed keys, `Intl` for units/plurals, logical CSS only |
 | Service worker | **Shrink** | Web only: image cache + push. No navigation interception (the cause of the `/share` bugs). The Tauri app needs none |
-| Deploy (k3d, Cloudflare Tunnel, server repo) | **Keep** | Dockerfiles move with the apps. Tag by SHA. Add PR checks before merge |
+| Deploy (k3d, Cloudflare Tunnel, server repo) | **Keep** | Dockerfiles move with the apps. Add PR checks before merge |
 | Android TWA | **Replace** with Tauri | §4.4 |
 | puter.js | **Remove** | Unused (decision 3) |
 
@@ -194,7 +194,7 @@ Each PR is independently mergeable, keeps `recipes.tugy.dev` working, and passes
 |---|---|---|
 | 0 | This plan | `docs/plans/app-stack.md` |
 | 1 | **Tooling and gate** | `mise.toml`, pnpm only (delete `package-lock.json`, refresh `pnpm-lock.yaml`), week-old deps, Renovate, Biome (scoped to new code), `verify.yml` on PRs (typecheck, lint, api tests, build), CLAUDE.md rules, `.claude/` skills + hooks + merge guard, remove puter.js |
-| 2 | **Monorepo move** | `apps/app`, `apps/api`, `apps/mcp`, `packages/contract`; Dockerfiles and deploy workflow updated; SHA image tags. No behaviour change |
+| 2 | **Monorepo move** | `apps/app`, `apps/api`, `apps/mcp`, `packages/contract`; Dockerfiles and deploy workflow updated. No behaviour change |
 | 3 | **Merge queue + automerge + `pr:open`** | Merge queue workflows, auto-label, `pnpm pr:open`, PR title/body checks (needs decision 7) |
 | 4 | **Design system** | Tailwind 4, `docs/DESIGN.md` tokens + scale + layouts, `phone:`/`tablet:`/`roomy:` variants, token checker in `pnpm smell` |
 | 5 | **Component catalogue** | shadcn on base-ui baseline + app pieces (empty state, sheet/popover choice, skeletons, toaster), dev catalogue route, tests |
