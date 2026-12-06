@@ -1,0 +1,11 @@
+# Every tool the repo builds with: `mise install` installs them all, at the versions CI uses.
+
+# Supply-chain safety: nothing newer than a week. A compromised release is usually caught and pulled within days, so a
+# version that has been out 7 days has survived that window (pnpm-workspace.yaml and renovate.json say the same).
+[settings]
+minimum_release_age = "7d"
+
+[tools]
+node = "24.14.0"
+pnpm = "10.30.3"
+gh = "2.102.0"
