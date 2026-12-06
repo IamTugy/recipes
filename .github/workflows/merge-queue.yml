@@ -40,7 +40,9 @@ jobs:
                 gh pr comment "$number" --body "The merge queue could not bring this branch up to date with \`main\` (likely a conflict). Merge \`main\` into it to rejoin the queue."
                 continue
               fi
-            elif [ "$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=verify" --jq .total_count)" -gt 0 ]; then
+            # statusCheckRollup holds only the results branch protection counts (a PR run's check, or the status a
+            # dispatched run posts), so a dispatched run's own check runs don't make a PR look verified.
+            elif [ "$(gh pr view "$number" --json statusCheckRollup --jq '[.statusCheckRollup[] | select((.name // .context) == "verify")] | length')" -gt 0 ]; then
               echo "#$number ($branch) is up to date and already verified"
               continue
             fi
