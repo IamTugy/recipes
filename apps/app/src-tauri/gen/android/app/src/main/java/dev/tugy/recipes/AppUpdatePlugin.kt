@@ -8,7 +8,9 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -17,9 +19,16 @@ import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import kotlin.concurrent.thread
+import org.json.JSONObject
 
 @InvokeArg
 class InstallArgs {
@@ -27,55 +36,115 @@ class InstallArgs {
   lateinit var onProgress: Channel
 }
 
-// Updates the app in place from a signed APK (src/components/AppUpdateBanner.tsx): the download streams straight into
-// a PackageInstaller session, reporting progress, then Android asks the person to confirm once and replaces the app.
-// Android reports back by opening MainActivity (InstallStatus). Android doesn't let an app reopen itself after an
-// update, so UpdatedReceiver offers the new version in a notification.
+// Two ways to update, never mixed (docs/DESIGN.md, "Android updates and signing"). Google Play re-signs its builds
+// with its own key, and Android only updates an app with an APK signed by the same key, so:
+// - installed by Google Play: Play updates it, through the in-app updates API (playUpdateInfo, playUpdate);
+// - installed from the GitHub release APK: that APK updates it in place (install), after checking the downloaded APK
+//   is signed by the same key as the installed app.
+// source tells the page which one this install is (src/lib/appUpdateChannel.ts).
+//
+// install: the download is checked, then streamed into a PackageInstaller session with progress; Android asks the
+// person to confirm once and replaces the app, reporting back by opening MainActivity (InstallStatus). Android
+// doesn't let an app reopen itself after an update, so UpdatedReceiver offers the new version in a notification.
 @TauriPlugin
 class AppUpdatePlugin(private val activity: Activity) : Plugin(activity) {
+  private val playUpdates by lazy { AppUpdateManagerFactory.create(activity) }
+
+  // Who installed the app (a package name, null for adb or unknown) and the SHA-256 of its signing certificate.
+  @Command
+  fun source(invoke: Invoke) {
+    invoke.resolve(JSObject().put("installer", installerPackage() ?: JSONObject.NULL).put("signer", signerOf(installedPackage()) ?: JSONObject.NULL))
+  }
+
+  // Whether Google Play has a newer version for this install, and its version code.
+  @Command
+  fun playUpdateInfo(invoke: Invoke) {
+    playUpdates.appUpdateInfo
+      .addOnSuccessListener { info ->
+        val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+          info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+        invoke.resolve(JSObject().put("available", available).put("versionCode", info.availableVersionCode()))
+      }
+      .addOnFailureListener { error -> invoke.reject(error.message ?: "Google Play didn't answer") }
+  }
+
+  // Google Play's own update screen over the app; Play restarts the app on the new version.
+  @Command
+  fun playUpdate(invoke: Invoke) {
+    playUpdates.appUpdateInfo
+      .addOnSuccessListener { info ->
+        @Suppress("DEPRECATION")
+        val started = playUpdates.startUpdateFlowForResult(
+          info, activity, AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE), PLAY_UPDATE_REQUEST,
+        )
+        if (started) invoke.resolve() else invoke.reject("Google Play has no update to install")
+      }
+      .addOnFailureListener { error -> invoke.reject(error.message ?: "Google Play didn't answer") }
+  }
+
   @Command
   fun install(invoke: Invoke) {
     val args = invoke.parseArgs(InstallArgs::class.java)
     thread(name = "app-update") {
+      val apk = File(activity.cacheDir, "update.apk")
       try {
-        val sessionId = download(args)
+        download(args, apk)
+        requireSameSigner(apk)
         args.onProgress.send(JSObject().put("phase", "installing"))
         InstallStatus.pending = invoke
-        commit(sessionId)
+        commit(session(apk))
       } catch (error: Exception) {
         invoke.reject(error.message ?: "The update failed")
+      } finally {
+        apk.delete()
       }
     }
   }
 
-  private fun download(args: InstallArgs): Int {
+  private fun download(args: InstallArgs, apk: File) {
     val connection = URL(args.url).openConnection() as HttpURLConnection
     connection.connect()
     if (connection.responseCode != HttpURLConnection.HTTP_OK) error("Download answered ${connection.responseCode}")
     val total = connection.contentLengthLong
+    connection.inputStream.use { input ->
+      apk.outputStream().use { output ->
+        val buffer = ByteArray(64 * 1024)
+        var written = 0L
+        var reported = -1
+        while (true) {
+          val read = input.read(buffer)
+          if (read < 0) break
+          output.write(buffer, 0, read)
+          written += read
+          val percent = if (total > 0) (written * 100 / total).toInt() else -1
+          if (percent != reported) {
+            reported = percent
+            args.onProgress.send(JSObject().put("phase", "downloading").put("received", written).put("total", total))
+          }
+        }
+      }
+    }
+  }
+
+  // Android refuses an update signed by another key, after the download and with a vague error: say it plainly,
+  // before asking the person anything.
+  private fun requireSameSigner(apk: File) {
+    val downloaded = archivePackage(apk) ?: error("The download isn't an Android app")
+    if (downloaded.packageName != activity.packageName) error("The download is another app (${downloaded.packageName})")
+    if (signerOf(downloaded) != signerOf(installedPackage())) error("signature-mismatch")
+  }
+
+  private fun session(apk: File): Int {
     val installer = activity.packageManager.packageInstaller
     val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-    if (total > 0) params.setSize(total)
+    params.setSize(apk.length())
     // Once this app installed itself, later updates need no confirmation.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
     val sessionId = installer.createSession(params)
     installer.openSession(sessionId).use { session ->
-      connection.inputStream.use { input ->
-        session.openWrite("update.apk", 0, total).use { output ->
-          val buffer = ByteArray(64 * 1024)
-          var written = 0L
-          var reported = -1
-          while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            output.write(buffer, 0, read)
-            written += read
-            val percent = if (total > 0) (written * 100 / total).toInt() else -1
-            if (percent != reported) {
-              reported = percent
-              args.onProgress.send(JSObject().put("phase", "downloading").put("received", written).put("total", total))
-            }
-          }
+      apk.inputStream().use { input ->
+        session.openWrite("update.apk", 0, apk.length()).use { output ->
+          input.copyTo(output, 64 * 1024)
           session.fsync(output)
         }
       }
@@ -89,6 +158,44 @@ class AppUpdatePlugin(private val activity: Activity) : Plugin(activity) {
     val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
     val pendingIntent = PendingIntent.getActivity(activity, sessionId, intent, flags)
     activity.packageManager.packageInstaller.openSession(sessionId).use { it.commit(pendingIntent.intentSender) }
+  }
+
+  private fun installerPackage(): String? {
+    val manager = activity.packageManager
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      manager.getInstallSourceInfo(activity.packageName).installingPackageName
+    } else {
+      @Suppress("DEPRECATION")
+      manager.getInstallerPackageName(activity.packageName)
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  private fun installedPackage(): PackageInfo =
+    activity.packageManager.getPackageInfo(activity.packageName, SIGNATURE_FLAGS)
+
+  @Suppress("DEPRECATION")
+  private fun archivePackage(apk: File): PackageInfo? =
+    activity.packageManager.getPackageArchiveInfo(apk.path, SIGNATURE_FLAGS)
+
+  private companion object {
+    const val PLAY_UPDATE_REQUEST = 7301
+
+    @Suppress("DEPRECATION")
+    val SIGNATURE_FLAGS =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+
+    // The SHA-256 of the certificate the APK is signed with, as AA:BB:..., the form keytool, apksigner and
+    // assetlinks.json print.
+    @Suppress("DEPRECATION")
+    fun signerOf(info: PackageInfo): String? {
+      val certificate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.signingInfo?.apkContentsSigners?.firstOrNull()
+      } else {
+        info.signatures?.firstOrNull()
+      } ?: return null
+      return MessageDigest.getInstance("SHA-256").digest(certificate.toByteArray()).joinToString(":") { "%02X".format(it) }
+    }
   }
 }
 
