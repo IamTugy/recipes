@@ -55,6 +55,13 @@ const reads: Route[] = [
     ],
   },
   { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false, followerCount: 12 }) },
+  {
+    pattern: /^\/feature-requests\/?$/,
+    reply: () => [
+      { number: 42, title: 'Scale a recipe by the eggs I have', body: 'Let me type how many eggs I have and scale everything else to match.', htmlUrl: 'https://github.com', state: 'open', labels: [], createdAt: '2026-12-05T09:00:00Z', submittedBy: 'user_preview', denialReason: null },
+      { number: 37, title: 'Hebrew voice for cook mode', body: 'Read each step aloud while I cook.', htmlUrl: 'https://github.com', state: 'open', labels: ['claude-pr-open'], createdAt: '2026-11-28T18:00:00Z', submittedBy: 'user_3', denialReason: null },
+    ],
+  },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
   { pattern: /^\/cook-history\/stats$/, reply: () => ({ totalCooks: 12, uniqueRecipes: 6 }) },
   { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false }) },
