@@ -55,7 +55,7 @@ export default function MePage() {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-sm font-medium text-ink/60">{tx.settings}</h2>
-        <AccountControls withProfile={false} className="rounded-3xl bg-card p-2" />
+        <AccountControls withProfile={false} />
       </section>
     </div>
   )
