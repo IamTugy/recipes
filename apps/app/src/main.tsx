@@ -11,7 +11,6 @@ import JobsWatcher from './components/JobsWatcher'
 import CookReminderBanner from './components/CookReminderBanner'
 import './index.css'
 import { watchDevice } from './lib/device'
-import { API_ORIGIN, routeApiRequests } from './lib/apiOrigin'
 import { liftLegacyHashRoute } from './lib/legacyHashRoute'
 import { createQueryClient } from './lib/queryClient'
 import { createAppRouter } from './router/routes'
@@ -23,7 +22,6 @@ if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
 }
 
 watchDevice({ win: window })
-routeApiRequests({ win: window, origin: API_ORIGIN })
 
 const lifted = liftLegacyHashRoute(window.location)
 if (lifted) window.history.replaceState(null, '', lifted)

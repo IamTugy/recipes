@@ -1,7 +1,18 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the cookbook's window may do: open links in the system browser.",
-  "windows": ["main"],
-  "permissions": ["core:default", "opener:default"]
+  "description": "The cookbook's window, on the website only: open links in the system browser and receive sign-in links.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "deep-link:default"
+  ],
+  "remote": {
+    "urls": [
+      "https://recipes.tugy.dev/*"
+    ]
+  }
 }

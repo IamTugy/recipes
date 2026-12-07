@@ -3,10 +3,13 @@ import { t } from '../../i18n'
 import { useLanguage } from '../../hooks/useLanguage'
 import logoTile from '../../assets/logo-tile.png'
 import { signInAppearance } from './clerkAppearance'
+import { isNativeApp } from '@/lib/nativeApp'
+import { NativeSignIn } from './NativeSignIn'
 
 // A full app screen rather than a card on a page: the brand sits in the upper half, the sign-in controls sit low
 // where a thumb reaches them on a phone, and both centre as one column on a tablet or desktop.
-export function SignInScreen() {
+// `afterSignInUrl`: where Clerk goes once signed in (the app hand-off page uses it to come back to itself).
+export function SignInScreen({ afterSignInUrl }: { afterSignInUrl?: string } = {}) {
   const { lang, setLang } = useLanguage()
   const tx = t[lang]
 
@@ -31,7 +34,9 @@ export function SignInScreen() {
           </div>
         </header>
 
-        <SignIn appearance={signInAppearance} />
+        {isNativeApp
+          ? <NativeSignIn />
+          : <SignIn appearance={signInAppearance} forceRedirectUrl={afterSignInUrl} />}
       </div>
     </main>
   )
