@@ -1,9 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { Recipe } from '../types'
-import { categoryEmoji } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
-import { resizedImage } from '../lib/image'
-import SkeletonImage from './SkeletonImage'
+import RecipePhoto from './RecipePhoto'
 import TranslatedText from './TranslatedText'
 
 interface RecipeStripProps {
@@ -12,56 +10,40 @@ interface RecipeStripProps {
   loading?: boolean
 }
 
+// A titled row of recipes that scrolls sideways and snaps to each one; on a phone it runs to the screen's edge.
 export default function RecipeStrip({ title, recipes, loading }: RecipeStripProps) {
   const { lang } = useLanguage()
-
   if (!loading && recipes.length === 0) return null
 
   return (
-    <div className="max-w-6xl mx-auto px-6 mb-8">
-      <p className="text-cream/25 text-xs tracking-wider mb-3">{title}</p>
-      {loading ? (
-        <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="shrink-0 w-32">
-              <div className="h-20 w-32 rounded-lg bg-tint/6 animate-pulse mb-1.5" />
-              <div className="h-3 w-24 rounded-sm bg-tint/6 animate-pulse" />
+    <section className="flex flex-col gap-3">
+      <h2 className="font-serif text-2xl font-semibold text-cream">{title}</h2>
+      <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:scroll-px-6 tablet:px-6 roomy:mx-0 roomy:px-0">
+        {loading
+          ? Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="flex w-40 shrink-0 flex-col gap-2">
+              <div className="aspect-square animate-pulse rounded-2xl bg-tint/5" />
+              <div className="h-4 w-28 animate-pulse rounded-sm bg-tint/5" />
             </div>
-          ))}
-        </div>
-      ) : (
-      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-        {recipes.map(r => {
-          // Just for the alt attribute (not visible) - the actual displayed
-          // title below goes through TranslatedText instead.
-          const altFallback = lang === 'he' ? (r.titleHe ?? r.title) : r.title
-          return (
-            <Link key={r.id} to="/recipes/$id" params={{ id: r.id }} className="shrink-0 w-32 group">
-              <div className="relative h-20 w-32 rounded-lg overflow-hidden mb-1.5">
-                {r.image?.includes('assets.tugy.dev') ? (
-                  <SkeletonImage
-                    src={resizedImage(r.image, 320)}
-                    alt={altFallback}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-tint/5 flex items-center justify-center text-2xl">
-                    {categoryEmoji[r.category]}
-                  </div>
-                )}
+          ))
+          : recipes.map(recipe => (
+            <Link key={recipe.id} to="/recipes/$id" params={{ id: recipe.id }} className="group flex w-40 shrink-0 snap-start flex-col gap-2">
+              <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
+                <RecipePhoto
+                  recipe={recipe}
+                  width={320}
+                  className="motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
+                />
               </div>
-              <p className="text-xs text-cream/70 group-hover:text-amber transition-colors line-clamp-1" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+              <p className="line-clamp-2 text-sm leading-snug font-medium text-cream transition-colors group-hover:text-amber">
                 <TranslatedText
-                  primary={lang === 'he' ? r.titleHe : r.title}
-                  secondary={lang === 'he' ? r.title : r.titleHe}
+                  primary={lang === 'he' ? recipe.titleHe : recipe.title}
+                  secondary={lang === 'he' ? recipe.title : recipe.titleHe}
                 />
               </p>
             </Link>
-          )
-        })}
+          ))}
       </div>
-      )}
-    </div>
+    </section>
   )
 }

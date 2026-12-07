@@ -1,33 +1,11 @@
+// The shape of a RecipeCard while recipes load: photo, title, meta line.
 export default function RecipeCardSkeleton() {
   return (
-    <div className="card overflow-hidden animate-pulse">
-      {/* Image placeholder */}
-      <div className="h-44 sm:h-48 bg-tint/6" />
-
-      {/* Content */}
-      <div className="p-4">
-        {/* Title */}
-        <div className="h-4 bg-tint/6 rounded-md w-3/4 mb-2" />
-        {/* Subtitle */}
-        <div className="h-3 bg-tint/4 rounded-md w-1/2 mb-3" />
-        {/* Description lines */}
-        <div className="space-y-1.5 mb-3">
-          <div className="h-3 bg-tint/4 rounded-md w-full" />
-          <div className="h-3 bg-tint/4 rounded-md w-4/5" />
-        </div>
-
-        {/* Meta row */}
-        <div className="flex items-center gap-3 border-t border-tint/4 pt-3">
-          <div className="h-3 bg-tint/4 rounded-md w-12" />
-          <div className="h-3 bg-tint/4 rounded-md w-8" />
-          <div className="h-3 bg-tint/4 rounded-md w-10" />
-        </div>
-
-        {/* Tags */}
-        <div className="flex gap-1 mt-2.5">
-          <div className="h-4 bg-tint/4 rounded-md w-12" />
-          <div className="h-4 bg-tint/4 rounded-md w-16" />
-        </div>
+    <div aria-hidden className="flex animate-pulse flex-col gap-3">
+      <div className="aspect-4/3 rounded-3xl bg-tint/5" />
+      <div className="flex flex-col gap-2 px-1">
+        <div className="h-5 w-3/4 rounded-md bg-tint/5" />
+        <div className="h-4 w-1/2 rounded-md bg-tint/5" />
       </div>
     </div>
   )

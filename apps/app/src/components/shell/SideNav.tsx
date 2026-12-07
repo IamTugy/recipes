@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Plus, Settings } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { sheetSide } from '@/lib/sheetSide'
 import { useLanguage } from '@/hooks/useLanguage'
 import { t } from '@/i18n'
 import { AccountControls } from './AccountControls'
@@ -43,7 +44,7 @@ export function SideNav() {
         </button>
       </div>
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SheetContent side={lang === 'he' ? 'right' : 'left'} dir={lang === 'he' ? 'rtl' : 'ltr'} className="w-80 border-tint/10 bg-bg p-4 pt-safe-top">
+        <SheetContent side={sheetSide({ edge: 'start', lang })} dir={lang === 'he' ? 'rtl' : 'ltr'} className="w-80 border-tint/10 bg-bg p-4 pt-safe-top">
           <SheetTitle className="px-3 pt-4 font-serif text-2xl text-cream">{tx.settings}</SheetTitle>
           <AccountControls />
         </SheetContent>
