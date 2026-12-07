@@ -1,39 +1,28 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useUserSearch } from '../hooks/useUserSearch'
-import { useFollow } from '../hooks/useFollow'
+import { Search, Users } from 'lucide-react'
+import { useUserSearch, type UserSearchResult } from '../hooks/useUserSearch'
 import { useLanguage } from '../hooks/useLanguage'
 import Avatar from './Avatar'
-import { t } from "../i18n";
-import type { UserSearchResult } from '../hooks/useUserSearch'
+import { EmptyState } from './EmptyState'
+import { PageHeader } from './PageHeader'
+import { FollowButton } from './social/FollowButton'
+import { t } from '../i18n'
 
-function PersonRow({ user, tx }: { user: UserSearchResult; tx: typeof t.en }) {
-  const { following, toggle, loading, isSelf } = useFollow(user.userId)
-  const displayName = user.name ?? tx.chef
-
+function PersonRow({ user, chefLabel }: { user: UserSearchResult; chefLabel: string }) {
+  const displayName = user.name ?? chefLabel
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-tint/8 last:border-b-0">
-      <Link to="/chef/$userId" params={{ userId: user.userId }} className="flex items-center gap-3 flex-1 min-w-0">
+    <li className="flex items-center gap-3 p-3">
+      <Link to="/chef/$userId" params={{ userId: user.userId }} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar name={displayName} imageUrl={user.imageUrl ?? null} size="md" />
-        <span className="font-medium text-cream truncate">{displayName}</span>
+        <span className="truncate text-base font-medium text-cream">{displayName}</span>
       </Link>
-      {!isSelf && (
-        <button type="button"
-          onClick={toggle}
-          disabled={loading}
-          className={`shrink-0 px-4 h-9 rounded-full text-sm font-medium transition-colors ${
-            following
-              ? 'border border-tint/12 text-cream/60 hover:border-amber/40 hover:text-amber bg-transparent'
-              : 'bg-amber text-bg hover:bg-amber/90'
-          }`}
-        >
-          {following ? tx.following : tx.follow}
-        </button>
-      )}
-    </div>
+      <FollowButton userId={user.userId} />
+    </li>
   )
 }
 
+// Find cooks by name and follow them; their new recipes then show in Following.
 export default function PeoplePage() {
   const { lang } = useLanguage()
   const tx = t[lang]
@@ -41,31 +30,33 @@ export default function PeoplePage() {
   const { results, loading } = useUserSearch(query)
 
   return (
-    <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="font-serif text-2xl font-bold text-cream mb-1">
-          {tx.findPeople}
-        </h1>
-        <p className="text-cream/30 text-xs mb-6">
-          {tx.findPeopleSubtitle}
-        </p>
+    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
+      <PageHeader title={tx.findPeople} subtitle={tx.findPeopleSubtitle}>
+        <div className="relative">
+          <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
+          <input
+            type="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder={tx.searchPeoplePlaceholder}
+            aria-label={tx.searchPeoplePlaceholder}
+            enterKeyHint="search"
+            className="input-field h-14 ps-12"
+          />
+        </div>
+      </PageHeader>
 
-        <input
-          type="text"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder={tx.searchPeoplePlaceholder}
-          className="w-full h-11 px-4 rounded-full bg-tint/5 border border-tint/12 text-cream placeholder:text-cream/30 text-sm focus:outline-hidden focus:border-amber/40 mb-6"
-        />
-
-        {loading ? (
-          <p className="text-cream/30 text-sm">{tx.loading}</p>
-        ) : query.trim() && results.length === 0 ? (
-          <p className="text-cream/30 text-sm">{tx.noUsersFound}</p>
-        ) : (
-          results.map(user => <PersonRow key={user.userId} user={user} tx={tx} />)
-        )}
-      </div>
+      {loading ? (
+        <div className="flex flex-col gap-2">
+          {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-18 animate-pulse rounded-2xl bg-tint/5" />)}
+        </div>
+      ) : query.trim() && results.length === 0 ? (
+        <EmptyState icon={<Users aria-hidden />} title={tx.noUsersFound} description={tx.findPeopleSubtitle} />
+      ) : results.length > 0 && (
+        <ul className="flex flex-col divide-y divide-tint/10 overflow-hidden rounded-3xl border border-tint/10 bg-card">
+          {results.map(user => <PersonRow key={user.userId} user={user} chefLabel={tx.chef} />)}
+        </ul>
+      )}
     </div>
   )
 }
