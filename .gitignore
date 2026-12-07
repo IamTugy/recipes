@@ -29,3 +29,4 @@ apps/app/public/images/*.jpg
 
 # Subagent-driven-development scratch workspace (ledgers, briefs, reports)
 .superpowers/
+.playwright-mcp/

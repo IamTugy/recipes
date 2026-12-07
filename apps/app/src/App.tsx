@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
-import { useAuth, SignIn } from '@clerk/react'
+import { useAuth } from '@clerk/react'
+import { SignInScreen } from './components/auth/SignInScreen'
 import Nav from './components/Nav'
 import Sidebar from './components/Sidebar'
 import Home from './components/Home'
@@ -197,11 +198,7 @@ export default function App() {
   }
 
   if (!isSignedIn) {
-    return (
-      <div className="min-h-dvh bg-bg flex items-center justify-center px-6">
-        <SignIn />
-      </div>
-    )
+    return <SignInScreen />
   }
 
   return (

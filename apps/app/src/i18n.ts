@@ -49,6 +49,8 @@ export const heUnits: Record<string, string> = Object.fromEntries(
 export const t = {
   he: {
     siteTitle: "המטבח של טוגי",
+    signInTagline: "כל המתכונים שלכם, ליד הכיריים.",
+    switchLanguage: "English",
     searchPlaceholder: "חפשו מתכון או רכיב...",
     searchResultsCount: (n: number) => `נמצאו ${n} מתכון${n !== 1 ? 'ות' : ''}`,
     noResultsTitle: "לא נמצאו מתכונים",
@@ -605,6 +607,8 @@ export const t = {
 },
   en: {
     siteTitle: "Tugy's Cookbook",
+    signInTagline: "Your recipes, right by the stove.",
+    switchLanguage: "עברית",
     searchPlaceholder: "Search recipes or ingredients...",
     searchResultsCount: (n: number) => `${n} recipe${n !== 1 ? 's' : ''} found`,
     noResultsTitle: "No recipes found",
