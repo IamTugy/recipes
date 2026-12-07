@@ -1,73 +1,106 @@
+import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Popover } from '@base-ui/react/popover'
-import { useNotifications } from '../hooks/useNotifications'
+import { formatDistanceToNowStrict } from 'date-fns'
+import { enUS, he } from 'date-fns/locale'
+import { Bell, BellOff } from 'lucide-react'
+import { match } from 'ts-pattern'
+import { useNotifications, type AppNotification } from '../hooks/useNotifications'
 import { useLanguage } from '../hooks/useLanguage'
+import { useDevice } from '@/hooks/useDevice'
+import { sheetSide } from '@/lib/sheetSide'
+import { Sheet, SheetContent, SheetTitle } from './ui/sheet'
+import { EmptyState } from './EmptyState'
 import Avatar from './Avatar'
 import { t } from '../i18n'
 
+// The bell in the app bar and its sheet: who followed you or rated your recipes, newest first. Opening it marks
+// everything read; a dot marks what was new when it opened.
 export default function NotificationsBell() {
   const navigate = useNavigate()
   const { lang } = useLanguage()
   const tx = t[lang]
+  const device = useDevice()
   const { unreadCount, notifications, loading, loadNotifications, markAllRead } = useNotifications()
+  const [open, setOpen] = useState(false)
 
   function handleOpenChange(next: boolean) {
+    setOpen(next)
     if (next) {
       loadNotifications()
       void markAllRead()
     }
   }
 
+  function openNotification(n: AppNotification) {
+    setOpen(false)
+    match(n)
+      .with({ type: 'new_rating' }, ({ recipeId, actorId }) => recipeId
+        ? navigate({ to: '/recipes/$id', params: { id: recipeId } })
+        : navigate({ to: '/chef/$userId', params: { userId: actorId } }))
+      .with({ type: 'new_follower' }, ({ actorId }) => navigate({ to: '/chef/$userId', params: { userId: actorId } }))
+      .exhaustive()
+  }
+
   return (
-    <Popover.Root onOpenChange={handleOpenChange}>
-      <Popover.Trigger
+    <>
+      <button
+        type="button"
+        onClick={() => handleOpenChange(true)}
         className="relative flex size-11 items-center justify-center rounded-full text-cream/70 transition-colors hover:bg-tint/5 hover:text-cream"
-        title={tx.notifications}
         aria-label={tx.notifications}
       >
-        <svg className="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-        </svg>
+        <Bell aria-hidden className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-xs leading-none font-semibold text-bg">
+          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-xs leading-none font-semibold text-bg">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner sideOffset={6} align="end" className="z-50">
-          <Popover.Popup
-            role="menu"
-            dir={lang === 'he' ? 'rtl' : 'ltr'}
-            className="w-72 max-h-96 overflow-y-auto card p-2"
-          >
-            {loading ? (
-              <p className="text-cream/30 text-xs text-center py-4">{tx.loading}</p>
-            ) : notifications.length === 0 ? (
-              <p className="text-cream/30 text-xs text-center py-4">{tx.noNotificationsYet}</p>
-            ) : (
-              notifications.map(n => (
-                <Popover.Close
-                  key={n.id}
-                  render={
+      </button>
+      <Sheet open={open} onOpenChange={handleOpenChange}>
+        <SheetContent
+          side={device.kind === 'phone' ? 'bottom' : sheetSide({ edge: 'end', lang })}
+          dir={lang === 'he' ? 'rtl' : 'ltr'}
+          className="max-h-dvh gap-4 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
+        >
+          <SheetTitle className="font-serif text-2xl font-semibold text-cream">{tx.notifications}</SheetTitle>
+          {loading ? (
+            <div className="flex flex-col gap-2">
+              {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-tint/5" />)}
+            </div>
+          ) : notifications.length === 0 ? (
+            <EmptyState icon={<BellOff aria-hidden />} title={tx.notifications} description={tx.noNotificationsYet} />
+          ) : (
+            <ul className="-mx-2 flex flex-col">
+              {notifications.map(n => {
+                const actor = n.actorName ?? tx.chef
+                return (
+                  <li key={n.id}>
                     <button
                       type="button"
-                      onClick={() => n.type === 'new_rating' && n.recipeId ? navigate({ to: '/recipes/$id', params: { id: n.recipeId } }) : navigate({ to: '/chef/$userId', params: { userId: n.actorId } })}
-                      className="w-full flex items-center gap-3 text-start px-2 py-2 rounded-lg text-sm text-cream/80 hover:bg-tint/6 transition-colors"
-                    />
-                  }
-                >
-                  <Avatar name={n.actorName ?? tx.chef} imageUrl={n.actorImageUrl} size="sm" />
-                  <span className="min-w-0 truncate">
-                    {n.type === 'new_follower' && tx.startedFollowingYou(n.actorName ?? tx.chef)}
-                    {n.type === 'new_rating' && tx.ratedYourRecipe(n.actorName ?? tx.chef)}
-                  </span>
-                </Popover.Close>
-              ))
-            )}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+                      onClick={() => openNotification(n)}
+                      className="flex w-full items-center gap-3 rounded-2xl p-2 text-start transition-colors hover:bg-tint/5"
+                    >
+                      <Avatar name={actor} imageUrl={n.actorImageUrl} size="md" />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-base text-cream">
+                          {match(n.type)
+                            .with('new_follower', () => tx.startedFollowingYou(actor))
+                            .with('new_rating', () => tx.ratedYourRecipe(actor))
+                            .exhaustive()}
+                        </span>
+                        <span className="text-sm text-cream/60">
+                          {formatDistanceToNowStrict(new Date(n.createdAt), { addSuffix: true, locale: lang === 'he' ? he : enUS })}
+                        </span>
+                      </span>
+                      {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-amber" />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </SheetContent>
+      </Sheet>
+    </>
   )
 }
