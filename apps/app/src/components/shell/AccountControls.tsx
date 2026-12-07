@@ -13,8 +13,8 @@ const row =
   'flex h-12 w-full items-center gap-3 rounded-xl px-3 text-base text-ink/80 transition-colors hover:bg-tint/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt'
 
 // Who is signed in, and the settings that belong to the person rather than a screen: language, theme, account, sign
-// out. Shown at the foot of the side nav and at the top of the phone's "more" sheet.
-export function AccountControls({ className }: { className?: string }) {
+// out. Shown on Me, where the header already names the person (`withProfile={false}`).
+export function AccountControls({ className, withProfile = true }: { className?: string; withProfile?: boolean }) {
   const { lang } = useLanguage()
   const tx = t[lang]
   const { theme, setMode } = useTheme()
@@ -31,11 +31,11 @@ export function AccountControls({ className }: { className?: string }) {
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <button type="button" onClick={() => openUserProfile()} className={cn(row, 'h-14')} aria-label={tx.manageAccount}>
+      {withProfile && <button type="button" onClick={() => openUserProfile()} className={cn(row, 'h-14')} aria-label={tx.manageAccount}>
         <Avatar name={name} imageUrl={user?.imageUrl || null} />
         <span className="min-w-0 flex-1 truncate text-start font-medium text-ink">{name}</span>
         <Settings aria-hidden className="size-5 text-ink/50" />
-      </button>
+      </button>}
       <div className="flex min-h-12 items-center gap-3 px-3">
         <Languages aria-hidden className="size-5 shrink-0 text-ink/60" />
         <span className="flex-1 text-base text-ink/80">{tx.language}</span>

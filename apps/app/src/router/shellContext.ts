@@ -10,6 +10,7 @@ export type Shell = {
   timers: ReturnType<typeof useTimers>['timers']
   addTimer: ReturnType<typeof useTimers>['addTimer']
   addToShoppingList: ReturnType<typeof useShoppingList>['addItems']
+  shoppingList: ReturnType<typeof useShoppingList>
   cookSession: ReturnType<typeof useCookSession>
   cookTogether: ReturnType<typeof useCookTogether>
 }
