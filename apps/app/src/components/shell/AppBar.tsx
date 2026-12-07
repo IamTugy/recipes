@@ -24,7 +24,7 @@ export function AppBar({ shoppingCount, onOpenShoppingList, onOpenCookTogether, 
         <Link
           to="/"
           aria-label={tx.goToHome}
-          className="min-w-0 flex-1 truncate font-serif text-2xl font-semibold text-cream"
+          className="min-w-0 flex-1 truncate text-2xl font-semibold text-cream"
         >
           {tx.siteTitle}
         </Link>

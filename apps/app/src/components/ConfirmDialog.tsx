@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
 export default function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, danger, busy, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
     <Modal open={open} onOpenChange={next => { if (!next) onCancel() }} zIndexClassName="z-80" panelClassName="max-w-sm p-6 space-y-4">
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">{title}</Dialog.Title>
+      <Dialog.Title className="text-lg font-bold text-cream">{title}</Dialog.Title>
       <p className="text-sm text-cream/60">{message}</p>
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onCancel} disabled={busy} className="btn-ghost disabled:opacity-50">

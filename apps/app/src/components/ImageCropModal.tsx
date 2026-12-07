@@ -32,7 +32,7 @@ export default function ImageCropModal({ imageSrc, lang, onCancel, onConfirm }: 
 
   return (
     <Modal open onOpenChange={next => { if (!next) onCancel() }} zIndexClassName="z-50" panelClassName="max-w-lg p-5 space-y-4">
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-cream">
         {tx.adjustPhoto}
       </Dialog.Title>
       <div className="relative w-full h-80 rounded-lg overflow-hidden bg-black/40">

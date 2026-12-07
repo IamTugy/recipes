@@ -377,7 +377,7 @@ export default function FeatureRequestsPage() {
                   ) : (
                     <>
                       <div className="flex items-start justify-between gap-3">
-                        <h2 className="font-serif text-xl font-semibold text-cream">{r.title}</h2>
+                        <h2 className="text-xl font-semibold text-cream">{r.title}</h2>
                         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[status]}`}>
                           {statusLabel[status]}
                         </span>

@@ -24,7 +24,7 @@ export function SheetOrPopover({ trigger, title, children, open, onOpenChange }:
         <DrawerTrigger render={trigger} />
         <DrawerContent className="pb-safe-bottom">
           <DrawerHeader>
-            <DrawerTitle className="font-serif text-2xl">{title}</DrawerTitle>
+            <DrawerTitle className="text-2xl">{title}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-2 px-4 pb-6">{children}</div>
         </DrawerContent>
@@ -35,7 +35,7 @@ export function SheetOrPopover({ trigger, title, children, open, onOpenChange }:
         <PopoverTrigger render={trigger} />
         <PopoverContent align="start" className="w-80 rounded-2xl p-3">
           <PopoverHeader>
-            <PopoverTitle className="font-serif text-xl">{title}</PopoverTitle>
+            <PopoverTitle className="text-xl">{title}</PopoverTitle>
           </PopoverHeader>
           <div className="flex flex-col gap-1">{children}</div>
         </PopoverContent>

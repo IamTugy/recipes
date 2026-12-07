@@ -39,7 +39,7 @@ export default function RecipeAiGeneratePage() {
   return (
     <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="font-serif text-2xl font-bold text-cream">
+        <h1 className="text-2xl font-bold text-cream">
           {tx.researchARecipeWithAI}
         </h1>
         <p className="text-sm text-cream/50">

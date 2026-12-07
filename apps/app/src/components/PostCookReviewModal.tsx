@@ -29,7 +29,7 @@ export default function PostCookReviewModal({
   const tx = t[lang]
   return (
     <Modal open={open} onOpenChange={next => { if (!next) onDismiss() }} zIndexClassName="z-80" panelClassName="max-w-sm p-6 space-y-4">
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">{tx.howWasIt}</Dialog.Title>
+      <Dialog.Title className="text-lg font-bold text-cream">{tx.howWasIt}</Dialog.Title>
       <p className="text-sm text-cream/60">{tx.tellUsAboutYourCook}</p>
       <div className="flex items-center gap-1.5" onMouseLeave={() => onHoverRating(null)}>
         {[1, 2, 3, 4, 5].map(n => (

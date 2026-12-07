@@ -45,7 +45,7 @@ export function SideNav() {
       </div>
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
         <SheetContent side={sheetSide({ edge: 'start', lang })} dir={lang === 'he' ? 'rtl' : 'ltr'} className="w-80 border-tint/10 bg-bg p-4 pt-safe-top">
-          <SheetTitle className="px-3 pt-4 font-serif text-2xl text-cream">{tx.settings}</SheetTitle>
+          <SheetTitle className="px-3 pt-4 text-2xl text-cream">{tx.settings}</SheetTitle>
           <AccountControls />
         </SheetContent>
       </Sheet>

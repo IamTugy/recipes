@@ -13,22 +13,20 @@ import { SegmentedChoice } from '@/components/SegmentedChoice'
 import { SheetOrPopover } from '@/components/SheetOrPopover'
 import { ListRowSkeleton, RecipeCardSkeleton } from '@/components/Skeletons'
 import { toastWithUndo } from '@/lib/toast'
-import { cn } from '@/lib/utils'
 
 // Dev-only page (docs/DESIGN.md §7): every token and component in both themes and directions, on whatever device the
 // window is. It is a tool for building screens, not a screen, so its own labels are English; samples come in both
 // languages to check right-to-left.
 const COLOR_TOKENS = ['bg', 'surface', 'card', 'cream', 'amber', 'terra', 'herb', 'tint'] as const
-// Titles from text-xl up are set in the serif (docs/DESIGN.md §3).
 const TYPE_STEPS = [
-  { step: 'text-xs', serif: false },
-  { step: 'text-sm', serif: false },
-  { step: 'text-base', serif: false },
-  { step: 'text-lg', serif: false },
-  { step: 'text-xl', serif: true },
-  { step: 'text-2xl', serif: true },
-  { step: 'text-3xl', serif: true },
-  { step: 'text-4xl', serif: true },
+  'text-xs',
+  'text-sm',
+  'text-base',
+  'text-lg',
+  'text-xl',
+  'text-2xl',
+  'text-3xl',
+  'text-4xl',
 ] as const
 
 const SAMPLE = {
@@ -46,7 +44,7 @@ export default function Catalogue() {
   return (
     <main className="min-h-dvh bg-bg pt-safe-top pb-safe-bottom text-cream">
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-bg/90 px-4 py-3 backdrop-blur tablet:px-6 roomy:px-8">
-        <h1 className="me-auto font-serif text-2xl font-semibold">Catalogue</h1>
+        <h1 className="me-auto text-2xl font-semibold">Catalogue</h1>
         <Badge variant="secondary">
           {device.kind}
           {device.roomy ? ' · roomy' : ''}
@@ -73,9 +71,9 @@ export default function Catalogue() {
 
         <Section title="Type">
           <div className="flex flex-col gap-2">
-            {TYPE_STEPS.map(({ step, serif }) => (
-              <p key={step} className={cn(step, serif && 'font-serif')}>
-                <span className="me-3 font-mono text-xs text-cream/50">{step}</span>
+            {TYPE_STEPS.map(step => (
+              <p key={step} className={step}>
+                <span className="me-3 text-xs text-cream/50">{step}</span>
                 {sample.title}
               </p>
             ))}
@@ -179,7 +177,7 @@ export default function Catalogue() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="font-serif text-xl font-semibold text-cream/80">{title}</h2>
+      <h2 className="text-xl font-semibold text-cream/80">{title}</h2>
       {children}
     </section>
   )

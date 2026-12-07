@@ -170,7 +170,7 @@ export default function MyRecipesPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="font-serif text-4xl leading-tight font-semibold text-cream">{tx.myRecipes}</h1>
+        <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.myRecipes}</h1>
         <div role="tablist" className="flex gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           {tabs.map(tabDef => (
             <button type="button"
@@ -284,7 +284,7 @@ export default function MyRecipesPage() {
                         <RecipePhoto recipe={r} width={160} />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="truncate font-serif text-lg font-semibold text-cream">
+                        <p className="truncate text-lg font-semibold text-cream">
                           <TranslatedText
                             primary={lang === 'he' ? r.titleHe : r.title}
                             secondary={lang === 'he' ? r.title : r.titleHe}

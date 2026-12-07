@@ -17,7 +17,7 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-serif text-2xl font-semibold text-cream">{title}</h2>
+      <h2 className="text-2xl font-semibold text-cream">{title}</h2>
       <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:scroll-px-6 tablet:px-6 roomy:mx-0 roomy:px-0">
         {loading
           ? Array.from({ length: 5 }, (_, i) => (

@@ -23,7 +23,7 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
     <Modal open={open} onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-60" panelClassName="max-w-sm p-6">
       <div dir={lang === 'he' ? 'rtl' : 'ltr'}>
         <div className="flex items-center justify-between mb-4">
-          <Dialog.Title className="font-serif text-lg font-bold text-cream">
+          <Dialog.Title className="text-lg font-bold text-cream">
             {tx.keyboardShortcuts}
           </Dialog.Title>
           <button type="button"
@@ -38,7 +38,7 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
           {shortcuts.map(s => (
             <li key={s.keys} className="flex items-center justify-between gap-4 text-sm">
               <span className="text-cream/70">{s.label}</span>
-              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/8 border border-tint/10 text-cream/60 text-xs font-mono">
+              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/8 border border-tint/10 text-cream/60 text-xs">
                 {s.keys}
               </kbd>
             </li>

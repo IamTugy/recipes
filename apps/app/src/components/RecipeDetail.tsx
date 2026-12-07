@@ -1416,7 +1416,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           <h1
             id="field-title"
-            className={`font-serif text-4xl roomy:text-5xl font-semibold text-cream leading-tight mb-2 ${fieldHighlightClass('title')}`}
+            className={`text-4xl roomy:text-5xl font-semibold text-cream leading-tight mb-2 ${fieldHighlightClass('title')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
             {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded-sm animate-pulse" /> : displayTitle}
@@ -1564,7 +1564,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           {hasNutrition && (
             <div id="field-nutrition" className={`mt-5 ${fieldHighlightClass('nutrition')}`}>
-              <h2 className="font-serif text-2xl font-semibold text-cream mb-2">{tx.nutritionTitle}</h2>
+              <h2 className="text-2xl font-semibold text-cream mb-2">{tx.nutritionTitle}</h2>
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-tint/10">
@@ -1647,7 +1647,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {/* Ingredients */}
           {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl border border-amber/15 bg-amber/5 p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 id="ingredients-heading" className="font-serif text-2xl font-semibold text-cream scroll-mt-20">{tx.ingredients}</h2>
+              <h2 id="ingredients-heading" className="text-2xl font-semibold text-cream scroll-mt-20">{tx.ingredients}</h2>
               <button type="button"
                 onClick={addAllToShoppingList}
                 title={tx.addToList}
@@ -1745,7 +1745,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {/* Steps */}
           <div id="field-steps" className={`tablet:col-span-3 roomy:col-span-3 print:col-span-3 print:ps-5 ${fieldHighlightClass('steps')}`}>
             <div className={`flex items-center justify-between ${flatSteps.length > 0 ? 'mb-1' : 'mb-4'}`}>
-              <h2 id="steps-heading" className="font-serif text-2xl font-semibold text-cream scroll-mt-20">{tx.instructions}</h2>
+              <h2 id="steps-heading" className="text-2xl font-semibold text-cream scroll-mt-20">{tx.instructions}</h2>
             </div>
             {flatSteps.length > 0 && (
               <p className="print:hidden text-xs text-cream/40 mb-4">{tx.instructionsInteractiveHint}</p>
@@ -1843,7 +1843,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 {step.timerMinutes && !checked && (
                                   <div className="print:hidden mt-3" onClick={e => e.stopPropagation()}>
                                     {existingTimer ? (
-                                      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border ${
+                                      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                                         existingTimer.done
                                           ? 'text-herb border-herb/30 bg-herb/10'
                                           : existingTimer.running
@@ -1894,7 +1894,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Tips */}
         {displayTipsCount > 0 && (
           <div id="field-tips" className={`mt-8 card p-5 print:mt-6 print:p-0 print:border-0 print:border-t print:border-tint/15 print:pt-4 print:rounded-none print:bg-transparent print:break-inside-avoid ${fieldHighlightClass('tips')}`}>
-            <h2 id="tips-heading" className="font-serif text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
+            <h2 id="tips-heading" className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
               <span>💡</span> {tx.tipsTitle}
             </h2>
             <ul className="space-y-2">
@@ -1932,7 +1932,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Sources - hidden entirely when there are none */}
         {!!displayRecipe.sources?.length && (
           <div id="field-sources" className={`mt-8 card p-5 print:mt-6 print:p-0 print:border-0 print:border-t print:border-tint/15 print:pt-4 print:rounded-none print:bg-transparent print:break-inside-avoid ${fieldHighlightClass('sources')}`}>
-            <h2 className="font-serif text-2xl font-semibold text-cream mb-3 flex items-center gap-2">
+            <h2 className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2">
               <span>🔗</span> {tx.sources}
             </h2>
             <ul className="space-y-1.5">
@@ -1950,7 +1950,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Personal notes */}
         <div className="print:hidden mt-8 card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 id="my-notes-heading" className="font-serif text-2xl font-semibold text-cream flex items-center gap-2 scroll-mt-20">
+            <h2 id="my-notes-heading" className="text-2xl font-semibold text-cream flex items-center gap-2 scroll-mt-20">
               <span>📝</span> {tx.myNotes}
               <span className="font-sans text-[11px] font-normal text-cream/30">
                 {tx.privateOnlyVisibleToYou}
@@ -1977,7 +1977,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Reviews */}
         {isViewingPublishedContent && (
         <div className="print:hidden mt-8 card p-5">
-          <h2 id="reviews-heading" className="font-serif text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
+          <h2 id="reviews-heading" className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
             <span>💬</span> {tx.reviews}
           </h2>
           <div className="flex items-center gap-1.5 mb-4" onMouseLeave={() => setHoverRating(null)}>
@@ -2242,7 +2242,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Related recipes */}
         {relatedRecipes.length > 0 && (
           <div className="print:hidden mt-10">
-            <h2 className="font-serif text-2xl font-semibold text-cream mb-4">
+            <h2 className="text-2xl font-semibold text-cream mb-4">
               {tx.youMightAlsoLike}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

@@ -83,7 +83,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="font-serif text-4xl leading-tight font-semibold text-cream">{tx.mealPlan}</h1>
+        <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.mealPlan}</h1>
         <div className="flex items-center gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           <button type="button" onClick={() => setWeekOffset(w => w - 1)} aria-label={tx.prevWeek} className={weekButton}>
             <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
@@ -116,7 +116,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
             <li key={isoDate(day)} className="flex gap-4 p-4">
               <div className={cn('flex w-12 shrink-0 flex-col items-center pt-1', today ? 'text-amber' : 'text-cream/70')}>
                 <span className="text-sm font-medium">{day.toLocaleDateString(locale, { weekday: 'short' })}</span>
-                <span className="font-serif text-3xl leading-none font-semibold">{day.getDate()}</span>
+                <span className="text-3xl leading-none font-semibold">{day.getDate()}</span>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {loading ? (
@@ -215,7 +215,7 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
         dir={lang === 'he' ? 'rtl' : 'ltr'}
         className="max-h-dvh gap-4 border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
       >
-        <SheetTitle className="font-serif text-2xl font-semibold text-cream">{tx.addToDay(dayName)}</SheetTitle>
+        <SheetTitle className="text-2xl font-semibold text-cream">{tx.addToDay(dayName)}</SheetTitle>
         <div role="radiogroup" aria-label={tx.mealType} className="flex gap-1 rounded-2xl border border-tint/10 bg-card p-1">
           {MEAL_TYPES.map(type => (
             <button

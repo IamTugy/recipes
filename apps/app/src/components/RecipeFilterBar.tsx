@@ -144,7 +144,7 @@ export default function RecipeFilterBar({
           dir={lang === 'he' ? 'rtl' : 'ltr'}
           className="max-h-dvh gap-6 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
         >
-          <SheetTitle className="font-serif text-2xl font-semibold text-cream">{tx.filters}</SheetTitle>
+          <SheetTitle className="text-2xl font-semibold text-cream">{tx.filters}</SheetTitle>
           {advancedExtra}
           <FilterGroup title={tx.difficulty2}>
             {DIFFICULTY_FILTERS.map(filter => (

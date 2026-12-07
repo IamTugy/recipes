@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap')
-layer(base);
+@import '@fontsource-variable/rubik' layer(base);
 
 /* Clerk's styles sit below the utilities, so the sign-in screen's token classes win (clerkAppearance.ts). */
 @layer theme, base, clerk, components, utilities;
@@ -68,9 +67,7 @@ layer(base);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-serif: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
-  --font-sans: Inter, Rubik, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Rubik Variable', system-ui, sans-serif;
 
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
@@ -281,7 +278,7 @@ layer(base);
       border-color: #ddd !important;
     }
 
-    /* Document-like typography: tighter measure, serif body text, ink-safe sizes */
+    /* Document-like typography: tighter measure, ink-safe sizes */
     body {
       font-size: 11pt;
       line-height: 1.45;
@@ -359,7 +356,7 @@ layer(base);
   body {
     background-color: rgb(var(--bg));
     color: rgb(var(--cream));
-    font-family: 'Inter', 'Rubik', system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     transition: background-color 0.25s, color 0.25s;

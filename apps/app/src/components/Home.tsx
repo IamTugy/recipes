@@ -293,7 +293,7 @@ export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24 print:hidden">
       <header className="flex flex-col gap-4">
-        <h1 className="font-serif text-4xl leading-tight font-semibold text-cream roomy:text-5xl">{tx.homeTitle}</h1>
+        <h1 className="text-4xl leading-tight font-semibold text-cream roomy:text-5xl">{tx.homeTitle}</h1>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
             <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
@@ -408,7 +408,7 @@ export default function Home() {
                     <RecipePhoto recipe={r} width={160} />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="truncate font-serif text-lg font-semibold text-cream">
+                    <p className="truncate text-lg font-semibold text-cream">
                       <TranslatedText
                         primary={lang === 'he' ? r.titleHe : r.title}
                         secondary={lang === 'he' ? r.title : r.titleHe}
