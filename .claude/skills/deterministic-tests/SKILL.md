@@ -26,7 +26,7 @@ A raised timeout is fine only for bounded, inherently slow work: a named constan
 ## Prove it the way CI runs it
 
 ```sh
-TZ=UTC GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 npm --prefix api test
+TZ=UTC GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 pnpm --filter @recipes/api test
 TZ=UTC pnpm test        # the web app, once it has tests
 ```
 

@@ -5,3 +5,6 @@ packages:
 minimumReleaseAge: 10080
 onlyBuiltDependencies:
   - esbuild
+  - sharp
+# `pnpm deploy` copies one app with its own node_modules into a Docker image.
+injectWorkspacePackages: true

@@ -140,14 +140,15 @@ function runChecks({ changedFiles, addedFiles }: { changedFiles: string[]; added
   step({ label: 'Typecheck', command: 'pnpm', args: ['--silent', 'typecheck'] })
   step({ label: 'React Hooks rules', command: 'pnpm', args: ['--silent', 'lint:hooks'] })
   step({ label: 'Build', command: 'pnpm', args: ['--silent', 'build'] })
-  if (changedFiles.some(file => file.startsWith('api/'))) testPackage({ folder: 'api', scripts: ['test', 'test:e2e'] })
-  if (changedFiles.some(file => file.startsWith('mcp/'))) testPackage({ folder: 'mcp', scripts: ['test'] })
+  if (changedFiles.some(file => file.startsWith('apps/api/'))) testPackage({ name: 'api', scripts: ['build', 'test', 'test:e2e'] })
+  if (changedFiles.some(file => file.startsWith('apps/mcp/'))) testPackage({ name: 'mcp', scripts: ['test'] })
   scanForSmells({ changedFiles, addedFiles })
 }
 
-function testPackage({ folder, scripts }: { folder: string; scripts: string[] }) {
-  step({ label: `${folder}: install`, command: 'npm', args: ['ci', '--prefix', folder, '--no-audit', '--no-fund', '--silent'] })
-  for (const script of scripts) step({ label: `${folder}: ${script}`, command: 'npm', args: ['run', script, '--prefix', folder] })
+function testPackage({ name, scripts }: { name: string; scripts: string[] }) {
+  for (const script of scripts) {
+    step({ label: `${name}: ${script}`, command: 'pnpm', args: ['--silent', '--filter', `@recipes/${name}`, script] })
+  }
 }
 
 // New files must be clean. Older files a branch touches still carry legacy smells until their area is rewritten

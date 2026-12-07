@@ -1,7 +1,6 @@
 # Recipes App
 
-pnpm workspace: React/Vite web app in `apps/app/`, NestJS API in `api/`, MCP server in `mcp/` (both still on npm
-until they move to `apps/`). MongoDB, Clerk auth. Deploys via GitHub Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
+pnpm workspace: React/Vite web app in `apps/app/`, NestJS API in `apps/api/`, MCP server in `apps/mcp/`. MongoDB, Clerk auth. Deploys via GitHub Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
 setup this app runs on).
 
 The app is moving to a new stack in small PRs: **`docs/plans/app-stack.md`** (Tauri 2 for Android phone and tablet,
@@ -30,8 +29,8 @@ extend a legacy pattern the plan replaces.
 - **Tests:** follow the `deterministic-tests` skill (no real sleeps, injected `now`, UTC on CI, fakes for Gemini, S3,
   Clerk and push).
 - **Dependencies:** tools are pinned in `mise.toml`; pnpm and Renovate take only versions at least a week old
-  (`minimumReleaseAge`). Don't bypass it for a fresh release. The web app uses pnpm only; `api/` and `mcp/` keep their
-  npm lockfiles until they move into the workspace.
+  (`minimumReleaseAge`). Don't bypass it for a fresh release. One `pnpm-lock.yaml` for the whole workspace; never add
+  an npm or yarn lockfile.
 - **New credentials need the owner's approval:** a new secret, OAuth client, account provider or scope.
 - **Never write the name of the tool that tracks tasks for this repo** in code, docs, commits, branches or PRs. Describe
   the stack by its tools. The `Task: <ref>` line in a PR description is the only link.
@@ -39,7 +38,8 @@ extend a legacy pattern the plan replaces.
 ## Dev loop
 
 - `mise install` once (node, pnpm, gh, ripgrep, jq), then `pnpm install`.
-- `pnpm dev`: the web app. `npm --prefix api run start:dev`: the API (needs Mongo and Redis, see `api/`).
+- `pnpm dev`: the web app. `pnpm --filter @recipes/api start:dev`: the API (needs Mongo and
+  Redis, see `apps/api/`).
 - `pnpm typecheck`, `pnpm lint:hooks`, `pnpm build` before every commit; `pnpm pr:open` runs them all.
 - `pnpm smell`: the no-smell scan of this branch's changes.
 
@@ -49,7 +49,7 @@ Every new user-facing action that mutates state (create/update/delete, or a dist
 
 - Log at the controller layer, right after the mutating service call succeeds (see `favorites.controller.ts`, `ratings.controller.ts`, `recipes.controller.ts` for the pattern).
 - `record()` never throws - it swallows its own failures - so it's always safe to call without try/catch.
-- Naming: `<noun>_<verb_past_tense>`, e.g. `recipe_cooked`, `collection_created`, `feature_request_denied`. Keep it consistent with existing action names in `api/src/*/*.controller.ts` (search for `activityLog.record` to see the current set).
+- Naming: `<noun>_<verb_past_tense>`, e.g. `recipe_cooked`, `collection_created`, `feature_request_denied`. Keep it consistent with existing action names in `apps/api/src/*/*.controller.ts` (search for `activityLog.record` to see the current set).
 - Pass `metadata` for anything a future dashboard query might want to group/filter by (a score, a count, a title) - it's a free-form object, cheap to include.
 - Skip logging for: read-only endpoints, endpoints with no real userId (`@Public()` crawler routes), and per-keystroke/internal support calls (e.g. the translation endpoint used by autotranslate-on-blur) - those would just add noise.
 - When adding a new module with its own controller, wire `ActivityLogModule` into its `imports` the same way `favorites.module.ts` does, so the service can be injected.
