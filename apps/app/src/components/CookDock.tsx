@@ -8,6 +8,8 @@ import { resizedImage } from '../lib/image'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import TranslatedText from './TranslatedText'
 import LinkedIngredientName from './LinkedIngredientName'
+import { ingredientsForStep } from '@/lib/stepIngredients'
+import { tick } from '@/lib/haptics'
 
 export interface CookDockFlatStep {
   groupIdx: number
@@ -73,7 +75,7 @@ function TimerRing({ fraction, children, size = 56 }: { fraction: number; childr
         <circle
           cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={strokeWidth}
           strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
-          className="stroke-cobalt transition-[stroke-dashoffset] duration-1000 ease-linear"
+          className="stroke-saffron transition-[stroke-dashoffset] duration-1000 ease-linear"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center font-bold text-ink tabular-nums" style={{ fontSize: Math.round(size * 0.2) }}>
@@ -325,12 +327,52 @@ export default function CookDock({
     return () => { document.body.style.overflow = previousOverflow }
   }, [expanded])
 
+  // Sideways swipe on the step turns the page (docs/DESIGN.md §0): the next step comes from the reading direction's
+  // far side, so in Hebrew a swipe to the right goes on, in English a swipe to the left.
+  const stepSwipe = useRef<{ x: number; y: number } | null>(null)
+  function goNext() {
+    tick()
+    if (wizardIndex < steps.length - 1) {
+      const next = steps[wizardIndex + 1]
+      if (next) onStepEntered(`${next.groupIdx}-${next.stepIdx}`, next.stepNum)
+    }
+    onAdvance(stepKey)
+  }
+  function goPrevious() {
+    const prev = steps[wizardIndex - 1]
+    if (!prev) return
+    tick()
+    onStepEntered(`${prev.groupIdx}-${prev.stepIdx}`, prev.stepNum)
+    onPrev()
+  }
+  function handleStepSwipeEnd(e: React.TouchEvent) {
+    const start = stepSwipe.current
+    const touch = e.changedTouches[0]
+    stepSwipe.current = null
+    if (!start || !touch) return
+    const dx = touch.clientX - start.x
+    if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(touch.clientY - start.y)) return
+    const forward = lang === 'he' ? dx > 0 : dx < 0
+    if (forward && wizardIndex < steps.length - 1) goNext()
+    else if (!forward) goPrevious()
+  }
+
   const step = screen === 'steps' ? steps[wizardIndex] : undefined
   const stepKey = step ? `${step.groupIdx}-${step.stepIdx}` : ''
   const checked = step ? checkedSteps.has(stepKey) : false
   const existingTimer = step ? getTimerForStep(step.groupIdx, step.stepIdx) : undefined
   const stepTimer = (existingTimer && !existingTimer.done) ? existingTimer : displayedTimer
   const isLastStep = wizardIndex === steps.length - 1
+  const stepIngredients = step
+    ? ingredientsForStep({ instructionHe: step.instructionHe, instructionEn: step.instructionEn, ingredients })
+    : []
+  const amountText = (item: IngredientGroup['items'][number]) => {
+    if (!item.amount) return null
+    const unitCode = canonicalUnit(item.unit)
+    const unit = lang === 'he' ? heUnit(unitCode, item.amount * multiplier) : unitCode
+    const amount = scaleAmount(item.amount, multiplier)
+    return unit ? `${amount} ${unit}` : amount
+  }
 
   const currentStepText = screen === 'steps' ? steps[wizardIndex]?.instruction ?? '' : ''
   const collapsedStepLabel = screen === 'checklist' ? tx.ingredients : currentStepText
@@ -344,14 +386,15 @@ export default function CookDock({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onClick={() => { if (!expanded) setExpandedState(true) }}
-      className={`print:hidden fixed inset-x-0 bottom-0 bg-bg border-t border-tint/10 transition-[height] duration-200 flex flex-col ${
-        expanded ? 'top-0 z-70 pt-safe-top pb-safe-bottom' : 'h-28 z-66 rounded-t-3xl pb-safe-bottom shadow-lg cursor-pointer'
+      // Cooking mode is always the dark set (docs/DESIGN.md §3): it reads from across the room and doesn't glare.
+      className={`cook-dark print:hidden fixed inset-x-0 bottom-0 bg-bg text-ink transition-[height] duration-200 flex flex-col ${
+        expanded ? 'top-0 z-70 pt-safe-top pb-safe-bottom' : 'h-28 z-66 rounded-t-4xl pb-safe-bottom shadow-lg cursor-pointer'
       }`}
       dir={lang === 'he' ? 'rtl' : 'ltr'}
     >
       {expanded ? (
         <>
-          <div className="flex h-16 shrink-0 items-center gap-2 border-b border-tint/10 px-2" onClick={e => e.stopPropagation()}>
+          <div className="flex h-16 shrink-0 items-center gap-2 px-2" onClick={e => e.stopPropagation()}>
             <button type="button"
               onClick={() => setExpandedState(false)}
               aria-label={tx.collapse}
@@ -359,7 +402,7 @@ export default function CookDock({
             >
               <ChevronDown aria-hidden className="size-6" />
             </button>
-            <span className="min-w-0 flex-1 truncate text-2xl font-semibold tabular-nums text-ink">{formatDockDuration(elapsedSeconds)}</span>
+            <span className="min-w-0 flex-1 truncate text-2xl font-semibold tabular-nums text-saffron">{formatDockDuration(elapsedSeconds)}</span>
             <div className="flex items-center gap-1 shrink-0">
               <ActiveTimersButton timers={timers} lang={lang} tx={tx} onToggle={onToggleTimer} onRemove={onRemoveTimer} />
               {onEnterPip && typeof document !== 'undefined' && document.pictureInPictureEnabled && (
@@ -410,7 +453,7 @@ export default function CookDock({
                   return (
                     <div key={gi}>
                       {hasGroupLabel && (
-                        <h3 className="mb-2 text-xl font-semibold text-cobalt">
+                        <h3 className="mb-2 text-xl font-semibold text-ink/60">
                           <TranslatedText
                             primary={lang === 'he' ? group.group : group.groupEn}
                             secondary={lang === 'he' ? group.groupEn : group.group}
@@ -437,7 +480,7 @@ export default function CookDock({
                               className="flex min-h-14 cursor-pointer items-center gap-3 py-2 text-lg"
                               dir={lang === 'he' ? 'rtl' : 'ltr'}
                             >
-                              <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg border-2 transition-colors ${
+                              <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                                 itemChecked ? 'border-herb bg-herb text-bg' : 'border-tint/20 text-transparent'
                               }`}>
                                 <Check aria-hidden className="size-4" strokeWidth={3} />
@@ -487,7 +530,7 @@ export default function CookDock({
                     const first = steps[wizardIndex]
                     if (first) onStepEntered(`${first.groupIdx}-${first.stepIdx}`, first.stepNum)
                   }}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-cobalt text-base font-semibold text-bg transition-opacity hover:opacity-90"
+                  className="flex h-16 w-full items-center justify-center gap-2 rounded-full bg-cobalt text-lg font-semibold text-on-cobalt transition-opacity hover:opacity-90"
                 >
                   {tx.next}
                   <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />
@@ -496,8 +539,10 @@ export default function CookDock({
             </div>
           ) : step && (
             <>
-              <div className="h-1.5 shrink-0 bg-tint/10">
-                <div className="h-full bg-cobalt transition-all" style={{ width: `${((wizardIndex + 1) / steps.length) * 100}%` }} />
+              <div aria-hidden className="flex h-1.5 shrink-0 gap-1 px-4">
+                {steps.map((_, index) => (
+                  <span key={index} className={`h-full flex-1 rounded-full transition-colors ${index <= wizardIndex ? 'bg-saffron' : 'bg-tint/15'}`} />
+                ))}
               </div>
               <div
                 // justify-center on a container whose content can exceed the
@@ -508,26 +553,37 @@ export default function CookDock({
                 // (no justify-center) plus m-auto on the inner wrapper below
                 // keeps the "centered when it fits" look while staying fully
                 // scrollable from the true top when content is too tall.
-                className="flex-1 overflow-y-auto px-6 py-8"
+                className="flex-1 overflow-y-auto px-6 py-6 tablet:px-12"
                 onClick={e => e.stopPropagation()}
-                onTouchStart={e => e.stopPropagation()}
-                onTouchEnd={e => e.stopPropagation()}
+                onTouchStart={e => { e.stopPropagation(); const touch = e.touches[0]; if (touch) stepSwipe.current = { x: touch.clientX, y: touch.clientY } }}
+                onTouchEnd={e => { e.stopPropagation(); handleStepSwipeEnd(e) }}
               >
-                <div className="m-auto flex max-w-2xl flex-col items-center gap-8 text-center">
-                  <div className="flex items-center gap-3">
-                    <span className={`flex size-14 items-center justify-center rounded-full text-2xl font-semibold ${
-                      checked ? 'bg-herb text-bg' : 'bg-cobalt/15 text-cobalt'
-                    }`}>
-                      {checked ? <Check aria-hidden className="size-7" strokeWidth={3} /> : step.stepNum}
+                <div key={stepKey} className="mx-auto flex max-w-3xl flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+                  <div className="flex items-end gap-3">
+                    <span className={`font-display text-8xl leading-none font-bold tabular-nums ${checked ? 'text-herb' : 'text-saffron'}`}>
+                      {checked ? <Check aria-hidden className="size-20" strokeWidth={3} /> : step.stepNum}
                     </span>
-                    <span className="text-base text-ink/60">{tx.stepOf(wizardIndex + 1, steps.length)}</span>
+                    <span className="pb-2 text-lg text-ink/60">{tx.stepOf(wizardIndex + 1, steps.length)}</span>
                   </div>
-                  <p className="text-3xl leading-relaxed font-medium text-ink tablet:text-4xl roomy:text-4xl">
+                  <p className="text-3xl leading-snug font-medium text-ink tablet:text-5xl tablet:leading-tight">
                     <TranslatedText
                       primary={lang === 'he' ? step.instructionHe : step.instructionEn}
                       secondary={lang === 'he' ? step.instructionEn : step.instructionHe}
                     />
                   </p>
+                  {stepIngredients.length > 0 && (
+                    <ul aria-label={tx.ingredients} className="flex flex-wrap gap-2">
+                      {stepIngredients.map(({ key, item }) => (
+                        <li key={key} className="flex items-baseline gap-2 rounded-full bg-surface px-4 py-2 text-lg text-ink">
+                          {item.amount ? <span className="font-semibold tabular-nums text-saffron">{amountText(item)}</span> : null}
+                          <TranslatedText
+                            primary={lang === 'he' ? item.name : item.nameEn}
+                            secondary={lang === 'he' ? item.nameEn : item.name}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {step.image && (
                     <img
                       src={resizedImage(step.image, 320)}
@@ -537,13 +593,13 @@ export default function CookDock({
                     />
                   )}
                   {step.tip && (
-                    <p className="flex max-w-md items-start gap-2 rounded-2xl bg-cobalt/10 px-4 py-3 text-start text-lg text-ink/80">
-                      <Lightbulb aria-hidden className="mt-1 size-5 shrink-0 text-cobalt" />
+                    <p className="flex max-w-xl items-start gap-2 rounded-3xl bg-saffron/10 px-4 py-3 text-start text-lg text-ink/85">
+                      <Lightbulb aria-hidden className="mt-1 size-5 shrink-0 text-saffron" />
                       <span>{step.tip}</span>
                     </p>
                   )}
                   {stepTimer && (
-                    <div className="flex flex-col items-center gap-2">
+                    <div className="flex flex-col items-start gap-2">
                       <button type="button"
                         onClick={() => onToggleTimer(stepTimer.id)}
                         aria-label={stepTimer.running ? tx.pauseTimer : tx.resumeTimer}
@@ -555,11 +611,11 @@ export default function CookDock({
                       <p className="max-w-xs text-center text-sm text-ink/60">{tx.timerFor(stepTimer.label)}</p>
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center justify-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {step.timerMinutes && !(existingTimer && !existingTimer.done) && (
                       <button type="button"
                         onClick={() => onStartTimer(step.instruction.slice(0, 40), step.timerMinutes!, step.groupIdx, step.stepIdx)}
-                        className="flex h-12 items-center gap-2 rounded-2xl border border-cobalt/30 bg-cobalt/10 px-5 text-base font-medium text-cobalt transition-colors hover:bg-cobalt/20"
+                        className="flex h-14 items-center gap-2 rounded-full bg-saffron px-6 text-lg font-semibold text-on-saffron transition-opacity hover:opacity-90"
                       >
                         <TimerIcon aria-hidden className="size-5" />
                         {tx.startTimerFor(tx.duration(step.timerMinutes))}
@@ -573,8 +629,8 @@ export default function CookDock({
                         }
                         onMarkDone(stepKey)
                       }}
-                      className={`flex h-12 items-center gap-2 rounded-2xl border px-5 text-base font-medium transition-colors ${
-                        checked ? 'border-herb/30 bg-herb/10 text-herb' : 'border-tint/10 text-ink/80 hover:text-ink'
+                      className={`flex h-14 items-center gap-2 rounded-full px-6 text-lg font-medium transition-colors ${
+                        checked ? 'bg-herb/15 text-herb' : 'bg-surface text-ink/85 hover:text-ink'
                       }`}
                     >
                       {checked ? (tx.done) : (tx.markDone)}
@@ -582,31 +638,21 @@ export default function CookDock({
                   </div>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-3 border-t border-tint/10 px-4 py-3" onClick={e => e.stopPropagation()}>
+              <div className="flex shrink-0 items-center gap-3 px-4 py-4" onClick={e => e.stopPropagation()}>
                 <button type="button"
-                  onClick={() => {
-                    const prev = steps[wizardIndex - 1]
-                    if (prev) onStepEntered(`${prev.groupIdx}-${prev.stepIdx}`, prev.stepNum)
-                    onPrev()
-                  }}
+                  onClick={goPrevious}
                   disabled={wizardIndex === 0}
-                  className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl border border-tint/10 text-base font-medium text-ink/80 transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                  aria-label={tx.previous}
+                  className="flex size-16 shrink-0 items-center justify-center rounded-full bg-surface text-ink/85 transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
                 >
-                  <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
-                  {tx.previous}
+                  <ArrowLeft aria-hidden className="size-6 rtl:-scale-x-100" />
                 </button>
                 <button type="button"
-                  onClick={() => {
-                    if (!isLastStep) {
-                      const next = steps[wizardIndex + 1]
-                      if (next) onStepEntered(`${next.groupIdx}-${next.stepIdx}`, next.stepNum)
-                    }
-                    onAdvance(stepKey)
-                  }}
-                  className="flex h-14 flex-2 items-center justify-center gap-2 rounded-2xl bg-cobalt text-base font-semibold text-bg transition-opacity hover:opacity-90"
+                  onClick={goNext}
+                  className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-cobalt text-xl font-semibold text-on-cobalt transition-opacity hover:opacity-90"
                 >
                   {isLastStep ? tx.finish : tx.next}
-                  {isLastStep ? <Check aria-hidden className="size-5" /> : <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />}
+                  {isLastStep ? <Check aria-hidden className="size-6" /> : <ArrowRight aria-hidden className="size-6 rtl:-scale-x-100" />}
                 </button>
               </div>
             </>
@@ -618,7 +664,7 @@ export default function CookDock({
           <div className="flex-1 flex items-center px-5 gap-4">
             <div className="min-w-0 flex-1">
               <p className="mb-1 text-sm text-ink/60">
-                {tx.currentCookTime} <span className="tabular-nums text-ink">{formatDockDuration(elapsedSeconds)}</span>
+                {tx.currentCookTime} <span className="tabular-nums font-semibold text-saffron">{formatDockDuration(elapsedSeconds)}</span>
               </p>
               <p className="line-clamp-2 text-lg leading-snug text-ink">{collapsedStepLabel}</p>
             </div>
