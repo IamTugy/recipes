@@ -13,3 +13,7 @@ injectWorkspacePackages: true
 syncInjectedDepsAfterScripts:
   - build
   - prepare
+# One version for libraries whose types cross package lines: the contract's zod schemas are read by the API, the MCP
+# SDK and the app, and two zod copies make their types incompatible.
+catalog:
+  zod: ^4.3.6
