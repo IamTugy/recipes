@@ -305,7 +305,7 @@ export default function Home() {
           <button type="button"
             onClick={surpriseMe}
             disabled={filtered.length === 0}
-            className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-lg text-xs font-semibold tracking-wide border border-tint/10 bg-tint/[0.03] hover:bg-tint/[0.07] text-cream/60 hover:text-cream/90 transition-colors disabled:opacity-30"
+            className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-lg text-xs font-semibold tracking-wide border border-tint/10 bg-tint/3 hover:bg-tint/[0.07] text-cream/60 hover:text-cream/90 transition-colors disabled:opacity-30"
             title={tx.surpriseMe}
           >
             <span className="text-base">🎲</span>

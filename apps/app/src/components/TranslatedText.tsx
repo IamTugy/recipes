@@ -16,7 +16,7 @@ export default function TranslatedText({ primary, secondary, className, as: Tag 
   const { text, loading } = useTranslatedText(primary, secondary)
 
   if (loading) {
-    return <Tag className={`inline-block bg-tint/10 rounded animate-pulse ${className ?? ''}`}>&nbsp;</Tag>
+    return <Tag className={`inline-block bg-tint/10 rounded-sm animate-pulse ${className ?? ''}`}>&nbsp;</Tag>
   }
   if (!text) return null
   return <Tag className={className}>{text}</Tag>

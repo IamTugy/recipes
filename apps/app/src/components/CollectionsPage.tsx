@@ -85,7 +85,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
             placeholder={tx.newCollectionName2}
             maxLength={60}
             aria-label={tx.newCollectionName}
-            className="flex-1 bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors"
+            className="flex-1 bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
           <button type="button"
@@ -120,7 +120,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
                       }}
                       maxLength={60}
                       aria-label={tx.collectionName}
-                      className="font-serif text-lg font-medium text-cream bg-tint/[0.03] border border-amber/30 rounded-lg px-2 py-0.5 outline-none flex-1 min-w-0"
+                      className="font-serif text-lg font-medium text-cream bg-tint/3 border border-amber/30 rounded-lg px-2 py-0.5 outline-hidden flex-1 min-w-0"
                       dir={lang === 'he' ? 'rtl' : 'ltr'}
                     />
                   ) : (
@@ -195,7 +195,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
                       return (
                         <div key={slug} className="group relative">
                           <Link to={`/recipes/${slug}`}>
-                            <div className="relative h-24 rounded-xl overflow-hidden mb-2 bg-tint/[0.04]">
+                            <div className="relative h-24 rounded-xl overflow-hidden mb-2 bg-tint/4">
                               {r.image?.includes('assets.tugy.dev') && (
                                 <SkeletonImage src={resizedImage(r.image, 320)} alt={altFallback} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
                               )}

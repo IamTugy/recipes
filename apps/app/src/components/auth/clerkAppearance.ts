@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 
 type Appearance = NonNullable<ComponentProps<typeof ClerkProvider>['appearance']>
 
-// Clerk's own styles go into this cascade layer, so the app's (unlayered) Tailwind classes in `elements` win
+// Clerk's own styles go into this cascade layer, ordered below Tailwind's utilities in index.css, so the classes in `elements` win
 // without `!important`.
 const CLERK_LAYER = 'clerk'
 
@@ -45,7 +45,7 @@ export const signInAppearance = {
     card: 'gap-6 rounded-none border-0 bg-transparent p-0 shadow-none',
     header: 'hidden',
     // The footer keeps the sign-up link; only the "Secured by" branding row goes.
-    footer: 'mt-4 bg-none bg-transparent shadow-none [&>*]:bg-none',
+    footer: 'mt-4 bg-none bg-transparent shadow-none *:bg-none',
     footerItem: 'hidden',
     footerAction: 'justify-center bg-transparent',
     footerActionText: 'text-cream/60',
@@ -57,7 +57,7 @@ export const signInAppearance = {
     // Clerk pins "Last used" over the label, which cuts it off. Hang it on the button's top edge instead, so the label
     // keeps the full width on the narrowest phone.
     lastAuthenticationStrategyBadge:
-      'absolute -top-2.5 end-4 start-auto translate-x-0 translate-y-0 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-bg shadow-none',
+      'absolute -top-2.5 inset-e-4 inset-s-auto translate-x-0 translate-y-0 rounded-full bg-amber px-2 py-0.5 text-xs font-semibold text-bg shadow-none',
     dividerLine: 'bg-tint/10',
     dividerText: 'text-sm text-cream/50',
     formFieldLabel: 'text-sm font-medium text-cream/70',
@@ -65,8 +65,7 @@ export const signInAppearance = {
       'h-14 rounded-2xl border border-tint/10 bg-card px-4 text-base text-cream shadow-none placeholder:text-cream/40 focus:border-amber',
     formButtonPrimary:
       'h-14 rounded-2xl bg-amber bg-none text-base font-semibold text-bg shadow-none hover:bg-amber/90',
-    // The arrow says "forward", which is to the left in Hebrew.
-    buttonArrowIcon: 'rtl:-scale-x-100',
+    // The arrow says "forward". Clerk mirrors it in RTL itself (a transform); adding a flip here would cancel that.
     footerActionLink: 'font-medium text-amber',
     identityPreview: 'rounded-2xl border-tint/10 bg-card',
     otpCodeFieldInput: 'border-tint/20 text-cream',

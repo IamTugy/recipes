@@ -16,7 +16,7 @@ export function SignInScreen() {
         <button
           type="button"
           onClick={() => setLang(lang === 'he' ? 'en' : 'he')}
-          className="rounded-full px-3 py-2 text-sm font-medium text-cream/60 transition-colors hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber"
+          className="rounded-full px-3 py-2 text-sm font-medium text-cream/60 transition-colors hover:text-cream focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-amber"
         >
           {tx.switchLanguage}
         </button>

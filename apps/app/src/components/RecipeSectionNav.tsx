@@ -58,7 +58,7 @@ export default function RecipeSectionNav({ sections, lang }: RecipeSectionNavPro
           aria-label={s.label}
           aria-current={activeId === s.id ? 'true' : undefined}
           className={`group relative h-9 w-9 flex items-center justify-center rounded-lg text-base transition-colors ${
-            activeId === s.id ? 'bg-amber/15 text-amber' : 'text-cream/40 hover:text-cream/70 hover:bg-tint/[0.06]'
+            activeId === s.id ? 'bg-amber/15 text-amber' : 'text-cream/40 hover:text-cream/70 hover:bg-tint/6'
           }`}
         >
           <span aria-hidden="true">{s.emoji}</span>

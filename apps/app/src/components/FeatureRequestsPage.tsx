@@ -201,7 +201,7 @@ export default function FeatureRequestsPage() {
             placeholder={tx.shortTitle}
             maxLength={120}
             required
-            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
           />
           <textarea
             value={description}
@@ -210,7 +210,7 @@ export default function FeatureRequestsPage() {
             rows={4}
             maxLength={2000}
             required
-            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
           />
           {photoUrl && (
             <div className="relative w-24 h-24">
@@ -271,7 +271,7 @@ export default function FeatureRequestsPage() {
               <AppSelect
                 value={sortMode}
                 onValueChange={setSortMode}
-                triggerClassName="bg-tint/[0.03] border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-none focus:border-amber/30"
+                triggerClassName="bg-tint/3 border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-hidden focus:border-amber/30"
                 aria-label={tx.sortBy}
                 options={[
                   { value: 'status', label: tx.sortByStatus },
@@ -314,7 +314,7 @@ export default function FeatureRequestsPage() {
                         onChange={e => setEditTitle(e.target.value)}
                         maxLength={120}
                         required
-                        className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-none focus:border-amber/30 transition-colors"
+                        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-hidden focus:border-amber/30 transition-colors"
                       />
                       <textarea
                         value={editDescription}
@@ -322,7 +322,7 @@ export default function FeatureRequestsPage() {
                         rows={4}
                         maxLength={2000}
                         required
-                        className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-none focus:border-amber/30 transition-colors resize-none"
+                        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-hidden focus:border-amber/30 transition-colors resize-none"
                       />
                       {editPhotoUrl && (
                         <div className="relative w-24 h-24">
@@ -404,7 +404,7 @@ export default function FeatureRequestsPage() {
                             onChange={e => setDenyReason(e.target.value)}
                             placeholder={tx.whyIsThisBeingDenied}
                             rows={2}
-                            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors"
+                            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
                           />
                           <div className="flex gap-2">
                             <button type="button"

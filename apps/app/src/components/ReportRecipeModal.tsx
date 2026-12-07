@@ -23,7 +23,7 @@ export default function ReportRecipeModal({ open, lang, submitting, onSubmit, on
     <Modal
       open={open}
       onOpenChange={next => { if (!next) onCancel() }}
-      zIndexClassName="z-[80]"
+      zIndexClassName="z-80"
       panelClassName="max-w-sm p-6 space-y-4"
     >
       <Dialog.Title className="font-serif text-lg font-bold text-cream">{tx.reportRecipe}</Dialog.Title>

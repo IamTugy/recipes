@@ -1,98 +1,312 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Clerk's styles sit below the utilities, so the sign-in screen's token classes win (clerkAppearance.ts). */
+@layer theme, base, clerk, components, utilities;
 
-/* ── Light mode (default) ── */
-:root {
-  --color-bg:      250 248 245;
-  --color-surface: 241 236 230;
-  --color-card:    255 255 255;
-  --color-cream:   28 20 14;
-  --color-amber:   176 100 8;
-  --color-terra:   182 78 58;
-  --color-herb:    44 104 60;
-  --color-tint:    0 0 0;
-  --scrollbar-thumb: #d4c8bc;
+@import 'tailwindcss';
+
+/* One layout per place the app is used (docs/DESIGN.md §5); src/lib/device.ts sets the attributes. */
+@custom-variant phone (&:where([data-device='phone'], [data-device='phone'] *));
+@custom-variant tablet (&:where([data-device='tablet'], [data-device='tablet'] *));
+@custom-variant roomy (&:where([data-roomy], [data-roomy] *));
+
+@theme inline {
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface));
+  --color-card: rgb(var(--card));
+
+  --color-amber: rgb(var(--amber));
+  --color-amber-dim: rgb(var(--amber) / 0.7);
+  --color-amber-soft: rgb(var(--amber) / 0.12);
+
+  --color-terra: rgb(var(--terra));
+  --color-cream: rgb(var(--cream));
+  --color-herb: rgb(var(--herb));
+  --color-tint: rgb(var(--tint));
+
+  --font-serif: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+  --font-sans: Inter, Rubik, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  --spacing-safe-top: env(safe-area-inset-top, 0px);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-left: env(safe-area-inset-left, 0px);
+  --spacing-safe-right: env(safe-area-inset-right, 0px);
 }
 
-/* ── Dark mode ── neutral charcoal, vivid accents (not the old warm-brown theme) */
-[data-theme="dark"] {
-  --color-bg:      17 17 19;
-  --color-surface: 26 26 29;
-  --color-card:    32 32 36;
-  --color-cream:   240 240 242;
-  --color-amber:   251 191 36;
-  --color-terra:   248 113 113;
-  --color-herb:    74 222 128;
-  --color-tint:    255 255 255;
-  --scrollbar-thumb: #45454a;
-}
-
-/* ── Print ── force light, ink-friendly colors regardless of the active theme,
-   and give printed output the shape of a designed document rather than a
-   stripped-down web page. */
-@page {
-  size: A4;
-  margin: 16mm 14mm;
-}
-
-@media print {
-  :root, [data-theme="dark"] {
-    --color-bg: 255 255 255;
-    --color-surface: 255 255 255;
-    --color-card: 255 255 255;
-    --color-cream: 20 20 20;
-    --color-tint: 0 0 0;
+/* A bare `border` is a hairline in the tint token (Tailwind 4's default would be currentColor). */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: rgb(var(--tint) / 0.1);
   }
 
-  html, body { background: #fff; }
+  /* Tailwind 4 leaves buttons on the default cursor; this app always showed a pointer. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
-  .card { box-shadow: none !important; border-color: #ddd !important; }
+@utility card {
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--tint) / 0.06);
+  border-radius: 0.75rem;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+  &:hover {
+    border-color: rgb(var(--amber) / 0.25);
+    box-shadow: 0 8px 28px rgb(var(--tint) / 0.08);
+  }
+}
 
-  /* Document-like typography: tighter measure, serif body text, ink-safe sizes */
-  body { font-size: 11pt; line-height: 1.45; }
-  h1 { font-size: 22pt; }
-  h2 { font-size: 16pt; }
-  h3, h4 { font-size: 10.5pt; }
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgb(var(--amber) / 0.1);
+  color: rgb(var(--amber));
+  border: 1px solid rgb(var(--amber) / 0.2);
+}
 
-  a { color: inherit !important; text-decoration: none !important; }
+@utility tag-herb {
+  background: rgb(var(--herb) / 0.12);
+  color: rgb(var(--herb));
+  border: 1px solid rgb(var(--herb) / 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+}
 
-  /* Avoid awkward splits: keep ingredient/step groups and cards intact across pages */
-  .card, li, .print-recipe, .print-cover { break-inside: avoid; }
-  h1, h2, h3, h4 { break-after: avoid; }
-  ul, ol { orphans: 3; widows: 3; }
+@utility tag-terra {
+  background: rgb(var(--terra) / 0.12);
+  color: rgb(var(--terra));
+  border: 1px solid rgb(var(--terra) / 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+}
 
-  .print-booklet .print-recipe { break-inside: auto; }
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 14px;
+  background: rgb(var(--amber));
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  &:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+}
 
-  /* Printing the shopping list: hide the routed page content underneath it
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid rgb(var(--tint) / 0.12);
+  color: rgb(var(--cream) / 0.55);
+  background: transparent;
+  transition: all 0.2s;
+  &:hover {
+    border-color: rgb(var(--amber) / 0.4);
+    color: rgb(var(--amber));
+  }
+}
+
+@utility input-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  padding: 12px 16px;
+  font-size: 14px;
+  outline: none;
+  background: rgb(var(--tint) / 0.04);
+  border: 1px solid rgb(var(--tint) / 0.1);
+  color: rgb(var(--cream));
+  transition: all 0.2s;
+  &::placeholder {
+    color: rgb(var(--cream) / 0.3);
+  }
+  &:focus {
+    border-color: rgb(var(--amber) / 0.45);
+    background: rgb(var(--tint) / 0.06);
+  }
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@layer utilities {
+  /* ── Light mode (default) ── */
+  :root {
+    --bg: 250 248 245;
+    --surface: 241 236 230;
+    --card: 255 255 255;
+    --cream: 28 20 14;
+    --amber: 176 100 8;
+    --terra: 182 78 58;
+    --herb: 44 104 60;
+    --tint: 0 0 0;
+    --scrollbar-thumb: #d4c8bc;
+  }
+
+  /* ── Dark mode ── neutral charcoal, vivid accents (not the old warm-brown theme) */
+  [data-theme='dark'] {
+    --bg: 17 17 19;
+    --surface: 26 26 29;
+    --card: 32 32 36;
+    --cream: 240 240 242;
+    --amber: 251 191 36;
+    --terra: 248 113 113;
+    --herb: 74 222 128;
+    --tint: 255 255 255;
+    --scrollbar-thumb: #45454a;
+  }
+
+  /* ── Print ── force light, ink-friendly colors regardless of the active theme,
+   and give printed output the shape of a designed document rather than a
+   stripped-down web page. */
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  @media print {
+    :root,
+    [data-theme='dark'] {
+      --bg: 255 255 255;
+      --surface: 255 255 255;
+      --card: 255 255 255;
+      --cream: 20 20 20;
+      --tint: 0 0 0;
+    }
+
+    html,
+    body {
+      background: #fff;
+    }
+
+    .card {
+      box-shadow: none !important;
+      border-color: #ddd !important;
+    }
+
+    /* Document-like typography: tighter measure, serif body text, ink-safe sizes */
+    body {
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+    h1 {
+      font-size: 22pt;
+    }
+    h2 {
+      font-size: 16pt;
+    }
+    h3,
+    h4 {
+      font-size: 10.5pt;
+    }
+
+    a {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    /* Avoid awkward splits: keep ingredient/step groups and cards intact across pages */
+    .card,
+    li,
+    .print-recipe,
+    .print-cover {
+      break-inside: avoid;
+    }
+    h1,
+    h2,
+    h3,
+    h4 {
+      break-after: avoid;
+    }
+    ul,
+    ol {
+      orphans: 3;
+      widows: 3;
+    }
+
+    .print-booklet .print-recipe {
+      break-inside: auto;
+    }
+
+    /* Printing the shopping list: hide the routed page content underneath it
      so the current recipe/page doesn't print alongside the list. */
-  body.printing-shopping-list .app-routes { display: none !important; }
-}
+    body.printing-shopping-list .app-routes {
+      display: none !important;
+    }
+  }
 
-@keyframes start-cooking-fill {
-  from { width: 0%; }
-  to { width: 100%; }
-}
+  @keyframes start-cooking-fill {
+    from {
+      width: 0%;
+    }
+    to {
+      width: 100%;
+    }
+  }
 
-.start-cooking-fill-active::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  right: 0;
-  width: 0%;
-  background: rgba(255, 255, 255, 0.18);
-  animation: start-cooking-fill 0.6s ease-out forwards;
-  pointer-events: none;
+  .start-cooking-fill-active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    right: 0;
+    width: 0%;
+    background: rgba(255, 255, 255, 0.18);
+    animation: start-cooking-fill 0.6s ease-out forwards;
+    pointer-events: none;
+  }
 }
 
 @layer base {
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   body {
-    background-color: rgb(var(--color-bg));
-    color: rgb(var(--color-cream));
+    background-color: rgb(var(--bg));
+    color: rgb(var(--cream));
     font-family: 'Inter', 'Rubik', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
@@ -101,64 +315,4 @@
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
-}
-
-@layer components {
-  .card {
-    background: rgb(var(--color-card));
-    border: 1px solid rgb(var(--color-tint) / 0.06);
-    border-radius: 0.75rem;
-    transition: border-color 0.3s, box-shadow 0.3s;
-  }
-  .card:hover {
-    border-color: rgb(var(--color-amber) / 0.25);
-    box-shadow: 0 8px 28px rgb(var(--color-tint) / 0.08);
-  }
-  .tag {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 500;
-    background: rgb(var(--color-amber) / 0.1);
-    color: rgb(var(--color-amber));
-    border: 1px solid rgb(var(--color-amber) / 0.2);
-  }
-  .tag-herb {
-    background: rgb(var(--color-herb) / 0.12);
-    color: rgb(var(--color-herb));
-    border: 1px solid rgb(var(--color-herb) / 0.22);
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 500;
-  }
-  .tag-terra {
-    background: rgb(var(--color-terra) / 0.12);
-    color: rgb(var(--color-terra));
-    border: 1px solid rgb(var(--color-terra) / 0.22);
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 500;
-  }
-  .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 20px; border-radius: 9999px; font-weight: 600; font-size: 14px;
-    background: rgb(var(--color-amber)); color: #fff; border: none; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
-  .btn-ghost {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 8px 16px; border-radius: 9999px; font-size: 14px; cursor: pointer;
-    border: 1px solid rgb(var(--color-tint) / 0.12); color: rgb(var(--color-cream) / 0.55); background: transparent;
-    transition: all 0.2s;
-  }
-  .btn-ghost:hover { border-color: rgb(var(--color-amber) / 0.4); color: rgb(var(--color-amber)); }
-  .input-field {
-    width: 100%; border-radius: 0.75rem; padding: 12px 16px; font-size: 14px; outline: none;
-    background: rgb(var(--color-tint) / 0.04); border: 1px solid rgb(var(--color-tint) / 0.1);
-    color: rgb(var(--color-cream)); transition: all 0.2s;
-  }
-  .input-field::placeholder { color: rgb(var(--color-cream) / 0.3); }
-  .input-field:focus { border-color: rgb(var(--color-amber) / 0.45); background: rgb(var(--color-tint) / 0.06); }
-}
-
-@layer utilities {
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }

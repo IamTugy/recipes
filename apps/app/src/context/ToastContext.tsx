@@ -15,7 +15,7 @@ function ToastList() {
         if (toast.data?.href) navigate(toast.data.href)
         close(toast.id)
       }}
-      className={`pointer-events-auto max-w-sm px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg cursor-pointer border transition-all duration-200 data-[starting-style]:opacity-0 data-[starting-style]:translate-y-3 data-[ending-style]:opacity-0 data-[ending-style]:translate-y-3 ${
+      className={`pointer-events-auto max-w-sm px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg cursor-pointer border transition-all duration-200 data-starting-style:opacity-0 data-starting-style:translate-y-3 data-ending-style:opacity-0 data-ending-style:translate-y-3 ${
         toast.type === 'error'
           ? 'bg-red-500/10 border-red-500/30 text-red-400'
           : toast.type === 'info'
@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Toast.Provider toastManager={toastManager} timeout={TOAST_DURATION_MS}>
       {children}
       <Toast.Portal>
-        <Toast.Viewport className="print:hidden fixed bottom-4 inset-x-0 z-[80] flex flex-col items-center gap-2 pointer-events-none px-4">
+        <Toast.Viewport className="print:hidden fixed bottom-4 inset-x-0 z-80 flex flex-col items-center gap-2 pointer-events-none px-4">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>

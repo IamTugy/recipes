@@ -65,7 +65,7 @@ export default function ActionsMenu({ items, triggerLabel, lang, triggerClassNam
         onClick={() => { close(); item.onClick() }}
         disabled={item.disabled}
         className={`flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium transition-colors disabled:opacity-40 ${
-          item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-cream/80 hover:bg-tint/[0.06]'
+          item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-cream/80 hover:bg-tint/6'
         }`}
       >
         <span className="w-4 h-4 shrink-0 flex items-center justify-center">{item.icon}</span>
@@ -97,12 +97,12 @@ export default function ActionsMenu({ items, triggerLabel, lang, triggerClassNam
         {trigger}
         <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="down">
           <Drawer.Portal>
-            <Drawer.Backdrop className="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+            <Drawer.Backdrop className="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0" />
             <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
               <Drawer.Popup
                 role="menu"
                 dir={lang === 'he' ? 'rtl' : 'ltr'}
-                className="w-full max-h-[75vh] mb-[var(--cook-dock-bar-height,0px)] rounded-t-2xl border-t border-tint/10 bg-bg shadow-2xl p-2 overflow-y-auto outline-none transition-transform duration-200 [transform:translateY(var(--drawer-swipe-movement-y))] data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full"
+                className="w-full max-h-[75vh] mb-(--cook-dock-bar-height,0px) rounded-t-2xl border-t border-tint/10 bg-bg shadow-2xl p-2 overflow-y-auto outline-hidden transition-transform duration-200 transform-[translateY(var(--drawer-swipe-movement-y))] data-starting-style:translate-y-full data-ending-style:translate-y-full"
                 style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
               >
                 <div className="-mx-2 px-2 pt-1 pb-3 cursor-grab active:cursor-grabbing">

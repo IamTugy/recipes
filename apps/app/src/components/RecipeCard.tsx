@@ -68,7 +68,7 @@ export default function RecipeCard({
               <RecipePlaceholder recipe={recipe} />
             )}
             <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <span className="flex items-center gap-1 h-9 sm:h-7 px-2.5 rounded-full backdrop-blur-sm border bg-black/30 border-white/20 text-white/80 text-xs font-medium">
+              <span className="flex items-center gap-1 h-9 sm:h-7 px-2.5 rounded-full backdrop-blur-xs border bg-black/30 border-white/20 text-white/80 text-xs font-medium">
                 <span>{categoryEmoji[recipe.category]}</span>
                 <span>{tx.categories[recipe.category]}</span>
               </span>
@@ -91,7 +91,7 @@ export default function RecipeCard({
               {editable && (
                 <button type="button"
                   onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/recipes/${recipe.id}/edit`) }}
-                  className="h-9 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-full backdrop-blur-sm border bg-black/30 border-white/20 text-white/80 hover:text-white transition-colors"
+                  className="h-9 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-full backdrop-blur-xs border bg-black/30 border-white/20 text-white/80 hover:text-white transition-colors"
                   aria-label={tx.editRecipe}
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -101,7 +101,7 @@ export default function RecipeCard({
               )}
               <button type="button"
                 onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleFavorite(recipe.id) }}
-                className={`h-9 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-full backdrop-blur-sm border transition-colors ${
+                className={`h-9 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-full backdrop-blur-xs border transition-colors ${
                   isFavorite
                     ? 'bg-amber/90 border-amber text-bg'
                     : 'bg-black/30 border-white/20 text-white/80 hover:text-white'
@@ -122,7 +122,7 @@ export default function RecipeCard({
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
               {titleLoading ? (
-                <span className="inline-block h-4 w-2/3 bg-tint/10 rounded animate-pulse" />
+                <span className="inline-block h-4 w-2/3 bg-tint/10 rounded-sm animate-pulse" />
               ) : (
                 <Highlight text={displayTitle} query={searchQuery} />
               )}
@@ -132,14 +132,14 @@ export default function RecipeCard({
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
               {descriptionLoading ? (
-                <span className="inline-block h-3 w-full bg-tint/10 rounded animate-pulse" />
+                <span className="inline-block h-3 w-full bg-tint/10 rounded-sm animate-pulse" />
               ) : (
                 <Highlight text={displayDescription} query={searchQuery} />
               )}
             </p>
 
             {/* Meta row */}
-            <div className="mt-auto flex items-center gap-3 text-[11px] text-cream/35 border-t border-tint/[0.04] pt-3">
+            <div className="mt-auto flex items-center gap-3 text-[11px] text-cream/35 border-t border-tint/4 pt-3">
               <span className="flex items-center gap-1">
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0114 0z" />

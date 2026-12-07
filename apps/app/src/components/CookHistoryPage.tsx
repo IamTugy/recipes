@@ -75,7 +75,7 @@ export default function CookHistoryPage() {
                 <Link
                   key={`${entry.recipeId}-${entry.finishedAt}-${i}`}
                   to={`/cook-history/${entry.recipeId}`}
-                  className="card p-3 flex items-center justify-between text-sm hover:bg-tint/[0.03] transition-colors"
+                  className="card p-3 flex items-center justify-between text-sm hover:bg-tint/3 transition-colors"
                 >
                   <span className="text-cream/80">{entry.recipeTitle}</span>
                   <span className="text-cream/40 text-xs">

@@ -33,7 +33,7 @@ export default function RecipeAiGeneratePage() {
     }
   }
 
-  const inputClass = 'w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors'
 
   return (
     <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">

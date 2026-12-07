@@ -47,7 +47,7 @@ export default function CollectionPrintPage() {
 
       <div className="print-booklet max-w-3xl mx-auto">
         {/* Cover page */}
-        <div className="print-cover flex flex-col items-center justify-center text-center py-16 print:h-[100vh] print:break-after-page">
+        <div className="print-cover flex flex-col items-center justify-center text-center py-16 print:h-screen print:break-after-page">
           <p className="text-amber text-xs font-semibold uppercase tracking-[0.3em] mb-4">
             {tx.recipeCollection}
           </p>
@@ -90,7 +90,7 @@ export default function CollectionPrintPage() {
                     { label: tx.servings, value: recipe.servings.toString() },
                     { label: tx.level, value: recipe.difficulty },
                   ].map(item => (
-                    <div key={item.label} className="bg-tint/[0.03] print:bg-transparent print:border print:border-tint/15 rounded-lg p-2 text-center">
+                    <div key={item.label} className="bg-tint/3 print:bg-transparent print:border print:border-tint/15 rounded-lg p-2 text-center">
                       <p className="font-bold text-cream text-sm">{item.value}</p>
                       <p className="text-cream/40 text-xs">{item.label}</p>
                     </div>

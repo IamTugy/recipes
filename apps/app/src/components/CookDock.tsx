@@ -114,13 +114,13 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
           <path strokeLinecap="round" d="M12 9v4l3 2M9 2h6" />
         </svg>
         {sorted.length > 1 && (
-          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-amber text-[10px] font-bold text-bg flex items-center justify-center">
+          <span className="absolute -top-1 -inset-e-1 min-w-[16px] h-4 px-1 rounded-full bg-amber text-[10px] font-bold text-bg flex items-center justify-center">
             {sorted.length}
           </span>
         )}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner sideOffset={8} className="z-[75]" align="end">
+        <Popover.Positioner sideOffset={8} className="z-75" align="end">
           <Popover.Popup
             dir={lang === 'he' ? 'rtl' : 'ltr'}
             onClick={e => e.stopPropagation()}
@@ -129,7 +129,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
             <p className="px-2 py-1 text-xs font-semibold text-cream/50">{tx.activeTimers}</p>
             <ul className="space-y-1">
               {sorted.map(timer => (
-                <li key={timer.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-tint/[0.05]">
+                <li key={timer.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-tint/5">
                   <span className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${timer.running ? 'text-amber' : 'text-cream/50'}`}>
                     {formatDockDuration(timer.remainingSeconds)}
                   </span>
@@ -137,7 +137,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
                   <button type="button"
                     onClick={() => onToggle(timer.id)}
                     aria-label={timer.running ? tx.pauseTimer : tx.resumeTimer}
-                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg text-cream/60 hover:text-cream hover:bg-tint/[0.08] transition-colors"
+                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg text-cream/60 hover:text-cream hover:bg-tint/8 transition-colors"
                   >
                     {timer.running
                       ? <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
@@ -148,7 +148,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
                     onClick={() => onRemove(timer.id)}
                     aria-label={tx.cancelTimer}
                     title={tx.cancelTimer}
-                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg text-cream/30 hover:text-red-400 hover:bg-tint/[0.08] transition-colors"
+                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-lg text-cream/30 hover:text-red-400 hover:bg-tint/8 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
@@ -340,7 +340,7 @@ export default function CookDock({
       onTouchEnd={handleTouchEnd}
       onClick={() => { if (!expanded) setExpandedState(true) }}
       className={`print:hidden fixed inset-x-0 bottom-0 bg-bg border-t border-tint/10 transition-[height] duration-200 flex flex-col ${
-        expanded ? 'h-[calc(100dvh-3.5rem)] z-[70]' : 'h-[20dvh] sm:h-24 z-[66] rounded-t-2xl cursor-pointer'
+        expanded ? 'h-[calc(100dvh-3.5rem)] z-70' : 'h-[20dvh] sm:h-24 z-66 rounded-t-2xl cursor-pointer'
       }`}
       dir={lang === 'he' ? 'rtl' : 'ltr'}
     >
@@ -357,7 +357,7 @@ export default function CookDock({
               </svg>
             </button>
           </div>
-          <div className="flex items-center justify-between gap-3 px-4 h-14 border-b border-tint/[0.06] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 h-14 border-b border-tint/6 shrink-0">
             <span className="text-cream text-lg font-bold tabular-nums truncate min-w-0">{formatDockDuration(elapsedSeconds)}</span>
             <div className="flex items-center gap-2 shrink-0">
               <ActiveTimersButton timers={timers} lang={lang} tx={tx} onToggle={onToggleTimer} onRemove={onRemoveTimer} />
@@ -383,13 +383,13 @@ export default function CookDock({
               )}
               <button type="button"
                 onClick={e => { e.stopPropagation(); togglePauseCooking() }}
-                className="px-3 h-8 flex items-center justify-center rounded-full text-xs font-medium border border-tint/[0.12] text-cream/55 bg-transparent hover:border-amber/40 hover:text-amber transition-colors"
+                className="px-3 h-8 flex items-center justify-center rounded-full text-xs font-medium border border-tint/12 text-cream/55 bg-transparent hover:border-amber/40 hover:text-amber transition-colors"
               >
                 {cookingPaused ? tx.continueCooking : tx.pauseCooking}
               </button>
               <button type="button"
                 onClick={e => { e.stopPropagation(); onStop() }}
-                className="px-3 h-8 flex items-center justify-center rounded-full text-xs font-medium border border-tint/[0.12] text-cream/55 bg-transparent hover:border-amber/40 hover:text-amber transition-colors"
+                className="px-3 h-8 flex items-center justify-center rounded-full text-xs font-medium border border-tint/12 text-cream/55 bg-transparent hover:border-amber/40 hover:text-amber transition-colors"
               >
                 {tx.stopCooking}
               </button>
@@ -494,7 +494,7 @@ export default function CookDock({
             </div>
           ) : step && (
             <>
-              <div className="h-1 bg-tint/[0.06] shrink-0">
+              <div className="h-1 bg-tint/6 shrink-0">
                 <div className="h-full bg-amber transition-all" style={{ width: `${((wizardIndex + 1) / steps.length) * 100}%` }} />
               </div>
               <div
@@ -576,7 +576,7 @@ export default function CookDock({
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 px-6 py-4 border-t border-tint/[0.06] shrink-0" onClick={e => e.stopPropagation()}>
+              <div className="flex items-center gap-3 px-6 py-4 border-t border-tint/6 shrink-0" onClick={e => e.stopPropagation()}>
                 <button type="button"
                   onClick={() => {
                     const prev = steps[wizardIndex - 1]

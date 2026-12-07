@@ -36,11 +36,11 @@ export default function LeaderboardPage() {
             {tx.noRankedActivityYet}
           </div>
         ) : (
-          <ol className="card divide-y divide-tint/[0.06]">
+          <ol className="card divide-y divide-tint/6">
             {entries.map(entry => (
               <li
                 key={entry.userId}
-                className={`flex items-center gap-3 px-4 py-3 ${entry.userId === userId ? 'bg-amber/[0.06]' : ''}`}
+                className={`flex items-center gap-3 px-4 py-3 ${entry.userId === userId ? 'bg-amber/6' : ''}`}
               >
                 <span className="w-7 shrink-0 text-center text-sm text-cream/40">
                   {RANK_MEDAL[entry.rank] ?? entry.rank}
