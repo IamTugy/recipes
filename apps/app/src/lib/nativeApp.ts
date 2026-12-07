@@ -1,5 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { appSignInChallengeSchema } from '@recipes/contract'
+import { isDefined, pickBy } from 'remeda'
 import { z } from 'zod'
 
 // True inside the Android app (Tauri), false on the website.
@@ -55,9 +56,14 @@ export function appReturnLink({ ticket, app }: { ticket: string; app?: AppId }):
   return `intent://auth?${new URLSearchParams({ ticket })}#Intent;scheme=${APP_AUTH_SCHEME};package=${app};end`
 }
 
-// /app-sign-in with the app's challenge and package.
+// /app-sign-in with the app's challenge and package, as a path (Clerk's return after Google) or a full URL.
+export function appSignInPath({ challenge, app }: AppSignInSearch): string {
+  const search = new URLSearchParams(pickBy({ challenge, app }, isDefined)).toString()
+  return search ? `${APP_SIGN_IN_PATH}?${search}` : APP_SIGN_IN_PATH
+}
+
 export function appSignInUrl({ origin, challenge, app }: { origin: string; challenge: string; app: AppId }): string {
-  return `${origin}${APP_SIGN_IN_PATH}?${new URLSearchParams({ challenge, app })}`
+  return `${origin}${appSignInPath({ challenge, app })}`
 }
 
 export const parseAppId = (value: unknown): AppId | undefined => appIdSchema.safeParse(value).data
