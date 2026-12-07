@@ -7,7 +7,7 @@ type Appearance = NonNullable<ComponentProps<typeof ClerkProvider>['appearance']
 // without `!important`.
 const CLERK_LAYER = 'clerk'
 
-const token = (name: string) => `rgb(var(--color-${name}))`
+const token = (name: string) => `rgb(var(--${name}))`
 
 // Every colour is a design token read at runtime, so light and dark follow the theme with one appearance object.
 export const clerkAppearance = {
