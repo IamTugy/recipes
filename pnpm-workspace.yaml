@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "packages/*"
 # Supply-chain safety: pnpm resolves only versions published at least a week ago (in minutes), the same rule as
 # mise.toml's minimum_release_age and renovate.json's minimumReleaseAge.
 minimumReleaseAge: 10080
@@ -8,3 +9,7 @@ onlyBuiltDependencies:
   - sharp
 # `pnpm deploy` copies one app with its own node_modules into a Docker image.
 injectWorkspacePackages: true
+# Injected copies of packages/* refresh when the package rebuilds, so the apps see contract changes without a reinstall.
+syncInjectedDepsAfterScripts:
+  - build
+  - prepare

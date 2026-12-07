@@ -1,19 +1,9 @@
 export type Lang = 'he' | 'en'
 
-export type Category =
-  | 'breakfast'
-  | 'lunch'
-  | 'dinner'
-  | 'dessert'
-  | 'salad'
-  | 'soup'
-  | 'snack'
-  | 'bread'
-  | 'sauce'
+// Shared with the API through the contract package; the rest of these types move there screen by screen.
+export type { Category, Difficulty, KosherType } from '@recipes/contract'
+import type { Category, Difficulty, KosherType } from '@recipes/contract'
 
-export type Difficulty = 'easy' | 'medium' | 'hard'
-
-export type KosherType = 'meat' | 'dairy' | 'parve'
 
 export interface IngredientItem {
   amount: number

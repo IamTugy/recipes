@@ -45,7 +45,7 @@ jobs:
       - name: Run API tests
         if: matrix.app == 'recipes-api'
         run: |
-          pnpm install --frozen-lockfile --filter @recipes/api
+          pnpm install --frozen-lockfile --filter @recipes/api...
           pnpm --filter @recipes/api test
           pnpm --filter @recipes/api test:e2e
 

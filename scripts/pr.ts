@@ -142,8 +142,10 @@ function runChecks({ changedFiles, addedFiles }: { changedFiles: string[]; added
   step({ label: 'React Hooks rules', command: 'pnpm', args: ['--silent', 'lint:hooks'] })
   step({ label: 'Build', command: 'pnpm', args: ['--silent', 'build'] })
   step({ label: 'Tests', command: 'pnpm', args: ['--silent', 'test'] })
-  if (changedFiles.some(file => file.startsWith('apps/api/'))) testPackage({ name: 'api', scripts: ['build', 'test', 'test:e2e'] })
-  if (changedFiles.some(file => file.startsWith('apps/mcp/'))) testPackage({ name: 'mcp', scripts: ['test'] })
+  // The contract is part of both servers, so a contract change runs their tests too.
+  const touches = (folder: string) => changedFiles.some(file => file.startsWith(folder) || file.startsWith('packages/contract/'))
+  if (touches('apps/api/')) testPackage({ name: 'api', scripts: ['build', 'test', 'test:e2e'] })
+  if (touches('apps/mcp/')) testPackage({ name: 'mcp', scripts: ['test'] })
   scanForSmells({ changedFiles, addedFiles })
 }
 

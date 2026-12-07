@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
-      - run: pnpm install --frozen-lockfile --filter @recipes/api
+      - run: pnpm install --frozen-lockfile --filter @recipes/api...
       - name: Build
         run: pnpm --filter @recipes/api build
       - name: Unit tests
@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
-      - run: pnpm install --frozen-lockfile --filter @recipes/mcp
+      - run: pnpm install --frozen-lockfile --filter @recipes/mcp...
       - name: Build and test
         run: pnpm --filter @recipes/mcp test
 

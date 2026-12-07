@@ -4,7 +4,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
-RUN pnpm install --frozen-lockfile --filter @recipes/api
+# Workspace packages are built while installing (their `prepare` script), so their sources come first.
+COPY packages packages
+RUN pnpm install --frozen-lockfile --filter @recipes/api...
 COPY apps/api apps/api
 RUN pnpm --filter @recipes/api build
 # A self-contained copy of the API with production dependencies only
