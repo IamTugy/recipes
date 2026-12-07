@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - run: pnpm install --frozen-lockfile
       - name: Typecheck
         run: pnpm typecheck
@@ -43,8 +43,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - run: pnpm install --frozen-lockfile --filter @recipes/api...
       - name: Build
         run: pnpm --filter @recipes/api build
@@ -57,8 +57,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - run: pnpm install --frozen-lockfile --filter @recipes/mcp...
       - name: Build and test
         run: pnpm --filter @recipes/mcp test
@@ -71,9 +71,9 @@ jobs:
       matrix:
         dockerfile: [apps/app/Dockerfile, apps/api/Dockerfile, apps/mcp/Dockerfile]
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -89,7 +89,7 @@ jobs:
     env:
       ANDROID_NDK_VERSION: "27.3.13750724"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Does this change touch the app?
@@ -103,33 +103,33 @@ jobs:
             echo "No app changes: skipping the APK build."
           fi
       - if: steps.scope.outputs.build == 'true'
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - if: steps.scope.outputs.build == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
       # v4 with only platform-tools: v3 also asks sdkmanager for the removed `tools` package ("Failed to find package
       # tools"), which fails on cmdline-tools 16+ runners.
       - if: steps.scope.outputs.build == 'true'
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools
       - name: NDK
         if: steps.scope.outputs.build == 'true'
         run: sdkmanager "ndk;${{ env.ANDROID_NDK_VERSION }}"
       - if: steps.scope.outputs.build == 'true'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: aarch64-linux-android
       - if: steps.scope.outputs.build == 'true'
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/app/src-tauri
       # Gradle's downloads (Kotlin, AGP) cached between runs: a cold build fetches hundreds of POMs from Maven Central,
       # which answers busy runners with 429 Too Many Requests. Written from main only, setup-gradle's default.
       - if: steps.scope.outputs.build == 'true'
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - if: steps.scope.outputs.build == 'true'
         run: pnpm install --frozen-lockfile
       - name: Debug APK (arm64)
@@ -139,7 +139,7 @@ jobs:
           NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/${{ env.ANDROID_NDK_VERSION }}
         run: pnpm tauri android build --debug --apk --target aarch64
       - if: steps.scope.outputs.build == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: recipes-beta-debug-apk
           path: apps/app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
