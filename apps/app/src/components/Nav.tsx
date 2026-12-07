@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { useLanguage } from '../hooks/useLanguage'
 import NotificationsBell from './NotificationsBell'
 import { t } from "../i18n";
@@ -30,7 +30,7 @@ export default function Nav({ shoppingListCount, onOpenShoppingList, onOpenCookT
             </svg>
           </button>
           <button type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate({ to: '/' })}
             aria-label={tx.goToHome}
             className="font-serif text-base sm:text-lg font-medium text-cream/90 hover:text-cream tracking-wide transition-colors truncate min-w-0"
           >

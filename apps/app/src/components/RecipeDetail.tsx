@@ -7,7 +7,7 @@ import Breadcrumbs from './Breadcrumbs'
 import RecipeSectionNav from './RecipeSectionNav'
 import FilterInfoPopover from './FilterInfoPopover'
 import { useTranslatedReview } from '../hooks/useTranslatedReview'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getRouteApi, Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Drawer } from '@base-ui/react/drawer'
 import { useRecipe, useRecipes, deleteRecipe, submitForReview, disputeDuplicate } from '../hooks/useRecipes'
@@ -55,10 +55,13 @@ function readSavedMultiplier(recipeId: string | undefined): number {
 }
 const presetLabels: Record<number, string> = { 0.5: '½x', 1: '1x', 1.5: '1.5x', 2: '2x', 3: '3x', 4: '4x' }
 
+const route = getRouteApi('/shell/recipes/$id')
+
 export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, cookSession, cookTogether }: RecipeDetailProps) {
-  const { id } = useParams<{ id: string }>()
+  const { id } = route.useParams()
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const router = useRouter()
+  const { rev: revisionParam } = route.useSearch()
   const { lang } = useLanguage()
   const tx = t[lang]
   const { recipe, loading: recipeLoading, reload: reloadRecipe } = useRecipe(id)
@@ -424,7 +427,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
     setDeleting(true)
     try {
       await deleteRecipe(id, getToken)
-      navigate('/')
+      navigate({ to: '/' })
       showToast(tx.recipeDeleted)
     } catch (err) {
       const message = err instanceof ApiError && err.status === 403
@@ -493,18 +496,13 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   // at exactly what the viewer is looking at - not just whatever's live now.
   function selectRevision(rev: RecipeRevision | null) {
     setViewingRevision(rev)
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev)
-      if (rev) next.set('rev', rev.id)
-      else next.delete('rev')
-      return next
-    }, { replace: true })
+    void navigate({ to: '/recipes/$id', params: { id }, search: { rev: rev?.id }, replace: true, resetScroll: false })
   }
 
   // A recipe opened via a shared link that includes ?rev= should land
   // directly on that revision's content, not the live one.
   useEffect(() => {
-    const rev = searchParams.get('rev')
+    const rev = revisionParam
     if (!rev || !id) return
     loadRevisions().then(revs => {
       const match = revs.find(r => r.id === rev)
@@ -666,7 +664,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         <div className="text-center">
           <p className="text-6xl mb-4">🍳</p>
           <p className="text-cream/60 text-lg">{tx.notFound}</p>
-          <button type="button" onClick={() => navigate('/')} className="btn-primary mt-6">
+          <button type="button" onClick={() => navigate({ to: '/' })} className="btn-primary mt-6">
             {tx.backToRecipes}
           </button>
         </div>
@@ -889,7 +887,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {canEdit && (
           <div className="pb-1 mb-1 border-b border-tint/10">
             <button type="button"
-              onClick={() => { closeActionsMenu(); navigate(`/recipes/${id}/edit`) }}
+              onClick={() => { closeActionsMenu(); navigate({ to: '/recipes/$id/edit', params: { id: id } }) }}
               disabled={recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.lockedWhilePendingAIReview) : undefined}
               className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors disabled:opacity-40"
@@ -1034,7 +1032,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         )}
         <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/40 to-transparent pointer-events-none" />
         <button type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => router.history.back()}
           className={`print:hidden absolute top-4 ${lang === 'he' ? 'right-4' : 'left-4'} flex items-center gap-2 px-3 py-2 bg-black/40 backdrop-blur-xs text-white/80 hover:text-white rounded-xl text-sm transition-colors border border-white/10`}
         >
           <svg
@@ -1228,7 +1226,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               <p className="text-sm font-semibold text-cream mb-1">{tx.duplicateBlockedTitle}</p>
               <p className="text-xs text-cream/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
               <div className="flex items-center gap-3">
-                <Link to={`/recipes/${recipe.duplicateReview.matchedRecipeId}`} className="text-xs text-amber hover:text-amber/80 transition-colors">
+                <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors">
                   {tx.viewSimilarRecipe}
                 </Link>
                 {recipe.disputeStatus === 'none' && !disputeFormOpen && (
@@ -1410,9 +1408,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   <button
                     type="button"
                     onClick={() => {
-                      const indices = [...selectedFindingIndices].sort((a, b) => a - b).join(',')
-                      const query = indices ? `?applySuggestions=1&findings=${indices}` : '?applySuggestions=1'
-                      navigate(`/recipes/${id}/edit${query}`)
+                      const findings = [...selectedFindingIndices].sort((a, b) => a - b).join(',')
+                      void navigate({ to: '/recipes/$id/edit', params: { id }, search: { applySuggestions: '1', findings: findings || undefined } })
                     }}
                     className="btn-ghost text-xs"
                   >
@@ -1438,10 +1435,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           >
             {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded-sm animate-pulse" /> : displayTitle}
           </h1>
-          {recipe.status === 'published' && recipe.ownerName && (
+          {recipe.status === 'published' && recipe.ownerName && recipe.ownerId && (
             <p className="text-cream/30 text-xs mb-3">
               {tx.publishedBy}
-              <Link to={`/chef/${recipe.ownerId}`} className="text-cream/50 hover:text-amber underline decoration-cream/20 hover:decoration-amber underline-offset-2 transition-colors">
+              <Link to="/chef/$userId" params={{ userId: recipe.ownerId }} className="text-cream/50 hover:text-amber underline decoration-cream/20 hover:decoration-amber underline-offset-2 transition-colors">
                 {recipe.ownerName}
               </Link>
             </p>
@@ -1938,7 +1935,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             ).filter(tag => tag.trim().length > 0).map(tag => (
               <button type="button"
                 key={tag}
-                onClick={() => navigate(`/?tag=${encodeURIComponent(tag)}`)}
+                onClick={() => navigate({ to: '/', search: { tag: tag } })}
                 className="tag hover:text-amber transition-colors"
               >
                 {tag}
@@ -2267,7 +2264,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               {relatedRecipes.map(r => {
                 const altFallback = lang === 'he' ? (r.titleHe ?? r.title) : r.title
                 return (
-                  <Link key={r.id} to={`/recipes/${r.id}`} className="group">
+                  <Link key={r.id} to="/recipes/$id" params={{ id: r.id }} className="group">
                     <div className="relative h-24 rounded-xl overflow-hidden mb-2">
                       {r.image?.includes('assets.tugy.dev') ? (
                         <SkeletonImage

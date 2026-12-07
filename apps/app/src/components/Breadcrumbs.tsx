@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 
 export interface Crumb {
   label: string
@@ -19,7 +19,7 @@ export default function Breadcrumbs({ crumbs }: BreadcrumbsProps) {
           <span key={i} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-cream/20">/</span>}
             {!isLast && crumb.href ? (
-              <button type="button" onClick={() => navigate(crumb.href!)} className="hover:text-cream/70 transition-colors">
+              <button type="button" onClick={() => navigate({ href: crumb.href! })} className="hover:text-cream/70 transition-colors">
                 {crumb.label}
               </button>
             ) : (

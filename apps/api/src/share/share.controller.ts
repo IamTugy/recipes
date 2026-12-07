@@ -31,17 +31,17 @@ export class ShareController {
   @Public()
   @Get('recipes/:id')
   async shareRecipe(@Param('id') id: string, @Query('rev') rev: string | undefined, @Res() res: Response) {
-    const hashPath = rev
+    const appPath = rev
       ? `/recipes/${encodeURIComponent(id)}?rev=${encodeURIComponent(rev)}`
       : `/recipes/${encodeURIComponent(id)}`
-    const appUrl = `${APP_URL}/#${hashPath}`
-    // Land on the app's root first (a real navigation, not a hash-only
-    // change) and let it push the recipe route on top once it mounts -
+    const appUrl = `${APP_URL}${appPath}`
+    // Land on the app's root first and let it push the recipe route on top
+    // once it mounts -
     // redirecting straight to the recipe with location.replace() collapses
     // this page and the recipe into a single history entry with nothing
     // useful beneath it, so the back button has nowhere to go. Landing on
     // Home first means Home is a real entry the user can back into.
-    const redirectUrl = `${APP_URL}/?share=${encodeURIComponent(hashPath)}`
+    const redirectUrl = `${APP_URL}/?share=${encodeURIComponent(appPath)}`
 
     // findById already only ever returns recipes that have a publishedRevision,
     // so a personal/never-published recipe (nothing to preview) just bounces

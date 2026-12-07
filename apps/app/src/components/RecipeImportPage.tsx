@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
@@ -42,9 +42,11 @@ function splitSource(value: string): { url?: string; text?: string } {
   return { text: trimmed || undefined }
 }
 
+const route = getRouteApi('/shell/recipes/import')
+
 export default function RecipeImportPage() {
   const navigate = useNavigate()
-  const location = useLocation()
+  const incomingSearch = route.useSearch()
   const { getToken } = useAuth()
   const { lang } = useLanguage()
         const tx = t[lang]
@@ -102,7 +104,7 @@ export default function RecipeImportPage() {
         getToken
       )
       showToast(tx.importStarted, 'success')
-      navigate('/')
+      navigate({ to: '/' })
     } catch (err) {
       if (err instanceof ApiError && err.status === 0) {
         setError(tx.connectionFailedCheckYourInternetAnd)
@@ -123,15 +125,14 @@ export default function RecipeImportPage() {
   // in it, so both params are combined and handed to splitSource above rather
   // than picking just one.
   useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    const urlParam = params.get('url')?.trim()
-    const textParam = params.get('text')?.trim()
+    const urlParam = incomingSearch.url?.trim()
+    const textParam = incomingSearch.text?.trim()
     const incoming = urlParam && textParam && !textParam.includes(urlParam)
       ? `${textParam} ${urlParam}`
       : textParam || urlParam
     if (!incoming) return
     setSource(incoming)
-    navigate(location.pathname, { replace: true })
+    void navigate({ to: '/recipes/import', search: {}, replace: true, resetScroll: false })
     void handleExtract(incoming)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

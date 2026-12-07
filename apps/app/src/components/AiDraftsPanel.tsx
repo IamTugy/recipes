@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import { usePendingDrafts, deleteRecipe } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
@@ -16,7 +16,8 @@ export default function AiDraftsPanel() {
         const tx = t[lang]
   const navigate = useNavigate()
   const { getToken } = useAuth()
-  const { id: currentId } = useParams<{ id: string }>()
+  // Shown on the editor, whose recipe is the current draft.
+  const { id: currentId } = useParams({ strict: false })
   const { recipes, loading, reload } = usePendingDrafts()
   const { showToast } = useToast()
 
@@ -35,7 +36,7 @@ export default function AiDraftsPanel() {
     await reload()
     if (id !== currentId) return
     const next = recipes.find(r => r.id !== id)
-    navigate(next ? `/recipes/${next.id}/edit` : '/my-recipes')
+    void (next ? navigate({ to: '/recipes/$id/edit', params: { id: next.id } }) : navigate({ to: '/my-recipes' }))
   }
 
   return (
@@ -49,7 +50,7 @@ export default function AiDraftsPanel() {
             <button
               key={r.id}
               type="button"
-              onClick={() => navigate(`/recipes/${r.id}/edit`)}
+              onClick={() => navigate({ to: '/recipes/$id/edit', params: { id: r.id } })}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
                 r.id === currentId ? 'bg-amber/10 text-amber' : 'text-cream/70 hover:bg-tint/5'
               }`}

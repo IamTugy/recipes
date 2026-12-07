@@ -1,34 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useNavigate } from '@tanstack/react-router'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@clerk/react'
 import { SignInScreen } from './components/auth/SignInScreen'
 import Nav from './components/Nav'
 import Sidebar from './components/Sidebar'
-import Home from './components/Home'
-import RecipeDetail from './components/RecipeDetail'
-import CollectionsPage from './components/CollectionsPage'
-import CollectionPrintPage from './components/CollectionPrintPage'
-import NewRecipePage from './components/NewRecipePage'
-import RecipeImportPage from './components/RecipeImportPage'
-import RecipeAiGeneratePage from './components/RecipeAiGeneratePage'
-import RecipeForm from './components/RecipeForm'
-import EditRecipePage from './components/EditRecipePage'
-import FeatureRequestsPage from './components/FeatureRequestsPage'
-import MyRecipesPage from './components/MyRecipesPage'
-import MealPlanPage from './components/MealPlanPage'
-import ChefProfilePage from './components/ChefProfilePage'
-import FollowingFeedPage from './components/FollowingFeedPage'
-import PeoplePage from './components/PeoplePage'
-import LeaderboardPage from './components/LeaderboardPage'
-// The component catalogue exists only in dev builds (`pnpm dev`, then /#/dev/catalogue); production never loads it.
-const Catalogue = import.meta.env.DEV ? lazy(() => import('./components/dev/Catalogue')) : null
-const CookHistoryPage = lazy(() => import('./components/CookHistoryPage'))
-const CookHistoryRecipePage = lazy(() => import('./components/CookHistoryRecipePage'))
 import TimerPanel from './components/TimerPanel'
 import ShoppingListPanel from './components/ShoppingListPanel'
 import ScrollToTopButton from './components/ScrollToTopButton'
-import ScrollManager from './components/ScrollManager'
 import KeyboardShortcutsHelp from './components/KeyboardShortcutsHelp'
 import BackgroundCookStatus from './components/BackgroundCookStatus'
 import CookDock from './components/CookDock'
@@ -43,6 +22,7 @@ import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
 import { fetchPreferences } from './lib/preferences'
 import { t } from './i18n'
+import { ShellContext } from './router/shellContext'
 
 // Minimal shape of the Launch Handler API's window.launchQueue - not yet in
 // TypeScript's DOM lib, so declared here rather than pulling in a
@@ -68,7 +48,8 @@ function resolveShareTarget(search: string): string | null {
   })}`
 }
 
-export default function App() {
+// The signed-in app around whichever screen the address points at: nav, sidebar, timers, shopping list, cooking dock.
+export function AppShell() {
   const { lang, setLang } = useLanguage()
   const { timers, addTimer, toggleTimer, removeTimer, resetTimer } = useTimers()
   const cookSession = useCookSession(lang, timers, addTimer, toggleTimer)
@@ -115,22 +96,18 @@ export default function App() {
   }, [isLoaded, isSignedIn])
 
   // A shared recipe link lands here first (?share=/recipes/<id>) instead of
-  // going straight to the hash route, so Home ends up as a real history
+  // going straight to the recipe, so Home ends up as a real history
   // entry underneath it - landing directly on the recipe via location.replace
   // collapsed everything into one entry with nothing to back into.
   //
   // The Web Share Target API (manifest's share_target, action: "/") sends
-  // the OS share sheet's payload here the same way - a real (non-hash)
-  // query string, since it's the browser's own URL/searchParams resolution
-  // doing the appending, not our router. HashRouter only ever looks at
-  // location.hash, so without this bridge the app would just boot to Home
-  // with the shared title/text/url silently ignored.
+  // the OS share sheet's payload here the same way (?title=&text=&url=), and
+  // it is turned into the import screen's own query.
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return
     const target = resolveShareTarget(window.location.search)
     if (!target) return
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
-    navigate(target)
+    void navigate({ to: '/', search: {}, replace: true }).then(() => navigate({ href: target }))
   }, [isLoaded, isSignedIn, navigate])
 
   // Tapping a share link while the installed PWA is already open (even just
@@ -149,7 +126,7 @@ export default function App() {
       if (joinFromSearchRef.current(search)) return
       const target = resolveShareTarget(search)
       if (!target) return
-      navigate(target)
+      void navigate({ href: target })
     })
   }, [isLoaded, isSignedIn, navigate])
 
@@ -195,10 +172,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cookSession is a new object every render from useCookSession(); lightboxUrl and setLightboxUrl are the only fields this effect reads/calls and are already listed, so excluding the parent object is intentional
   }, [cookSession.lightboxUrl, cookSession.setLightboxUrl])
 
-  if (Catalogue && window.location.hash.startsWith('#/dev/catalogue')) {
-    return <Suspense fallback={null}><Catalogue /></Suspense>
-  }
-
   if (!isLoaded) {
     return <div className="min-h-dvh bg-bg" />
   }
@@ -208,8 +181,8 @@ export default function App() {
   }
 
   return (
+    <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, cookSession, cookTogether }}>
     <div className="min-h-dvh bg-bg">
-      <ScrollManager />
       <Nav
         shoppingListCount={shoppingList.items.length}
         onOpenShoppingList={() => setShoppingListOpen(true)}
@@ -221,55 +194,7 @@ export default function App() {
       <div className={`app-routes transition-[padding] duration-200 print:pl-0 ${lang === 'he'
         ? (sidebar.collapsed ? 'sm:pr-16' : 'sm:pr-60')
         : (sidebar.collapsed ? 'sm:pl-16' : 'sm:pl-60')}`}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/collections" element={<CollectionsPage onAddToShoppingList={shoppingList.addItems} />} />
-          <Route path="/collections/:id/print" element={<CollectionPrintPage />} />
-          <Route path="/recipes/new" element={<NewRecipePage />} />
-          <Route path="/recipes/new/blank" element={<RecipeForm />} />
-          <Route path="/recipes/import" element={<RecipeImportPage />} />
-          <Route path="/recipes/generate" element={<RecipeAiGeneratePage />} />
-          <Route path="/recipes/:id/edit" element={<EditRecipePage />} />
-          <Route path="/feature-requests" element={<FeatureRequestsPage />} />
-          <Route path="/my-recipes" element={<MyRecipesPage />} />
-          {/* Submissions and Jobs are now tabs on My Recipes, not standalone pages -
-              old links/bookmarks still land somewhere useful. */}
-          <Route path="/submissions" element={<Navigate to="/my-recipes?tab=submissions" replace />} />
-          <Route path="/jobs" element={<Navigate to="/my-recipes?tab=jobs" replace />} />
-          <Route path="/meal-plan" element={<MealPlanPage onAddToShoppingList={shoppingList.addItems} />} />
-          <Route path="/chef/:userId" element={<ChefProfilePage />} />
-          <Route path="/following" element={<FollowingFeedPage />} />
-          <Route path="/people" element={<PeoplePage />} />
-          <Route path="/leaderboard" element={<LeaderboardPage />} />
-          <Route
-            path="/cook-history"
-            element={
-              <Suspense fallback={<p className="text-cream/30 text-sm p-6">{tx.loading}</p>}>
-                <CookHistoryPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/cook-history/:recipeId"
-            element={
-              <Suspense fallback={<p className="text-cream/30 text-sm p-6">{tx.loading}</p>}>
-                <CookHistoryRecipePage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/recipes/:id"
-            element={
-              <RecipeDetail
-                onAddTimer={addTimer}
-                timers={timers}
-                onAddToShoppingList={shoppingList.addItems}
-                cookSession={cookSession}
-                cookTogether={cookTogether}
-              />
-            }
-          />
-        </Routes>
+        <Outlet />
       </div>
       <AnimatePresence>
         {timers.length > 0 && (
@@ -373,5 +298,6 @@ export default function App() {
       <ScrollToTopButton raised={visibleTimers.length > 0} />
       <KeyboardShortcutsHelp open={shortcutsHelpOpen} onClose={() => setShortcutsHelpOpen(false)} />
     </div>
+    </ShellContext.Provider>
   )
 }

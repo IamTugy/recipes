@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { Popover } from '@base-ui/react/popover'
 import { useNotifications } from '../hooks/useNotifications'
 import { useLanguage } from '../hooks/useLanguage'
@@ -52,7 +52,7 @@ export default function NotificationsBell() {
                   render={
                     <button
                       type="button"
-                      onClick={() => navigate(n.type === 'new_rating' && n.recipeId ? `/recipes/${n.recipeId}` : `/chef/${n.actorId}`)}
+                      onClick={() => n.type === 'new_rating' && n.recipeId ? navigate({ to: '/recipes/$id', params: { id: n.recipeId } }) : navigate({ to: '/chef/$userId', params: { userId: n.actorId } })}
                       className="w-full flex items-center gap-3 text-start px-2 py-2 rounded-lg text-sm text-cream/80 hover:bg-tint/6 transition-colors"
                     />
                   }

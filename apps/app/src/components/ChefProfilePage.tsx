@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { getRouteApi } from '@tanstack/react-router'
 import { useChefProfile } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
 import { useFollow } from '../hooks/useFollow'
@@ -8,8 +8,10 @@ import RecipeCardSkeleton from './RecipeCardSkeleton'
 import Avatar from './Avatar'
 import { t } from "../i18n";
 
+const route = getRouteApi('/shell/chef/$userId')
+
 export default function ChefProfilePage() {
-  const { userId } = useParams<{ userId: string }>()
+  const { userId } = route.useParams()
   const { lang } = useLanguage()
         const tx = t[lang]
   const { name, imageUrl, recipes, followerCount, loading } = useChefProfile(userId)

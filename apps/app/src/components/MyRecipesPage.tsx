@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import type { MY_RECIPES_TABS } from '../router/routes'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
 import { useMyRecipes, useDuplicateDisputes } from '../hooks/useRecipes'
@@ -30,7 +31,9 @@ import { resizedImage } from '../lib/image'
 import TranslatedText from './TranslatedText'
 import SkeletonImage from './SkeletonImage'
 
-type PageTab = 'recipes' | 'submissions' | 'jobs'
+type PageTab = (typeof MY_RECIPES_TABS)[number]
+
+const route = getRouteApi('/shell/my-recipes')
 
 // Kept in sync with Home.tsx's category list (see #5/#1 of the filter-sync
 // request) - breakfast/lunch/dinner/snack were dropped as not useful chips.
@@ -59,17 +62,11 @@ export default function MyRecipesPage() {
   const { lang } = useLanguage()
   const tx = t[lang]
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
   const { userId } = useAuth()
   const isOwner = userId === OWNER_USER_ID
-  const activeTab = (searchParams.get('tab') as PageTab) || 'recipes'
+  const activeTab: PageTab = route.useSearch().tab ?? 'recipes'
   function setActiveTab(next: PageTab) {
-    setSearchParams(prev => {
-      const params = new URLSearchParams(prev)
-      if (next === 'recipes') params.delete('tab')
-      else params.set('tab', next)
-      return params
-    }, { replace: true })
+    void navigate({ to: '/my-recipes', search: { tab: next === 'recipes' ? undefined : next }, replace: true, resetScroll: false })
   }
   const { recipes, loading } = useMyRecipes()
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
@@ -308,7 +305,7 @@ export default function MyRecipesPage() {
               return (
                 <li key={r.id}>
                   <button type="button"
-                    onClick={() => navigate(`/recipes/${r.id}`)}
+                    onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
                     className="card w-full flex items-center gap-3 p-2 text-start"
                   >
                     <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
@@ -338,7 +335,7 @@ export default function MyRecipesPage() {
                     )}
                     {status !== 'pending_review' && (
                       <button type="button"
-                        onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/recipes/${r.id}/edit`) }}
+                        onClick={e => { e.preventDefault(); e.stopPropagation(); navigate({ to: '/recipes/$id/edit', params: { id: r.id } }) }}
                         aria-label={tx.editRecipe}
                         className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg text-cream/30 hover:text-cream/60 transition-colors"
                       >

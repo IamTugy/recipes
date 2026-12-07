@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import { useSubmissionsFeed, useDuplicateDisputes, useRecipe, resolveDuplicateDispute } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
@@ -37,7 +37,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <button type="button" onClick={() => navigate(`/recipes/${r.id}`)} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start">
+        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start">
           {r.title}
         </button>
         <div className="shrink-0 flex items-center gap-2">
@@ -112,7 +112,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
     <div className="card p-4">
       {r.duplicateReview && (
         <div className="grid grid-cols-2 gap-3 mb-3">
-          <Link to={`/recipes/${r.id}`} className="block">
+          <Link to="/recipes/$id" params={{ id: r.id }} className="block">
             <div className="relative h-24 rounded-lg overflow-hidden bg-tint/4 mb-1">
               {r.image?.includes('assets.tugy.dev') && (
                 <SkeletonImage src={resizedImage(r.image, 320)} alt={r.title} className="w-full h-full object-cover" loading="lazy" />
@@ -120,7 +120,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
             </div>
             <p className="text-[10px] text-cream/40 truncate">{tx.newSubmission}: {r.title}</p>
           </Link>
-          <Link to={`/recipes/${r.duplicateReview.matchedRecipeId}`} className="block">
+          <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="block">
             <div className="relative h-24 rounded-lg overflow-hidden bg-tint/4 mb-1">
               {matchedRecipe?.image?.includes('assets.tugy.dev') && (
                 <SkeletonImage src={resizedImage(matchedRecipe.image, 320)} alt={r.duplicateReview.matchedRecipeTitle} className="w-full h-full object-cover" loading="lazy" />
@@ -130,7 +130,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
           </Link>
         </div>
       )}
-      <button type="button" onClick={() => navigate(`/recipes/${r.id}`)} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start block mb-1">
+      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start block mb-1">
         {r.title}
       </button>
       {r.duplicateReview && (
@@ -147,7 +147,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
         </p>
       )}
       {r.duplicateReview && (
-        <Link to={`/recipes/${r.duplicateReview.matchedRecipeId}`} className="text-xs text-amber hover:text-amber/80 transition-colors">
+        <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -125,6 +125,7 @@ function RegenerateButton({ lang, busy, onClick }: { lang: 'he' | 'en'; busy: bo
 
 export default function RecipeForm({ existing, reviewFindings, appliedFindingIndices, scrollToFieldOnMount }: RecipeFormProps) {
   const navigate = useNavigate()
+  const router = useRouter()
   const { getToken } = useAuth()
   const { lang } = useLanguage()
   const { showToast } = useToast()
@@ -521,11 +522,11 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
       if (isEditing) {
         await updateRecipe(existing!.id, input, getToken)
-        navigate(`/recipes/${existing!.id}`)
+        navigate({ to: '/recipes/$id', params: { id: existing!.id } })
         showToast(tx.recipeUpdated)
       } else {
         const newId = await createRecipe(input, getToken)
-        navigate(`/recipes/${newId}`)
+        navigate({ to: '/recipes/$id', params: { id: newId } })
         showToast(tx.recipeCreated)
       }
     } catch {
@@ -1073,7 +1074,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ? (tx.saving)
               : isEditing ? (tx.saveChanges) : (tx.createRecipe)}
           </button>
-          <button type="button" onClick={() => hasUnsavedChanges ? setExitConfirmOpen(true) : navigate(-1)} className="btn-ghost">
+          <button type="button" onClick={() => hasUnsavedChanges ? setExitConfirmOpen(true) : router.history.back()} className="btn-ghost">
             {tx.cancel}
           </button>
         </div>
@@ -1086,7 +1087,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         confirmLabel={tx.discard}
         cancelLabel={tx.keepEditing}
         danger
-        onConfirm={() => { setExitConfirmOpen(false); navigate(-1) }}
+        onConfirm={() => { setExitConfirmOpen(false); router.history.back() }}
         onCancel={() => setExitConfirmOpen(false)}
       />
     </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useCollections } from '../hooks/useCollections'
 import { useRecipes } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
@@ -150,7 +150,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
                         ...(col.recipeIds.length > 0 ? [{
                           key: 'export-pdf',
                           label: tx.exportAsPDF,
-                          onClick: () => navigate(`/collections/${col._id}/print`),
+                          onClick: () => navigate({ to: '/collections/$id/print', params: { id: col._id } }),
                           icon: (
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
@@ -194,7 +194,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
                       const altFallback = lang === 'he' ? (r.titleHe ?? r.title) : r.title
                       return (
                         <div key={slug} className="group relative">
-                          <Link to={`/recipes/${slug}`}>
+                          <Link to="/recipes/$id" params={{ id: slug }}>
                             <div className="relative h-24 rounded-xl overflow-hidden mb-2 bg-tint/4">
                               {r.image?.includes('assets.tugy.dev') && (
                                 <SkeletonImage src={resizedImage(r.image, 320)} alt={altFallback} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />

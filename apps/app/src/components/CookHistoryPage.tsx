@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { useCookHistory } from '../hooks/useCookHistory'
 import { useLanguage } from '../hooks/useLanguage'
@@ -60,7 +60,7 @@ export default function CookHistoryPage() {
                 <ul className="space-y-2">
                   {stats.mostCooked.map(r => (
                     <li key={r.recipeId}>
-                      <Link to={`/cook-history/${r.recipeId}`} className="flex items-center justify-between text-sm text-cream/80 hover:text-cream transition-colors">
+                      <Link to="/cook-history/$recipeId" params={{ recipeId: r.recipeId }} className="flex items-center justify-between text-sm text-cream/80 hover:text-cream transition-colors">
                         <span>{r.recipeTitle}</span>
                         <span className="text-cream/40">{tx.timesCooked(r.count)}</span>
                       </Link>
@@ -74,7 +74,8 @@ export default function CookHistoryPage() {
               {entries.map((entry, i) => (
                 <Link
                   key={`${entry.recipeId}-${entry.finishedAt}-${i}`}
-                  to={`/cook-history/${entry.recipeId}`}
+                  to="/cook-history/$recipeId"
+                  params={{ recipeId: entry.recipeId }}
                   className="card p-3 flex items-center justify-between text-sm hover:bg-tint/3 transition-colors"
                 >
                   <span className="text-cream/80">{entry.recipeTitle}</span>
