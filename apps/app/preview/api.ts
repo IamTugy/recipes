@@ -38,7 +38,24 @@ const reads: Route[] = [
   { pattern: /^\/users\/me\/preferences$/, reply: () => ({}) },
   { pattern: /^\/notifications\/unread-count$/, reply: () => ({ count: 2 }) },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
-  { pattern: /^\/cook-history\/stats$/, reply: () => ({ totalCooks: 12, uniqueRecipes: 6 }) },
+  {
+    pattern: /^\/cook-history\/stats$/,
+    reply: () => ({
+      totalRecipesCooked: 6,
+      totalCooks: 14,
+      totalTimeSpentSeconds: 41_400,
+      cooksByMonth: [{ month: '2026-08', count: 2 }, { month: '2026-09', count: 3 }, { month: '2026-10', count: 1 }, { month: '2026-11', count: 5 }, { month: '2026-12', count: 3 }],
+      mostCooked: [{ recipeId: 'shakshuka', recipeTitle: 'שקשוקה', count: 5 }, { recipeId: 'challah', recipeTitle: 'חלה קלועה בשש', count: 3 }, { recipeId: 'lentil-soup', recipeTitle: 'מרק עדשים כתומות', count: 2 }],
+    }),
+  },
+  {
+    pattern: /^\/cook-history\/?$/,
+    reply: () => [
+      { recipeId: 'shakshuka', recipeTitle: 'שקשוקה', finishedAt: '2026-12-06T08:40:00Z', totalDurationSeconds: 1_980 },
+      { recipeId: 'challah', recipeTitle: 'חלה קלועה בשש', finishedAt: '2026-12-05T11:10:00Z', totalDurationSeconds: 8_100 },
+      { recipeId: 'lentil-soup', recipeTitle: 'מרק עדשים כתומות', finishedAt: '2026-12-02T17:30:00Z', totalDurationSeconds: 2_700 },
+    ],
+  },
   { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false }) },
   { pattern: /^\/notes\/([^/]+)$/, reply: () => null },
   { pattern: /^\/push\/vapid-public-key$/, reply: () => ({ key: '' }) },
