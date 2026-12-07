@@ -5,11 +5,36 @@ layer(base);
 @layer theme, base, clerk, components, utilities;
 
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 /* One layout per place the app is used (docs/DESIGN.md §5); src/lib/device.ts sets the attributes. */
 @custom-variant phone (&:where([data-device='phone'], [data-device='phone'] *));
 @custom-variant tablet (&:where([data-device='tablet'], [data-device='tablet'] *));
 @custom-variant roomy (&:where([data-roomy], [data-roomy] *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* shadcn's semantic names, mapped onto the app's tokens (docs/DESIGN.md §2), so components in components/ui are
+   restyled by the tokens and never edited for colour. */
+:root {
+  --background: rgb(var(--bg));
+  --foreground: rgb(var(--cream));
+  --card-foreground: rgb(var(--cream));
+  --popover: rgb(var(--card));
+  --popover-foreground: rgb(var(--cream));
+  --primary: rgb(var(--amber));
+  --primary-foreground: rgb(var(--bg));
+  --secondary: rgb(var(--surface));
+  --secondary-foreground: rgb(var(--cream));
+  --muted: rgb(var(--surface));
+  --muted-foreground: rgb(var(--cream) / 0.6);
+  --accent: rgb(var(--surface));
+  --accent-foreground: rgb(var(--cream));
+  --destructive: rgb(var(--terra));
+  --border: rgb(var(--tint) / 0.1);
+  --input: rgb(var(--tint) / 0.14);
+  --ring: rgb(var(--amber));
+  --radius: 1rem;
+}
 
 @theme inline {
   --color-bg: rgb(var(--bg));
@@ -24,6 +49,24 @@ layer(base);
   --color-cream: rgb(var(--cream));
   --color-herb: rgb(var(--herb));
   --color-tint: rgb(var(--tint));
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
   --font-serif: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
   --font-sans: Inter, Rubik, system-ui, sans-serif;

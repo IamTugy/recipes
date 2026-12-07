@@ -101,7 +101,8 @@ has an entry in the dev catalogue route.
 
 ## 8. Checks
 
-`pnpm check:tokens -- <files>` (also run by `pnpm smell` and `pnpm pr:open`) refuses in `apps/app/src` strings:
+`pnpm check:tokens -- <files>` (also run by `pnpm smell` and `pnpm pr:open`) refuses in `apps/app/src` strings
+(except `components/ui/`, shadcn's generated files, which the token variables restyle):
 
 - hex, `rgb()` or `hsl()` colours (`bg-[#fff]`, `text-[rgb(...)]`)
 - arbitrary sizes (`text-[13px]`, `w-[317px]`, `p-[7px]`), except safe-area and `calc()` with tokens

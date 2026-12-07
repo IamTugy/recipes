@@ -26,6 +26,8 @@ const RULES: Rule[] = [
 ]
 
 const APP_SOURCE = /^apps\/app\/src\/.*\.(tsx|ts)$/
+// shadcn components as generated: restyled through the token variables, never edited (docs/DESIGN.md §7).
+const VENDORED = /^apps\/app\/src\/components\/ui\/[a-z-]+\.tsx$/
 // Class strings sit in className, cn(), cva() and appearance objects; scanning string literals covers all of them.
 const STRING_LITERAL = /(["'`])((?:\\.|(?!\1)[^\\])*)\1/g
 
@@ -45,7 +47,7 @@ function main() {
     options: { warn: { type: 'boolean', default: false } },
     allowPositionals: true,
   })
-  const files = positionals.filter(file => APP_SOURCE.test(file) && !file.endsWith('.test.ts'))
+  const files = positionals.filter(file => APP_SOURCE.test(file) && !VENDORED.test(file) && !/\.test\.tsx?$/.test(file))
   const report = files.flatMap(file =>
     findViolations({ source: readFileSync(file, 'utf8') }).map(v => `${file}:${v.line}  ${v.match}  (${v.rule.name}: ${v.rule.fix})`),
   )

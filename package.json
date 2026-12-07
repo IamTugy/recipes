@@ -11,7 +11,7 @@
     "build": "pnpm --filter @recipes/app build",
     "typecheck": "pnpm --filter @recipes/app typecheck",
     "lint:hooks": "pnpm --filter @recipes/app lint:hooks",
-    "test": "node --test 'scripts/*.test.ts' 'apps/app/src/**/*.test.ts'",
+    "test": "node --test 'scripts/*.test.ts' && pnpm --filter @recipes/app test",
     "smell": "bash .claude/skills/no-smell/scripts/check.sh; status=$?; node scripts/check-design-tokens.ts --warn -- $(git diff --name-only origin/main...HEAD); exit $status",
     "check:tokens": "node scripts/check-design-tokens.ts --",
     "pr:draft": "node scripts/pr.ts draft",
