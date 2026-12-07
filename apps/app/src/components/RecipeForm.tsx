@@ -537,13 +537,14 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
     }
   }
 
-  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none'
+  // text-base and up, or phones zoom the page when a field takes focus.
+  const inputClass = 'w-full min-h-12 bg-bg border border-tint/10 rounded-2xl px-4 py-3 text-base text-ink placeholder:text-ink/40 outline-hidden focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 transition-colors resize-none'
   const labelClass = 'block text-sm font-medium text-ink/70 mb-1.5'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
 
   return (
-    <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">
+    <div className="min-h-dvh bg-bg pt-20 pb-16 px-5 tablet:px-8 roomy:pt-24">
       <AiDraftsPanel />
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-6">
         <Breadcrumbs crumbs={
@@ -559,9 +560,9 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ]
         } />
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-ink">
+          <h1 className="font-display text-5xl leading-none font-bold text-ink">
             {isEditing
-              ? (tx.editRecipe2)
+              ? (displayTitle || tx.editRecipe2)
               : (tx.newRecipe2)}
           </h1>
           <div className="flex items-center gap-1 shrink-0">
@@ -570,7 +571,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               onClick={undo}
               disabled={!history.canUndo}
               title={tx.undo}
-              className="p-2 rounded-lg text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              className="flex size-11 items-center justify-center rounded-full text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                 <path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
@@ -581,7 +582,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               onClick={redo}
               disabled={!history.canRedo}
               title={tx.redo}
-              className="p-2 rounded-lg text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              className="flex size-11 items-center justify-center rounded-full text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                 <path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
@@ -809,7 +810,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Ingredients */}
         <div id="field-ingredients" className={`card p-5 space-y-4 ${fieldHighlightClass('ingredients')}`}>
-          <h2 className="text-lg font-bold text-ink">{tx.ingredients}</h2>
+          <h2 className="text-2xl font-semibold text-ink">{tx.ingredients}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderIngredientGroups}>
             <SortableContext items={ingredientGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {ingredientGroups.map((group, gi) => (
@@ -916,7 +917,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Steps */}
         <div id="field-steps" className={`card p-5 space-y-4 ${fieldHighlightClass('steps')}`}>
-          <h2 className="text-lg font-bold text-ink">{tx.instructions}</h2>
+          <h2 className="text-2xl font-semibold text-ink">{tx.instructions}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderStepGroups}>
             <SortableContext items={stepGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {stepGroups.map((group, gi) => (
@@ -1030,7 +1031,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Sources - read-only once AI-generated, otherwise a normal editable field */}
         <div id="field-sources" className={`card p-5 space-y-3 ${fieldHighlightClass('sources')}`}>
-          <h2 className="text-lg font-bold text-ink">{tx.sources}</h2>
+          <h2 className="text-2xl font-semibold text-ink">{tx.sources}</h2>
           {aiGenerated ? (
             <ul className="space-y-1.5">
               {sources.map(s => (
@@ -1069,8 +1070,9 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
           )}
         </div>
 
-        <div className="flex items-center gap-3">
-          <button type="submit" disabled={saving || (isEditing && !hasUnsavedChanges)} className="btn-primary disabled:opacity-50">
+        {/* Save stays under the thumb while the form scrolls (docs/DESIGN.md §0, principle 3). */}
+        <div className="sticky bottom-tab-bar z-20 -mx-5 flex items-center gap-3 bg-bg/95 px-5 py-3 pb-safe-bottom backdrop-blur-md tablet:-mx-8 tablet:px-8">
+          <button type="submit" disabled={saving || (isEditing && !hasUnsavedChanges)} className="btn-primary h-14 flex-1 text-lg disabled:opacity-50 tablet:flex-none tablet:px-10">
             {saving
               ? (tx.saving)
               : isEditing ? (tx.saveChanges) : (tx.createRecipe)}
