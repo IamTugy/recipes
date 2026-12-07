@@ -6,7 +6,7 @@ fn main() {
             .plugin(
                 "app-update",
                 tauri_build::InlinedPlugin::new()
-                    .commands(&["install"])
+                    .commands(&["install", "source", "play_update_info", "play_update"])
                     .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
             )
             .plugin(
