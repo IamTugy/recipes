@@ -28,7 +28,7 @@ export function SegmentedChoice<T extends string>({ label, options, value, onCha
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="h-11 flex-1 rounded-xl px-4 text-sm font-medium text-cream/70 data-pressed:bg-card data-pressed:text-cream data-pressed:shadow-sm"
+          className="h-11 flex-1 rounded-xl px-4 text-sm font-medium text-ink/70 data-pressed:bg-card data-pressed:text-ink data-pressed:shadow-sm"
         >
           {option.label}
         </ToggleGroupItem>

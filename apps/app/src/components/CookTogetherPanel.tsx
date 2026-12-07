@@ -55,13 +55,13 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
               <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6 shrink-0">
-                <Dialog.Title className="text-lg font-medium text-cream truncate">
+                <Dialog.Title className="text-lg font-medium text-ink truncate">
                   👥 {room ? (lang === 'he' ? (room.recipeTitleHe ?? room.recipeTitle) : room.recipeTitle) : tx.ctTitle}
                 </Dialog.Title>
                 <button type="button"
                   onClick={closePanel}
                   aria-label={tx.close}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors shrink-0"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-ink/50 hover:text-ink hover:bg-tint/6 transition-colors shrink-0"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -113,8 +113,8 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
       className="flex-1 overflow-y-auto px-5 py-6 space-y-4"
       onSubmit={e => { e.preventDefault(); if (valid) void cookTogether.join(code) }}
     >
-      <h3 className="text-base text-cream">{tx.ctJoinTitle}</h3>
-      <p className="text-sm text-cream/50">{tx.ctJoinHint}</p>
+      <h3 className="text-base text-ink">{tx.ctJoinTitle}</h3>
+      <p className="text-sm text-ink/50">{tx.ctJoinHint}</p>
       <input
         value={code}
         onChange={e => setCode(e.target.value.toUpperCase())}
@@ -124,7 +124,7 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
         autoCapitalize="characters"
         autoComplete="off"
         dir="ltr"
-        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl tracking-[0.4em] text-cream placeholder:text-cream/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-amber/50"
+        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl tracking-[0.4em] text-ink placeholder:text-ink/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-cobalt/50"
       />
       <button type="submit" disabled={!valid || cookTogether.busy} className="btn-primary w-full disabled:opacity-50">
         {tx.ctJoin}
@@ -137,16 +137,16 @@ function PersonRow({ p, room, tx, extra }: { p: CookTogetherParticipant; room: C
   return (
     <li className="flex items-center gap-3 py-2">
       <Avatar name={displayName(p, tx)} imageUrl={p.imageUrl ?? null} />
-      <span className="flex-1 min-w-0 truncate text-sm text-cream/85">
+      <span className="flex-1 min-w-0 truncate text-sm text-ink/85">
         {displayName(p, tx)}
-        {p.userId === room.viewerId && <span className="text-cream/40"> ({tx.ctYou})</span>}
+        {p.userId === room.viewerId && <span className="text-ink/40"> ({tx.ctYou})</span>}
       </span>
       {p.userId === room.hostId && (
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-amber border border-amber/30 rounded-full px-2 py-0.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-cobalt border border-cobalt/30 rounded-full px-2 py-0.5">
           {tx.ctHost}
         </span>
       )}
-      {extra && <span className="text-xs text-cream/40">{extra}</span>}
+      {extra && <span className="text-xs text-ink/40">{extra}</span>}
     </li>
   )
 }
@@ -178,8 +178,8 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
     <>
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
         <div className="text-center space-y-2">
-          <p className="text-xs uppercase tracking-wide text-cream/40">{tx.ctCodeLabel}</p>
-          <p dir="ltr" className="text-4xl tracking-[0.3em] text-amber select-all">{room.code}</p>
+          <p className="text-xs uppercase tracking-wide text-ink/40">{tx.ctCodeLabel}</p>
+          <p dir="ltr" className="text-4xl tracking-[0.3em] text-cobalt select-all">{room.code}</p>
           <div className="flex items-center justify-center gap-2 pt-1">
             <button type="button" onClick={share} className="btn-ghost text-xs">{tx.ctShare}</button>
             <button type="button" onClick={copy} className="btn-ghost text-xs">{tx.ctCopyCode}</button>
@@ -187,25 +187,25 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
         </div>
 
         <div>
-          <h3 className="text-xs uppercase tracking-wide text-cream/40 mb-1">{tx.ctPeople(room.participants.length)}</h3>
+          <h3 className="text-xs uppercase tracking-wide text-ink/40 mb-1">{tx.ctPeople(room.participants.length)}</h3>
           <ul className="divide-y divide-tint/5">
             {room.participants.map(p => <PersonRow key={p.userId} p={p} room={room} tx={tx} />)}
           </ul>
         </div>
 
-        <p className="text-sm text-cream/50">{tx.ctIntro}</p>
+        <p className="text-sm text-ink/50">{tx.ctIntro}</p>
       </div>
 
       <div className="px-5 py-3 border-t border-tint/6 space-y-2 shrink-0">
         {isHost ? (
           <>
-            {room.participants.length === 1 && <p className="text-xs text-cream/40 text-center">{tx.ctWaitingForPeople}</p>}
+            {room.participants.length === 1 && <p className="text-xs text-ink/40 text-center">{tx.ctWaitingForPeople}</p>}
             <button type="button" onClick={() => void cookTogether.start()} disabled={cookTogether.busy} className="btn-primary w-full disabled:opacity-60">
               {cookTogether.busy ? tx.ctSplitting : tx.ctSplitAndStart}
             </button>
           </>
         ) : (
-          <p className="text-sm text-cream/50 text-center py-2">{tx.ctWaitingForHost}</p>
+          <p className="text-sm text-ink/50 text-center py-2">{tx.ctWaitingForHost}</p>
         )}
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => void cookTogether.leave()} disabled={cookTogether.busy} className="btn-ghost text-xs flex-1">
@@ -248,18 +248,18 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
       <div className="flex-1 overflow-y-auto">
         <div className="px-5 py-4 border-b border-tint/6 space-y-2">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-lg text-cream">{tx.ctRemaining(remainingRounded)}</p>
-            <p className="text-xs text-cream/40">{tx.ctFinishAround(finishAt)}</p>
+            <p className="text-lg text-ink">{tx.ctRemaining(remainingRounded)}</p>
+            <p className="text-xs text-ink/40">{tx.ctFinishAround(finishAt)}</p>
           </div>
           <div className="h-2 rounded-full bg-tint/10 overflow-hidden" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-herb transition-[width] duration-500" style={{ width: `${progress.percent}%` }} />
           </div>
-          <div className="flex items-center justify-between gap-3 text-xs text-cream/50">
+          <div className="flex items-center justify-between gap-3 text-xs text-ink/50">
             <span>{tx.ctStepsDone(progress.doneTasks, progress.totalTasks)}</span>
             <span>{progress.percent}%</span>
           </div>
           {(progress.speedFactor >= 1.15 || progress.speedFactor <= 0.87) && (
-            <p className="text-xs text-cream/40">{progress.speedFactor >= 1 ? tx.ctPaceSlow : tx.ctPaceFast}</p>
+            <p className="text-xs text-ink/40">{progress.speedFactor >= 1 ? tx.ctPaceSlow : tx.ctPaceFast}</p>
           )}
         </div>
 
@@ -278,7 +278,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
           ))}
           {unassigned.length > 0 && (
             <div>
-              <h3 className="text-xs uppercase tracking-wide text-cream/40 mb-1">{tx.ctUpForGrabs}</h3>
+              <h3 className="text-xs uppercase tracking-wide text-ink/40 mb-1">{tx.ctUpForGrabs}</h3>
               <ul className="space-y-2">
                 {unassigned.map(task => (
                   <TaskRow key={task.id} task={task} room={room} cookTogether={cookTogether} tx={tx} lang={lang} now={now} />
@@ -286,7 +286,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
               </ul>
             </div>
           )}
-          <p className="text-[11px] text-cream/30 text-center">
+          <p className="text-[11px] text-ink/30 text-center">
             {room.planSource === 'ai' ? tx.ctPlanAi : tx.ctPlanBasic}
           </p>
         </div>
@@ -335,7 +335,7 @@ function Lane({ participant, tasks, room, cookTogether, tx, lang, now }: {
     <div>
       <ul><PersonRow p={participant} room={room} tx={tx} extra={extra} /></ul>
       {tasks.length === 0 ? (
-        <p className="text-xs text-cream/30 ps-9">{tx.ctNoTasks}</p>
+        <p className="text-xs text-ink/30 ps-9">{tx.ctNoTasks}</p>
       ) : (
         <ul className="space-y-2">
           {tasks.map(task => (
@@ -367,19 +367,19 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
 
   return (
     <li className={`rounded-xl border px-3 py-2.5 space-y-1.5 ${
-      task.status === 'in_progress' ? 'border-amber/40 bg-amber/6' : 'border-tint/8 bg-tint/2'
+      task.status === 'in_progress' ? 'border-cobalt/40 bg-cobalt/6' : 'border-tint/8 bg-tint/2'
     } ${task.status === 'done' ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-2">
-        <span className="shrink-0 mt-0.5 text-[11px] font-semibold text-cream/40">{tx.ctStepN(task.stepNum)}</span>
-        <p className={`flex-1 min-w-0 text-sm ${task.status === 'done' ? 'line-through text-cream/40' : 'text-cream/85'}`}>
+        <span className="shrink-0 mt-0.5 text-[11px] font-semibold text-ink/40">{tx.ctStepN(task.stepNum)}</span>
+        <p className={`flex-1 min-w-0 text-sm ${task.status === 'done' ? 'line-through text-ink/40' : 'text-ink/85'}`}>
           {instructionOf(task, lang)}
         </p>
         {task.status === 'done' && <span className="text-herb text-sm shrink-0">✓</span>}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-cream/40">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/40">
         <span>{tx.ctMin(task.activeMinutes + task.waitMinutes)}{task.waitMinutes > 0 && ` (${tx.ctPlusWait(task.waitMinutes)})`}</span>
         {task.status === 'in_progress' && (
-          <span className="text-amber">{tx.ctInProgress} · {formatDockDuration(elapsedSeconds)}</span>
+          <span className="text-cobalt">{tx.ctInProgress} · {formatDockDuration(elapsedSeconds)}</span>
         )}
         {blockedBy.length > 0 && <span>{tx.ctWaitingOn(Math.min(...blockedBy.map(b => b.stepNum)))}</span>}
       </div>
@@ -403,7 +403,7 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
         </div>
       )}
       {task.status === 'done' && (mine || task.completedBy === room.viewerId || isHost) && (
-        <button type="button" disabled={disabled} onClick={() => void cookTogether.reopenTask(task.id)} className="text-[11px] text-cream/40 hover:text-cream/70 underline">
+        <button type="button" disabled={disabled} onClick={() => void cookTogether.reopenTask(task.id)} className="text-[11px] text-ink/40 hover:text-ink/70 underline">
           {tx.ctUndo}
         </button>
       )}
@@ -419,8 +419,8 @@ function Finished({ room, cookTogether, tx }: { room: CookTogetherRoom; cookToge
     <>
       <div className="flex-1 overflow-y-auto px-5 py-8 space-y-6">
         <div className="text-center space-y-1">
-          <p className="text-2xl text-cream">{tx.ctAllDone}</p>
-          {minutes !== null && <p className="text-sm text-cream/50">{tx.ctTookMinutes(minutes)}</p>}
+          <p className="text-2xl text-ink">{tx.ctAllDone}</p>
+          {minutes !== null && <p className="text-sm text-ink/50">{tx.ctTookMinutes(minutes)}</p>}
         </div>
         <ul className="divide-y divide-tint/5">
           {room.participants.map(p => {

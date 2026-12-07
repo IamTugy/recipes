@@ -42,7 +42,7 @@ export default function RecipeLinkPicker({ excludeId, onSelect, onClose }: Recip
 
   return (
     <Modal open onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-50" panelClassName="max-w-md p-5 space-y-3">
-      <Dialog.Title className="text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-ink">
         {tx.linkToARecipe}
       </Dialog.Title>
       <input
@@ -50,18 +50,18 @@ export default function RecipeLinkPicker({ excludeId, onSelect, onClose }: Recip
         value={query}
         onChange={e => setQuery(e.target.value)}
         placeholder={tx.searchRecipes}
-        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
+        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors"
       />
       <div className="max-h-72 overflow-y-auto space-y-1">
         {options.length === 0 && (
-          <p className="text-xs text-cream/30 text-center py-6">{tx.noResultsTitle}</p>
+          <p className="text-xs text-ink/30 text-center py-6">{tx.noResultsTitle}</p>
         )}
         {options.map(r => (
           <button
             key={r.id}
             type="button"
             onClick={() => onSelect(r)}
-            className="w-full text-start p-2 rounded-lg text-sm text-cream/80 hover:bg-tint/10 transition-colors truncate"
+            className="w-full text-start p-2 rounded-lg text-sm text-ink/80 hover:bg-tint/10 transition-colors truncate"
           >
             {lang === 'he' ? (r.titleHe || r.title) : r.title}
           </button>

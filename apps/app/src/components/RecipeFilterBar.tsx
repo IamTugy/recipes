@@ -50,8 +50,8 @@ interface RecipeFilterBarProps {
 }
 
 const chip = (active: boolean) => cn(
-  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-amber',
-  active ? 'border-amber/40 bg-amber/15 text-amber' : 'border-tint/10 bg-card text-cream/80 hover:border-tint/20 hover:text-cream',
+  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
+  active ? 'border-cobalt/40 bg-cobalt/15 text-cobalt' : 'border-tint/10 bg-card text-ink/80 hover:border-tint/20 hover:text-ink',
 )
 
 // Browse controls shared by Home and My Cookbook: a row of quick chips (categories, favourites), then the count, sort
@@ -81,7 +81,7 @@ export default function RecipeFilterBar({
           <SlidersHorizontal aria-hidden className="size-4" />
           {tx.filters}
           {sheetActiveCount > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-amber text-xs text-bg">{sheetActiveCount}</span>
+            <span className="flex size-5 items-center justify-center rounded-full bg-cobalt text-xs text-bg">{sheetActiveCount}</span>
           )}
         </button>
         <button type="button" onClick={onClearCategories} className={chip(activeCategories.size === 0)}>
@@ -101,10 +101,10 @@ export default function RecipeFilterBar({
       </div>
 
       <div className="flex items-center gap-2">
-        <p className="min-w-0 flex-1 truncate text-sm text-cream/70">
+        <p className="min-w-0 flex-1 truncate text-sm text-ink/70">
           {hasActiveFilters ? `${resultCount} / ${totalCount}` : totalCount} {tx.recipes}
           {hasActiveFilters && (
-            <button type="button" onClick={onClearAll} className="ms-3 font-medium text-amber hover:underline">
+            <button type="button" onClick={onClearAll} className="ms-3 font-medium text-cobalt hover:underline">
               {tx.clearFilters}
             </button>
           )}
@@ -112,7 +112,7 @@ export default function RecipeFilterBar({
         <AppSelect
           value={sortBy}
           onValueChange={value => onSortChange(value as SortOption)}
-          triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-cream/80 transition-colors hover:border-tint/20"
+          triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-ink/80 transition-colors hover:border-tint/20"
           options={[
             { value: 'rating', label: tx.topRated },
             { value: 'quickest', label: tx.quickest },
@@ -129,7 +129,7 @@ export default function RecipeFilterBar({
               aria-pressed={viewMode === mode}
               className={cn(
                 'flex h-full w-9 items-center justify-center rounded-lg transition-colors',
-                viewMode === mode ? 'bg-amber/15 text-amber' : 'text-cream/50 hover:text-cream',
+                viewMode === mode ? 'bg-cobalt/15 text-cobalt' : 'text-ink/50 hover:text-ink',
               )}
             >
               <Icon aria-hidden className="size-4" />
@@ -144,7 +144,7 @@ export default function RecipeFilterBar({
           dir={lang === 'he' ? 'rtl' : 'ltr'}
           className="max-h-dvh gap-6 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
         >
-          <SheetTitle className="text-2xl font-semibold text-cream">{tx.filters}</SheetTitle>
+          <SheetTitle className="text-2xl font-semibold text-ink">{tx.filters}</SheetTitle>
           {advancedExtra}
           <FilterGroup title={tx.difficulty2}>
             {DIFFICULTY_FILTERS.map(filter => (
@@ -169,7 +169,7 @@ export default function RecipeFilterBar({
           <button
             type="button"
             onClick={() => setSheetOpen(false)}
-            className="mt-auto h-14 w-full shrink-0 rounded-2xl bg-amber text-base font-semibold text-bg transition-opacity hover:opacity-90"
+            className="mt-auto h-14 w-full shrink-0 rounded-2xl bg-cobalt text-base font-semibold text-bg transition-opacity hover:opacity-90"
           >
             {tx.showResults(resultCount)}
           </button>
@@ -192,7 +192,7 @@ function InfoChip({ active, onClick, label, info }: { active: boolean; onClick: 
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium text-cream/70">{title}</h3>
+      <h3 className="text-sm font-medium text-ink/70">{title}</h3>
       <div className="flex flex-wrap gap-2">{children}</div>
     </section>
   )

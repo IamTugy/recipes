@@ -32,7 +32,7 @@ export default function ImageCropModal({ imageSrc, lang, onCancel, onConfirm }: 
 
   return (
     <Modal open onOpenChange={next => { if (!next) onCancel() }} zIndexClassName="z-50" panelClassName="max-w-lg p-5 space-y-4">
-      <Dialog.Title className="text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-ink">
         {tx.adjustPhoto}
       </Dialog.Title>
       <div className="relative w-full h-80 rounded-lg overflow-hidden bg-black/40">
@@ -47,7 +47,7 @@ export default function ImageCropModal({ imageSrc, lang, onCancel, onConfirm }: 
         />
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-xs text-cream/50 shrink-0">{tx.zoom}</span>
+        <span className="text-xs text-ink/50 shrink-0">{tx.zoom}</span>
         <input
           type="range"
           min={1}

@@ -30,15 +30,15 @@ export function MoreSheet({ open, onOpenChange, links }: {
               key={key}
               to={to}
               onClick={() => onOpenChange(false)}
-              className="relative flex h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2 text-center text-sm text-cream/80 transition-colors hover:text-cream data-[status=active]:bg-amber/15 data-[status=active]:text-amber"
+              className="relative flex h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2 text-center text-sm text-ink/80 transition-colors hover:text-ink data-[status=active]:bg-cobalt/15 data-[status=active]:text-cobalt"
             >
               <Icon aria-hidden className="size-6" />
               <span className="line-clamp-2 leading-tight">{label}</span>
-              {badge > 0 && <span className="absolute top-2 end-2 size-2 rounded-full bg-terra" />}
+              {badge > 0 && <span className="absolute top-2 end-2 size-2 rounded-full bg-tomato" />}
             </Link>
           ))}
         </div>
-        <h2 className="mt-6 mb-1 px-3 text-sm font-medium text-cream/50">{tx.settings}</h2>
+        <h2 className="mt-6 mb-1 px-3 text-sm font-medium text-ink/50">{tx.settings}</h2>
         <AccountControls className="pb-4" />
       </SheetContent>
     </Sheet>

@@ -48,13 +48,13 @@ Font.register({
 // to hex - the printed page should look like this app's brand, not a
 // generic template.
 export const PDF_COLORS = {
-  bg: '#FAF8F5',
-  ink: '#1C140E',
-  inkMuted: '#6B6259',
-  amber: '#B06408',
-  terra: '#B64E3A',
-  herb: '#2C683C',
-  border: '#E4DED5',
+  bg: '#F5F6F2',
+  ink: '#15203A',
+  inkMuted: '#5B6478',
+  cobalt: '#2747D6',
+  tomato: '#C93A22',
+  herb: '#1E7A45',
+  border: '#DDE1DA',
 }
 
 export const pdfStyles = StyleSheet.create({
@@ -85,7 +85,7 @@ export const pdfStyles = StyleSheet.create({
     fontWeight: 600,
     fontSize: 11,
     letterSpacing: 2,
-    color: PDF_COLORS.amber,
+    color: PDF_COLORS.cobalt,
     textTransform: 'uppercase',
   },
   headerRule: {
@@ -148,7 +148,7 @@ export const pdfStyles = StyleSheet.create({
     fontFamily: 'Cormorant Garamond',
     fontWeight: 600,
     fontSize: 14,
-    color: PDF_COLORS.amber,
+    color: PDF_COLORS.cobalt,
     marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -156,7 +156,7 @@ export const pdfStyles = StyleSheet.create({
   groupLabel: {
     fontSize: 9,
     fontWeight: 600,
-    color: PDF_COLORS.terra,
+    color: PDF_COLORS.tomato,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 8,
@@ -170,7 +170,7 @@ export const pdfStyles = StyleSheet.create({
     width: 7,
     height: 7,
     borderWidth: 1,
-    borderColor: PDF_COLORS.amber,
+    borderColor: PDF_COLORS.cobalt,
     marginTop: 2,
     marginRight: 6,
   },
@@ -182,7 +182,7 @@ export const pdfStyles = StyleSheet.create({
   stepGroupTitle: {
     fontSize: 10,
     fontWeight: 600,
-    color: PDF_COLORS.terra,
+    color: PDF_COLORS.tomato,
     marginTop: 10,
     marginBottom: 6,
   },
@@ -195,7 +195,7 @@ export const pdfStyles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: PDF_COLORS.amber,
+    backgroundColor: PDF_COLORS.cobalt,
     justifyContent: 'center',
     alignItems: 'center',
     // stepText's first line is shorter than this circle's height, so top-
@@ -227,7 +227,7 @@ export const pdfStyles = StyleSheet.create({
     fontFamily: 'Cormorant Garamond',
     fontWeight: 600,
     fontSize: 12,
-    color: PDF_COLORS.amber,
+    color: PDF_COLORS.cobalt,
     marginBottom: 6,
   },
   tipRow: {

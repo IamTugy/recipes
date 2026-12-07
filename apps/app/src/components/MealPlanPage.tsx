@@ -78,12 +78,12 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
   }
 
   const range = `${days[0].toLocaleDateString(locale, { day: 'numeric', month: 'short' })} - ${days[6].toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`
-  const weekButton = 'flex size-11 items-center justify-center rounded-xl text-cream/80 transition-colors hover:bg-tint/5 hover:text-cream'
+  const weekButton = 'flex size-11 items-center justify-center rounded-xl text-ink/80 transition-colors hover:bg-tint/5 hover:text-ink'
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.mealPlan}</h1>
+        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.mealPlan}</h1>
         <div className="flex items-center gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           <button type="button" onClick={() => setWeekOffset(w => w - 1)} aria-label={tx.prevWeek} className={weekButton}>
             <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
@@ -92,7 +92,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
             type="button"
             onClick={() => setWeekOffset(0)}
             aria-label={tx.thisWeek}
-            className={cn('h-11 min-w-36 rounded-xl px-3 text-base font-medium', weekOffset === 0 ? 'text-amber' : 'text-cream hover:bg-tint/5')}
+            className={cn('h-11 min-w-36 rounded-xl px-3 text-base font-medium', weekOffset === 0 ? 'text-cobalt' : 'text-ink hover:bg-tint/5')}
           >
             {weekOffset === 0 ? tx.thisWeek : range}
           </button>
@@ -114,7 +114,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
           const today = isToday(day)
           return (
             <li key={isoDate(day)} className="flex gap-4 p-4">
-              <div className={cn('flex w-12 shrink-0 flex-col items-center pt-1', today ? 'text-amber' : 'text-cream/70')}>
+              <div className={cn('flex w-12 shrink-0 flex-col items-center pt-1', today ? 'text-cobalt' : 'text-ink/70')}>
                 <span className="text-sm font-medium">{day.toLocaleDateString(locale, { weekday: 'short' })}</span>
                 <span className="text-3xl leading-none font-semibold">{day.getDate()}</span>
               </div>
@@ -132,11 +132,11 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
                     onRemove={() => removeEntry(entry.id)}
                   />
                 ))}
-                {!loading && dayEntries.length === 0 && <p className="pt-2 text-base text-cream/50">{tx.nothingPlanned}</p>}
+                {!loading && dayEntries.length === 0 && <p className="pt-2 text-base text-ink/50">{tx.nothingPlanned}</p>}
                 <button
                   type="button"
                   onClick={() => setPickerDay(day)}
-                  className="flex h-11 items-center gap-1.5 self-start rounded-xl px-2 text-base font-medium text-amber transition-colors hover:bg-amber/10"
+                  className="flex h-11 items-center gap-1.5 self-start rounded-xl px-2 text-base font-medium text-cobalt transition-colors hover:bg-cobalt/10"
                 >
                   <Plus aria-hidden className="size-5" />
                   {tx.addRecipe}
@@ -175,15 +175,15 @@ function PlannedMeal({ entry, recipe, lang, mealLabel, removeLabel, onRemove }: 
           {recipe && <RecipePhoto recipe={recipe} width={160} />}
         </div>
         <div className="flex min-w-0 flex-col">
-          <span className="text-sm text-cream/60">{mealLabel}</span>
-          <span className="truncate text-base font-medium text-cream group-hover:text-amber">{title}</span>
+          <span className="text-sm text-ink/60">{mealLabel}</span>
+          <span className="truncate text-base font-medium text-ink group-hover:text-cobalt">{title}</span>
         </div>
       </Link>
       <button
         type="button"
         onClick={onRemove}
         aria-label={removeLabel}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full text-cream/50 transition-colors hover:bg-terra/10 hover:text-terra"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink/50 transition-colors hover:bg-tomato/10 hover:text-tomato"
       >
         <X aria-hidden className="size-5" />
       </button>
@@ -215,7 +215,7 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
         dir={lang === 'he' ? 'rtl' : 'ltr'}
         className="max-h-dvh gap-4 border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
       >
-        <SheetTitle className="text-2xl font-semibold text-cream">{tx.addToDay(dayName)}</SheetTitle>
+        <SheetTitle className="text-2xl font-semibold text-ink">{tx.addToDay(dayName)}</SheetTitle>
         <div role="radiogroup" aria-label={tx.mealType} className="flex gap-1 rounded-2xl border border-tint/10 bg-card p-1">
           {MEAL_TYPES.map(type => (
             <button
@@ -224,14 +224,14 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
               role="radio"
               aria-checked={mealType === type}
               onClick={() => setMealType(type)}
-              className={cn('h-10 flex-1 rounded-xl text-sm font-medium transition-colors', mealType === type ? 'bg-amber text-bg' : 'text-cream/70 hover:text-cream')}
+              className={cn('h-10 flex-1 rounded-xl text-sm font-medium transition-colors', mealType === type ? 'bg-cobalt text-bg' : 'text-ink/70 hover:text-ink')}
             >
               {mealTypeLabel[type]}
             </button>
           ))}
         </div>
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
+          <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
           <input
             type="search"
             value={query}
@@ -252,7 +252,7 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
                 <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-surface">
                   <RecipePhoto recipe={r} width={160} />
                 </div>
-                <span className="truncate text-base font-medium text-cream">{titleOf(r)}</span>
+                <span className="truncate text-base font-medium text-ink">{titleOf(r)}</span>
               </button>
             </li>
           ))}

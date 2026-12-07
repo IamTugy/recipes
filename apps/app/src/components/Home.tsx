@@ -293,10 +293,10 @@ export default function Home() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24 print:hidden">
       <header className="flex flex-col gap-4">
-        <h1 className="text-4xl leading-tight font-semibold text-cream roomy:text-5xl">{tx.homeTitle}</h1>
+        <h1 className="font-display text-5xl leading-none font-bold text-ink roomy:text-6xl">{tx.homeTitle}</h1>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
-            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
+            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
             <input
               ref={searchInputRef}
               type="search"
@@ -305,7 +305,7 @@ export default function Home() {
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
               enterKeyHint="search"
-              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-cream shadow-sm outline-none placeholder:text-cream/50 focus:border-amber"
+              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-ink shadow-sm outline-none placeholder:text-ink/50 focus:border-cobalt"
             />
           </div>
           <button
@@ -314,7 +314,7 @@ export default function Home() {
             disabled={filtered.length === 0}
             title={tx.surpriseMe}
             aria-label={tx.surpriseMe}
-            className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-tint/10 bg-card px-4 text-base font-medium text-cream/80 transition-colors hover:border-tint/20 hover:text-cream disabled:opacity-40"
+            className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-tint/10 bg-card px-4 text-base font-medium text-ink/80 transition-colors hover:border-tint/20 hover:text-ink disabled:opacity-40"
           >
             <Dices aria-hidden className="size-5" />
             <span className="phone:hidden">{tx.surpriseMe}</span>
@@ -370,9 +370,9 @@ export default function Home() {
           const groupRecipe = recipes.find(r => r.dishGroupId === activeGroupId)
           const name = (lang === 'he' ? groupRecipe?.dishGroupNameHe : groupRecipe?.dishGroupName) ?? groupRecipe?.dishGroupName ?? ''
           return (
-            <div className="flex items-center gap-3 text-sm text-cream/70">
+            <div className="flex items-center gap-3 text-sm text-ink/70">
               <span>{tx.showingDishGroup(name, filtered.length)}</span>
-              <button type="button" onClick={() => setActiveGroupId(null)} className="font-medium text-amber hover:underline">
+              <button type="button" onClick={() => setActiveGroupId(null)} className="font-medium text-cobalt hover:underline">
                 {tx.clearGroupFilter}
               </button>
             </div>
@@ -408,17 +408,17 @@ export default function Home() {
                     <RecipePhoto recipe={r} width={160} />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="truncate text-lg font-semibold text-cream">
+                    <p className="truncate text-lg font-semibold text-ink">
                       <TranslatedText
                         primary={lang === 'he' ? r.titleHe : r.title}
                         secondary={lang === 'he' ? r.title : r.titleHe}
                       />
                     </p>
-                    <p className="text-sm text-cream/70">
+                    <p className="text-sm text-ink/70">
                       {tx.categories[r.category]} · {tx.duration(r.prepTime + r.cookTime)} · {tx.difficulty[r.difficulty]}
                     </p>
                   </div>
-                  <ChevronRight aria-hidden className="size-5 shrink-0 text-cream/40 rtl:-scale-x-100" />
+                  <ChevronRight aria-hidden className="size-5 shrink-0 text-ink/40 rtl:-scale-x-100" />
                 </Link>
               </li>
             ))}

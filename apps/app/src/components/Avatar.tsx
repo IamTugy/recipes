@@ -19,7 +19,7 @@ export default function Avatar({ name, imageUrl, size = 'sm' }: AvatarProps) {
     return <img src={imageUrl} alt="" className={`${dimension} shrink-0 rounded-full object-cover`} />
   }
   return (
-    <span className={`${dimension} flex shrink-0 items-center justify-center rounded-full bg-amber/15 font-semibold text-amber`}>
+    <span className={`${dimension} flex shrink-0 items-center justify-center rounded-full bg-cobalt/15 font-semibold text-cobalt`}>
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   )

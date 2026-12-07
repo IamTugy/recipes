@@ -48,7 +48,7 @@ export function NativeSignIn() {
         <LogIn aria-hidden />
         {status === 'signing-in' ? tx.appSignInSigningIn : tx.appSignInWithBrowser}
       </Button>
-      <p role="status" className="text-center text-sm text-cream/70">
+      <p role="status" className="text-center text-sm text-ink/70">
         {match(status)
           .with('failed', () => tx.appSignInFailedHint)
           .with('waiting', () => tx.appSignInWaiting)

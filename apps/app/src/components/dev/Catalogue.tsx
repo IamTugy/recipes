@@ -17,7 +17,7 @@ import { toastWithUndo } from '@/lib/toast'
 // Dev-only page (docs/DESIGN.md §7): every token and component in both themes and directions, on whatever device the
 // window is. It is a tool for building screens, not a screen, so its own labels are English; samples come in both
 // languages to check right-to-left.
-const COLOR_TOKENS = ['bg', 'surface', 'card', 'cream', 'amber', 'terra', 'herb', 'tint'] as const
+const COLOR_TOKENS = ['bg', 'surface', 'card', 'ink', 'cobalt', 'saffron', 'tomato', 'herb', 'tint'] as const
 const TYPE_STEPS = [
   'text-xs',
   'text-sm',
@@ -42,7 +42,7 @@ export default function Catalogue() {
   const sample = SAMPLE[lang]
 
   return (
-    <main className="min-h-dvh bg-bg pt-safe-top pb-safe-bottom text-cream">
+    <main className="min-h-dvh bg-bg pt-safe-top pb-safe-bottom text-ink">
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-bg/90 px-4 py-3 backdrop-blur tablet:px-6 roomy:px-8">
         <h1 className="me-auto text-2xl font-semibold">Catalogue</h1>
         <Badge variant="secondary">
@@ -63,7 +63,7 @@ export default function Catalogue() {
             {COLOR_TOKENS.map(token => (
               <div key={token} className="flex flex-col gap-2">
                 <div className="h-16 rounded-2xl border" style={{ background: `rgb(var(--${token}))` }} />
-                <code className="text-sm text-cream/70">{token}</code>
+                <code className="text-sm text-ink/70">{token}</code>
               </div>
             ))}
           </div>
@@ -73,11 +73,11 @@ export default function Catalogue() {
           <div className="flex flex-col gap-2">
             {TYPE_STEPS.map(step => (
               <p key={step} className={step}>
-                <span className="me-3 text-xs text-cream/50">{step}</span>
+                <span className="me-3 text-xs text-ink/50">{step}</span>
                 {sample.title}
               </p>
             ))}
-            <p className="max-w-prose text-base leading-relaxed text-cream/70">{sample.body}</p>
+            <p className="max-w-prose text-base leading-relaxed text-ink/70">{sample.body}</p>
           </div>
         </Section>
 
@@ -177,7 +177,7 @@ export default function Catalogue() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-cream/80">{title}</h2>
+      <h2 className="text-xl font-semibold text-ink/80">{title}</h2>
       {children}
     </section>
   )

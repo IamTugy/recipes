@@ -48,7 +48,7 @@ interface RecipeDetailProps {
 
 // Round glass buttons over the hero photo, readable on any picture.
 const heroButton =
-  'flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-amber'
+  'flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-cobalt'
 
 const presetMultipliers = [0.5, 1, 1.5, 2, 3, 4]
 
@@ -478,7 +478,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
     setHighlightedField(resolved)
   }
   function fieldHighlightClass(field: string) {
-    return highlightedField === field ? 'ring-2 ring-amber rounded-lg transition-shadow' : ''
+    return highlightedField === field ? 'ring-2 ring-cobalt rounded-lg transition-shadow' : ''
   }
   const [revisionsOpen, setRevisionsOpen] = useState(false)
   const [viewingRevision, setViewingRevision] = useState<RecipeRevision | null>(null)
@@ -668,7 +668,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
       <div className="min-h-dvh bg-bg flex items-center justify-center pt-14">
         <div className="text-center">
           <p className="text-6xl mb-4">🍳</p>
-          <p className="text-cream/60 text-lg">{tx.notFound}</p>
+          <p className="text-ink/60 text-lg">{tx.notFound}</p>
           <button type="button" onClick={() => navigate({ to: '/' })} className="btn-primary mt-6">
             {tx.backToRecipes}
           </button>
@@ -834,7 +834,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
       <div>
         <button type="button"
           onClick={() => setActionsMenuView('root')}
-          className="flex items-center gap-1.5 text-sm font-medium text-cream/50 hover:text-cream/80 transition-colors px-2 py-2 mb-1"
+          className="flex items-center gap-1.5 text-sm font-medium text-ink/50 hover:text-ink/80 transition-colors px-2 py-2 mb-1"
         >
           <svg className={`w-4 h-4 ${lang === 'he' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -842,7 +842,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {tx.saveToCollection}
         </button>
         {collections.length === 0 ? (
-          <p className="text-xs text-cream/30 px-2 py-2">
+          <p className="text-xs text-ink/30 px-2 py-2">
             {tx.noCollectionsYet}
           </p>
         ) : (
@@ -851,7 +851,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               const inCollection = id ? col.recipeIds.includes(id) : false
               return (
                 <li key={col._id}>
-                  <label className="flex items-center gap-2.5 text-sm text-cream/80 cursor-pointer px-2 py-[13.5px] rounded-lg hover:bg-tint/6 transition-colors">
+                  <label className="flex items-center gap-2.5 text-sm text-ink/80 cursor-pointer px-2 py-[13.5px] rounded-lg hover:bg-tint/6 transition-colors">
                     <input
                       type="checkbox"
                       checked={inCollection}
@@ -876,12 +876,12 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             placeholder={tx.newCollection}
             maxLength={60}
             aria-label={tx.newCollectionName}
-            className="flex-1 bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
+            className="flex-1 bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors"
           />
           <button type="button"
             onClick={createAndAddCollection}
             disabled={!newCollectionName.trim()}
-            className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-amber/90 text-bg hover:bg-amber transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {tx.add}
           </button>
@@ -895,7 +895,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               onClick={() => { closeActionsMenu(); navigate({ to: '/recipes/$id/edit', params: { id: id } }) }}
               disabled={recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.lockedWhilePendingAIReview) : undefined}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors disabled:opacity-40"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors disabled:opacity-40"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -921,7 +921,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <button type="button"
           onClick={() => setActionsMenuView('collections')}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
@@ -932,7 +932,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {displayRecipe.ingredients.length > 0 && (
           <button type="button"
             onClick={() => { closeActionsMenu(); addAllToShoppingList() }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m-10 0a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4z" />
@@ -944,7 +944,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {displayRecipe.ingredients.length > 0 && (
           <button type="button"
             onClick={() => { closeActionsMenu(); void copyIngredientsToClipboard() }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <rect x="9" y="3" width="12" height="14" rx="1.5" />
@@ -957,7 +957,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         <button type="button"
           onClick={() => void handleDownloadPdf()}
           disabled={pdfGenerating}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors disabled:opacity-50"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors disabled:opacity-50"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
@@ -967,7 +967,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <button type="button"
           onClick={() => { closeActionsMenu(); window.print() }}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <rect x="6" y="3" width="12" height="6" rx="1" />
@@ -980,7 +980,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {recipe.publishedRevision != null && !isOwner && (
           <button type="button"
             onClick={() => { closeActionsMenu(); setReportModalOpen(true) }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="12" r="9" />
@@ -998,7 +998,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           <>
             <button type="button"
               onClick={() => { closeActionsMenu(); void shareNative() }}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342a3 3 0 100-2.684l-6.44 3.22a3 3 0 100 2.684l6.44-3.22zM8.684 13.342l6.632 3.316m0-11.317l-6.632 3.316" />
@@ -1007,7 +1007,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             </button>
             <button type="button"
               onClick={() => { closeActionsMenu(); void copyShareLink() }}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" />
@@ -1042,7 +1042,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               onClick={() => setPublishConfirmOpen(true)}
               disabled={submitting || recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.pendingAIReview) : undefined}
-              className="flex h-11 items-center gap-1.5 rounded-full bg-amber px-4 text-sm font-semibold text-bg shadow-lg transition-colors hover:bg-amber/90 disabled:opacity-50"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-cobalt px-4 text-sm font-semibold text-bg shadow-lg transition-colors hover:bg-cobalt/90 disabled:opacity-50"
             >
               {recipe.status === 'pending_review'
                 ? (tx.pendingAIReview2)
@@ -1058,7 +1058,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               aria-label={tx.favorite}
               title={tx.favorite}
               aria-pressed={favoriteSlugs.has(recipe.id)}
-              className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-amber text-bg hover:bg-amber' : ''}`}
+              className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-cobalt text-bg hover:bg-cobalt' : ''}`}
             >
               <Heart aria-hidden className="size-5" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
             </button>
@@ -1129,7 +1129,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           ]} />
           {!!recipe.viewCount && (
             <span
-              className="print:hidden flex items-center gap-1 text-cream/30 text-xs shrink-0"
+              className="print:hidden flex items-center gap-1 text-ink/30 text-xs shrink-0"
               title={tx.uniqueVisitorsCountedOncePerPerson}
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1149,16 +1149,16 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               {tx.difficulty[displayRecipe.difficulty]}
             </span>
             {isViewingNonLatestRevision && (
-              <span className="tag font-semibold bg-amber/10 text-amber">
+              <span className="tag font-semibold bg-cobalt/10 text-cobalt">
                 {lang === 'he' ? `צופה בגרסה v${viewingRevision!.revisionNumber}` : `Viewing v${viewingRevision!.revisionNumber}`}
               </span>
             )}
             {recipe.status && recipe.status !== 'published' && canEdit && (
               <span className={`tag font-semibold ${
                 recipe.status === 'draft'
-                  ? 'bg-tint/10 text-cream/40'
+                  ? 'bg-tint/10 text-ink/40'
                   : recipe.status === 'pending_review'
-                    ? 'bg-amber/10 text-amber'
+                    ? 'bg-cobalt/10 text-cobalt'
                     : 'bg-red-500/10 text-red-400'
               }`}>
                 {recipe.status === 'draft'
@@ -1171,7 +1171,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           </div>
 
           {canEdit && recipe.status === 'published' && recipe.currentRevision !== recipe.publishedRevision && (
-            <p className="text-xs text-amber mb-2">
+            <p className="text-xs text-cobalt mb-2">
               {tx.youHaveUnpublishedChanges}
             </p>
           )}
@@ -1189,7 +1189,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     type="button"
                     onClick={() => setSubmitError(null)}
                     aria-label={tx.dismiss}
-                    className="shrink-0 text-cream/30 hover:text-cream/60 transition-colors"
+                    className="shrink-0 text-ink/30 hover:text-ink/60 transition-colors"
                   >
                     ✕
                   </button>
@@ -1209,10 +1209,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           {canEdit && recipe.status === 'rejected' && recipe.duplicateReview?.isDuplicate && (
             <div className="card p-4 mb-4 border border-red-400/20">
-              <p className="text-sm font-semibold text-cream mb-1">{tx.duplicateBlockedTitle}</p>
-              <p className="text-xs text-cream/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
+              <p className="text-sm font-semibold text-ink mb-1">{tx.duplicateBlockedTitle}</p>
+              <p className="text-xs text-ink/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
               <div className="flex items-center gap-3">
-                <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors">
+                <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
                   {tx.viewSimilarRecipe}
                 </Link>
                 {recipe.disputeStatus === 'none' && !disputeFormOpen && (
@@ -1221,10 +1221,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   </button>
                 )}
                 {recipe.disputeStatus === 'pending' && (
-                  <span className="text-xs text-cream/40">{tx.disputeUnderReview}</span>
+                  <span className="text-xs text-ink/40">{tx.disputeUnderReview}</span>
                 )}
                 {recipe.disputeStatus === 'denied' && (
-                  <span className="text-xs text-cream/40">{tx.disputeWasDenied}</span>
+                  <span className="text-xs text-ink/40">{tx.disputeWasDenied}</span>
                 )}
               </div>
               {recipe.disputeStatus === 'none' && disputeFormOpen && (
@@ -1235,7 +1235,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     placeholder={tx.disputeMessagePlaceholder}
                     rows={2}
                     maxLength={500}
-                    className="w-full bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
+                    className="w-full bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none"
                   />
                   <div className="flex items-center gap-2 mt-2">
                     <button type="button" onClick={handleDisputeDuplicate} disabled={disputing} className="btn-primary text-xs px-3 py-1.5">
@@ -1258,7 +1258,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {canEdit && recipe.duplicateReview?.isDuplicate && recipe.disputeStatus === 'approved' && (
             <div className="card p-4 mb-4 border border-herb/30">
               <p className="text-sm font-semibold text-herb mb-1">{tx.disputeApprovedTitle}</p>
-              <p className="text-xs text-cream/60">{tx.disputeApprovedIntro}</p>
+              <p className="text-xs text-ink/60">{tx.disputeApprovedIntro}</p>
             </div>
           )}
 
@@ -1280,8 +1280,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             const findingBadge = (f: QualityFinding) => (
               <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                 f.severity === 'critical' ? 'bg-red-500/10 text-red-400'
-                : f.severity === 'major' ? 'bg-amber/10 text-amber'
-                : 'bg-tint/10 text-cream/50'
+                : f.severity === 'major' ? 'bg-cobalt/10 text-cobalt'
+                : 'bg-tint/10 text-ink/50'
               }`}>
                 {f.severity}
               </span>
@@ -1324,7 +1324,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             const findingRow = (f: QualityFinding, i: number) => {
               const resolved = findingResolved(f)
               return (
-                <li key={i} className="text-xs text-cream/60">
+                <li key={i} className="text-xs text-ink/60">
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
@@ -1343,7 +1343,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                         type="button"
                         title={tx.goToFieldLocation}
                         onClick={() => scrollToField(f.field!)}
-                        className="text-cream/40 hover:text-cream/80 transition-colors"
+                        className="text-ink/40 hover:text-ink/80 transition-colors"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -1351,7 +1351,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                       </button>
                     )}
                   </div>
-                  <p className={`mt-1 ps-6 ${resolved ? 'line-through text-cream/30' : ''}`}>{f.message}</p>
+                  <p className={`mt-1 ps-6 ${resolved ? 'line-through text-ink/30' : ''}`}>{f.message}</p>
                 </li>
               )
             }
@@ -1359,7 +1359,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             return (
               <div className={`card p-4 mb-4 border ${review.score >= 95 ? 'border-herb/30' : 'border-red-400/20'}`}>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-semibold text-cream">
+                  <span className="text-sm font-semibold text-ink">
                     {tx.aIReviewResult}
                   </span>
                   <span className={`text-lg font-bold ${review.score >= 95 ? 'text-herb' : 'text-red-400'}`}>
@@ -1370,7 +1370,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   <>
                     {requiredFindings.length > 0 && (
                       <div className="mb-3">
-                        <p className="text-[11px] font-semibold text-cream/50 mb-1.5">{tx.reviewRequests}</p>
+                        <p className="text-[11px] font-semibold text-ink/50 mb-1.5">{tx.reviewRequests}</p>
                         <ul className="space-y-1.5">
                           {requiredFindings.map(({ f, i }) => findingRow(f, i))}
                         </ul>
@@ -1378,7 +1378,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     )}
                     {suggestionFindings.length > 0 && (
                       <div className="mb-3">
-                        <p className="text-[11px] font-semibold text-cream/50 mb-1.5">{tx.aiSuggestions}</p>
+                        <p className="text-[11px] font-semibold text-ink/50 mb-1.5">{tx.aiSuggestions}</p>
                         <ul className="space-y-1.5">
                           {suggestionFindings.map(({ f, i }) => findingRow(f, i))}
                         </ul>
@@ -1386,7 +1386,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     )}
                   </>
                 ) : (
-                  <p className="text-xs text-cream/40 mb-3">
+                  <p className="text-xs text-ink/40 mb-3">
                     {tx.noIssuesFound}
                   </p>
                 )}
@@ -1407,7 +1407,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           })()}
 
           {displayRecipe.aiGenerated && (
-            <div className="print:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-amber bg-amber/10 border border-amber/20 rounded-full px-3 py-1 mb-3">
+            <div className="print:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt bg-cobalt/10 border border-cobalt/20 rounded-full px-3 py-1 mb-3">
               <span>{tx.aICoAuthored}</span>
               <FilterInfoPopover text={tx.thisRecipeWasCoAuthoredWith}
               />
@@ -1416,32 +1416,32 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           <h1
             id="field-title"
-            className={`text-4xl roomy:text-5xl font-semibold text-cream leading-tight mb-2 ${fieldHighlightClass('title')}`}
+            className={`text-4xl roomy:text-6xl font-semibold text-ink leading-tight mb-2 ${fieldHighlightClass('title')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
             {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded-sm animate-pulse" /> : displayTitle}
           </h1>
           {recipe.status === 'published' && recipe.ownerName && recipe.ownerId && (
-            <p className="text-cream/70 text-sm mb-3">
+            <p className="text-ink/70 text-sm mb-3">
               {tx.publishedBy}
-              <Link to="/chef/$userId" params={{ userId: recipe.ownerId }} className="font-medium text-cream hover:text-amber underline decoration-cream/20 hover:decoration-amber underline-offset-2 transition-colors">
+              <Link to="/chef/$userId" params={{ userId: recipe.ownerId }} className="font-medium text-ink hover:text-cobalt underline decoration-ink/20 hover:decoration-cobalt underline-offset-2 transition-colors">
                 {recipe.ownerName}
               </Link>
             </p>
           )}
           <p
             id="field-description"
-            className={`text-cream/80 text-lg leading-relaxed mb-6 ${fieldHighlightClass('description')}`}
+            className={`text-ink/80 text-lg leading-relaxed mb-6 ${fieldHighlightClass('description')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
             {descriptionLoading ? <span className="inline-block h-4 w-full bg-tint/10 rounded-sm animate-pulse" /> : displayDescription}
           </p>
 
           {recipe.source && (
-            <p className="text-cream/30 text-xs mb-5">
+            <p className="text-ink/30 text-xs mb-5">
               {tx.source}
               {recipe.source.startsWith('http') ? (
-                <a href={recipe.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-cream/60 transition-colors">
+                <a href={recipe.source} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink/60 transition-colors">
                   {recipe.source.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}
                 </a>
               ) : (
@@ -1480,7 +1480,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (recipe) cookSession.openWizard(recipe, multiplier, checkedSteps, checkedIngredients)
                 }}
                 disabled={cookSession.startingCook}
-                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-amber px-6 text-base font-semibold text-bg shadow-lg transition-colors hover:bg-amber/90 disabled:cursor-not-allowed disabled:opacity-60 tablet:w-auto roomy:w-auto"
+                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-cobalt px-6 text-base font-semibold text-bg shadow-lg transition-colors hover:bg-cobalt/90 disabled:cursor-not-allowed disabled:opacity-60 tablet:w-auto roomy:w-auto"
               >
                 <ChefHat aria-hidden className="size-5" />
                 {tx.startCooking}
@@ -1509,7 +1509,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   </button>
                   <button type="button"
                     onClick={cookTogether.openPanel}
-                    className="text-sm text-cream/70 hover:text-cream underline transition-colors"
+                    className="text-sm text-ink/70 hover:text-ink underline transition-colors"
                   >
                     {tx.ctJoinWithCode}
                   </button>
@@ -1523,7 +1523,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (cookSession.cookingPaused) cookSession.resumeCooking()
                   else cookSession.pauseCooking()
                 }}
-                className="flex items-center justify-center gap-2 w-full tablet:w-auto h-12 px-5 rounded-2xl text-base font-semibold transition-colors border border-amber/40 text-amber hover:bg-amber/10"
+                className="flex items-center justify-center gap-2 w-full tablet:w-auto h-12 px-5 rounded-2xl text-base font-semibold transition-colors border border-cobalt/40 text-cobalt hover:bg-cobalt/10"
               >
                 {cookSession.cookingPaused ? tx.continueCooking : tx.pauseCooking}
               </button>
@@ -1533,7 +1533,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button type="button"
                   disabled
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber text-bg opacity-60 cursor-not-allowed"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-cobalt text-bg opacity-60 cursor-not-allowed"
                 >
                   {tx.startCooking}
                 </button>
@@ -1555,23 +1555,23 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 id={field ? `field-${field}` : undefined}
                 className={`flex flex-col items-center gap-1 px-1 text-center ${field ? fieldHighlightClass(field) : ''}`}
               >
-                <Icon aria-hidden className="size-5 text-amber" />
-                <dd className="text-base font-semibold text-cream">{value}</dd>
-                <dt className="text-xs text-cream/60">{label}</dt>
+                <Icon aria-hidden className="size-5 text-cobalt" />
+                <dd className="text-base font-semibold text-ink">{value}</dd>
+                <dt className="text-xs text-ink/60">{label}</dt>
               </div>
             ))}
           </dl>
 
           {hasNutrition && (
             <div id="field-nutrition" className={`mt-5 ${fieldHighlightClass('nutrition')}`}>
-              <h2 className="text-2xl font-semibold text-cream mb-2">{tx.nutritionTitle}</h2>
+              <h2 className="text-2xl font-semibold text-ink mb-2">{tx.nutritionTitle}</h2>
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-tint/10">
-                    <th className="text-start py-1.5 font-medium text-cream/50"></th>
-                    <th className="text-end py-1.5 font-medium text-cream/50">{tx.per100g}</th>
+                    <th className="text-start py-1.5 font-medium text-ink/50"></th>
+                    <th className="text-end py-1.5 font-medium text-ink/50">{tx.per100g}</th>
                     {displayRecipe.nutrition?.servingWeight && (
-                      <th className="text-end py-1.5 font-medium text-cream/50">
+                      <th className="text-end py-1.5 font-medium text-ink/50">
                         {tx.perServing} ({Math.round(displayRecipe.nutrition.servingWeight)}g)
                       </th>
                     )}
@@ -1580,16 +1580,16 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 <tbody>
                   {nutritionRows.map(row => (
                     <tr key={row.label} className="border-b border-tint/5">
-                      <td className="py-1.5 text-cream/70">{row.label}</td>
-                      <td className="py-1.5 text-end text-cream font-medium">{row.per100g}</td>
+                      <td className="py-1.5 text-ink/70">{row.label}</td>
+                      <td className="py-1.5 text-end text-ink font-medium">{row.per100g}</td>
                       {displayRecipe.nutrition?.servingWeight && (
-                        <td className="py-1.5 text-end text-cream font-medium">{row.perServing}</td>
+                        <td className="py-1.5 text-end text-ink font-medium">{row.perServing}</td>
                       )}
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="text-cream/30 text-xs mt-2">{tx.nutritionDisclaimer}</p>
+              <p className="text-ink/30 text-xs mt-2">{tx.nutritionDisclaimer}</p>
             </div>
           )}
 
@@ -1598,7 +1598,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Portion control */}
         <div className="print:hidden mb-6 flex flex-col gap-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-base font-medium text-cream">{tx.portions}</span>
+            <span className="text-base font-medium text-ink">{tx.portions}</span>
             <div className="flex flex-wrap gap-1 rounded-2xl border border-tint/10 bg-card p-1">
               {presetMultipliers.map(m => (
                 <button type="button"
@@ -1607,8 +1607,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   aria-pressed={multiplier === m && !customInput}
                   className={`h-10 min-w-11 rounded-xl px-2 text-sm font-semibold transition-colors ${
                     multiplier === m && !customInput
-                      ? 'bg-amber text-bg'
-                      : 'text-cream/70 hover:bg-tint/5 hover:text-cream'
+                      ? 'bg-cobalt text-bg'
+                      : 'text-ink/70 hover:bg-tint/5 hover:text-ink'
                   }`}
                 >
                   {presetLabels[m]}
@@ -1624,13 +1624,13 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   onChange={e => handleCustomInput(e.target.value)}
                   placeholder={tx.qty}
                   aria-label={tx.customNumberOfServings}
-                  className="w-12 bg-transparent text-cream text-sm text-center outline-hidden placeholder:text-cream/50"
+                  className="w-12 bg-transparent text-ink text-sm text-center outline-hidden placeholder:text-ink/50"
                   dir="ltr"
                 />
               </div>
             </div>
             {multiplier !== 1 && (
-              <span className="text-amber text-sm ms-auto">
+              <span className="text-cobalt text-sm ms-auto">
                 {scaledServings} {tx.servings2}
               </span>
             )}
@@ -1638,20 +1638,20 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         </div>
 
         {multiplier !== 1 && (
-          <div className="print:hidden mb-6 rounded-2xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-amber" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+          <div className="print:hidden mb-6 rounded-2xl border border-cobalt/30 bg-cobalt/10 px-4 py-3 text-sm text-cobalt" dir={lang === 'he' ? 'rtl' : 'ltr'}>
             {tx.scaledTextWarning(multiplierLabel)}
           </div>
         )}
 
         <div className="grid grid-cols-1 tablet:grid-cols-5 roomy:grid-cols-5 print:grid-cols-5 gap-8 print:gap-0">
           {/* Ingredients */}
-          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl border border-amber/15 bg-amber/5 p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
+          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl border border-cobalt/15 bg-cobalt/5 p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 id="ingredients-heading" className="text-2xl font-semibold text-cream scroll-mt-20">{tx.ingredients}</h2>
+              <h2 id="ingredients-heading" className="text-2xl font-semibold text-ink scroll-mt-20">{tx.ingredients}</h2>
               <button type="button"
                 onClick={addAllToShoppingList}
                 title={tx.addToList}
-                className="print:hidden flex items-center gap-1.5 text-xs font-medium text-cream/40 hover:text-cream/70 transition-colors"
+                className="print:hidden flex items-center gap-1.5 text-xs font-medium text-ink/40 hover:text-ink/70 transition-colors"
               >
                 <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m-10 0a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4z" />
@@ -1665,7 +1665,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 return (
                   <div key={gi}>
                     {hasGroupLabel && (
-                      <h3 className="text-amber text-xs font-semibold uppercase tracking-wider mb-2">
+                      <h3 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-2">
                         <TranslatedText
                           primary={lang === 'he' ? group.group : group.groupEn}
                           secondary={lang === 'he' ? group.groupEn : group.group}
@@ -1701,7 +1701,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                               {checked && '✓'}
                             </span>
                             <span className="hidden print:inline shrink-0 mt-0.5">•</span>
-                            <span className={`font-semibold shrink-0 w-14 text-right transition-colors ${checked ? 'text-cream/30 line-through' : 'text-cream/90'}`} dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                            <span className={`font-semibold shrink-0 w-14 text-right transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/90'}`} dir={lang === 'he' ? 'rtl' : 'ltr'}>
                               {(() => {
                                 if (!item.amount) return null
                                 const scaled = item.amount * multiplier
@@ -1712,7 +1712,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 return `${amt} ${unit}`
                               })()}
                             </span>
-                            <span className={`transition-colors ${checked ? 'text-cream/30 line-through' : 'text-cream/70'}`}>
+                            <span className={`transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/70'}`}>
                               {item.linkedRecipeId ? (
                                 <LinkedIngredientName recipeId={item.linkedRecipeId} lang={lang} />
                               ) : (
@@ -1722,7 +1722,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 />
                               )}
                               {(item.note || item.noteEn) && (
-                                <span className="text-cream/40 italic">
+                                <span className="text-ink/40 italic">
                                   {' ('}
                                   <TranslatedText
                                     primary={lang === 'he' ? item.note : item.noteEn}
@@ -1745,10 +1745,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {/* Steps */}
           <div id="field-steps" className={`tablet:col-span-3 roomy:col-span-3 print:col-span-3 print:ps-5 ${fieldHighlightClass('steps')}`}>
             <div className={`flex items-center justify-between ${flatSteps.length > 0 ? 'mb-1' : 'mb-4'}`}>
-              <h2 id="steps-heading" className="text-2xl font-semibold text-cream scroll-mt-20">{tx.instructions}</h2>
+              <h2 id="steps-heading" className="text-2xl font-semibold text-ink scroll-mt-20">{tx.instructions}</h2>
             </div>
             {flatSteps.length > 0 && (
-              <p className="print:hidden text-xs text-cream/40 mb-4">{tx.instructionsInteractiveHint}</p>
+              <p className="print:hidden text-xs text-ink/40 mb-4">{tx.instructionsInteractiveHint}</p>
             )}
             <div className="space-y-6">
               {displayRecipe.steps.map((group, gi) => {
@@ -1756,7 +1756,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 return (
                   <div key={gi}>
                     {hasGroupTitle && (
-                      <h3 className="text-amber text-xs font-semibold uppercase tracking-wider mb-3">
+                      <h3 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-3">
                         <TranslatedText
                           primary={lang === 'he' ? group.title : group.titleEn}
                           secondary={lang === 'he' ? group.titleEn : group.title}
@@ -1794,14 +1794,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                           >
                             <div className="flex gap-3">
                               <div className={`shrink-0 w-9 h-9 print:w-7 print:h-7 rounded-full flex items-center justify-center text-base print:text-sm font-bold transition-colors ${
-                                checked ? 'bg-herb text-white' : 'bg-amber text-bg'
+                                checked ? 'bg-herb text-white' : 'bg-cobalt text-bg'
                               }`}>
                                 {checked ? '✓' : stepNum}
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p
                                   className={`leading-relaxed text-sm transition-colors ${
-                                    checked ? 'text-cream/40 line-through' : 'text-cream/80'
+                                    checked ? 'text-ink/40 line-through' : 'text-ink/80'
                                   }`}
                                   dir={lang === 'he' ? 'rtl' : 'ltr'}
                                 >
@@ -1825,7 +1825,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 )}
 
                                 {hasTip && !checked && (
-                                  <p className="mt-2 text-xs text-amber/70 flex items-start gap-1.5">
+                                  <p className="mt-2 text-xs text-cobalt/70 flex items-start gap-1.5">
                                     <span className="mt-0.5">💡</span>
                                     <TranslatedText
                                       as="span"
@@ -1836,7 +1836,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 )}
 
                                 {step.timerMinutes && !checked && (
-                                  <p className="hidden print:block mt-2 text-xs text-cream/50">
+                                  <p className="hidden print:block mt-2 text-xs text-ink/50">
                                     ⏱ {lang === 'he' ? `${step.timerMinutes} דקות` : `${step.timerMinutes} min`}
                                   </p>
                                 )}
@@ -1847,8 +1847,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                         existingTimer.done
                                           ? 'text-herb border-herb/30 bg-herb/10'
                                           : existingTimer.running
-                                            ? 'text-amber border-amber/30 bg-amber/10'
-                                            : 'text-cream/50 border-tint/20 bg-tint/5'
+                                            ? 'text-cobalt border-cobalt/30 bg-cobalt/10'
+                                            : 'text-ink/50 border-tint/20 bg-tint/5'
                                       }`}>
                                         <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1894,13 +1894,13 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Tips */}
         {displayTipsCount > 0 && (
           <div id="field-tips" className={`mt-8 card p-5 print:mt-6 print:p-0 print:border-0 print:border-t print:border-tint/15 print:pt-4 print:rounded-none print:bg-transparent print:break-inside-avoid ${fieldHighlightClass('tips')}`}>
-            <h2 id="tips-heading" className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
+            <h2 id="tips-heading" className="text-2xl font-semibold text-ink mb-3 flex items-center gap-2 scroll-mt-20">
               <span>💡</span> {tx.tipsTitle}
             </h2>
             <ul className="space-y-2">
               {Array.from({ length: displayTipsCount }).map((_, i) => (
-                <li key={i} className="flex gap-2 text-sm text-cream/70" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                  <span className="text-amber/60 shrink-0 mt-0.5">-</span>
+                <li key={i} className="flex gap-2 text-sm text-ink/70" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                  <span className="text-cobalt/60 shrink-0 mt-0.5">-</span>
                   <TranslatedText
                     primary={lang === 'he' ? displayRecipe.tips?.[i] : displayRecipe.tipsEn?.[i]}
                     secondary={lang === 'he' ? displayRecipe.tipsEn?.[i] : displayRecipe.tips?.[i]}
@@ -1921,7 +1921,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               <button type="button"
                 key={tag}
                 onClick={() => navigate({ to: '/', search: { tag: tag } })}
-                className="tag hover:text-amber transition-colors"
+                className="tag hover:text-cobalt transition-colors"
               >
                 {tag}
               </button>
@@ -1932,13 +1932,13 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Sources - hidden entirely when there are none */}
         {!!displayRecipe.sources?.length && (
           <div id="field-sources" className={`mt-8 card p-5 print:mt-6 print:p-0 print:border-0 print:border-t print:border-tint/15 print:pt-4 print:rounded-none print:bg-transparent print:break-inside-avoid ${fieldHighlightClass('sources')}`}>
-            <h2 className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2">
+            <h2 className="text-2xl font-semibold text-ink mb-3 flex items-center gap-2">
               <span>🔗</span> {tx.sources}
             </h2>
             <ul className="space-y-1.5">
               {displayRecipe.sources.map(s => (
                 <li key={s.url} className="text-sm">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-amber hover:text-amber/80 underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-cobalt hover:text-cobalt/80 underline">
                     {s.title}
                   </a>
                 </li>
@@ -1950,14 +1950,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Personal notes */}
         <div className="print:hidden mt-8 card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h2 id="my-notes-heading" className="text-2xl font-semibold text-cream flex items-center gap-2 scroll-mt-20">
+            <h2 id="my-notes-heading" className="text-2xl font-semibold text-ink flex items-center gap-2 scroll-mt-20">
               <span>📝</span> {tx.myNotes}
-              <span className="font-sans text-[11px] font-normal text-cream/30">
+              <span className="font-sans text-[11px] font-normal text-ink/30">
                 {tx.privateOnlyVisibleToYou}
               </span>
             </h2>
             {noteStatus !== 'idle' && (
-              <span className="text-xs text-cream/30">
+              <span className="text-xs text-ink/30">
                 {noteStatus === 'saving' ? (tx.saving) : (tx.saved)}
               </span>
             )}
@@ -1969,7 +1969,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             onBlur={() => saveNote(noteInput)}
             placeholder={tx.addAPrivateNoteForThis}
             rows={3}
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
         </div>
@@ -1977,7 +1977,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Reviews */}
         {isViewingPublishedContent && (
         <div className="print:hidden mt-8 card p-5">
-          <h2 id="reviews-heading" className="text-2xl font-semibold text-cream mb-3 flex items-center gap-2 scroll-mt-20">
+          <h2 id="reviews-heading" className="text-2xl font-semibold text-ink mb-3 flex items-center gap-2 scroll-mt-20">
             <span>💬</span> {tx.reviews}
           </h2>
           <div className="flex items-center gap-1.5 mb-4" onMouseLeave={() => setHoverRating(null)}>
@@ -1991,12 +1991,12 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   aria-label={`${n} ★`}
                   className="text-2xl leading-none p-1"
                 >
-                  <span className={n <= (hoverRating ?? userRating ?? 0) ? 'text-amber' : 'text-cream/20'}>★</span>
+                  <span className={n <= (hoverRating ?? userRating ?? 0) ? 'text-cobalt' : 'text-ink/20'}>★</span>
                 </button>
               ))}
             </div>
             {!!recipe.averageRating && (
-              <span className="text-cream/40 text-xs">
+              <span className="text-ink/40 text-xs">
                 {recipe.averageRating} ({recipe.ratingCount})
               </span>
             )}
@@ -2008,11 +2008,11 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 const pct = recipe.ratingCount ? Math.round((count / recipe.ratingCount) * 100) : 0
                 return (
                   <div key={star} className="flex items-center gap-2 text-xs">
-                    <span className="w-8 text-cream/40 shrink-0">{star} ★</span>
+                    <span className="w-8 text-ink/40 shrink-0">{star} ★</span>
                     <div className="flex-1 h-1.5 rounded-full bg-tint/6 overflow-hidden">
-                      <div className="h-full bg-amber/70 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-cobalt/70 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="w-6 text-cream/30 text-right shrink-0">{count}</span>
+                    <span className="w-6 text-ink/30 text-right shrink-0">{count}</span>
                   </div>
                 )
               })}
@@ -2021,14 +2021,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           {hasPostedReview && !isEditingReview ? (
             <div className="flex flex-col gap-2 mb-4 border border-tint/10 rounded-lg p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-cream/40">
+                <span className="text-xs font-semibold text-ink/40">
                   {tx.yourReview}
                 </span>
                 <div className="flex items-center gap-1">
                   <button type="button"
                     onClick={() => setIsEditingReview(true)}
                     aria-label={tx.editReview}
-                    className="h-7 w-7 flex items-center justify-center rounded-lg text-cream/40 hover:text-cream/70 transition-colors"
+                    className="h-7 w-7 flex items-center justify-center rounded-lg text-ink/40 hover:text-ink/70 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -2037,7 +2037,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   <button type="button"
                     onClick={deleteMyReview}
                     aria-label={tx.deleteReview}
-                    className="h-7 w-7 flex items-center justify-center rounded-lg text-cream/40 hover:text-red-400 transition-colors"
+                    className="h-7 w-7 flex items-center justify-center rounded-lg text-ink/40 hover:text-red-400 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -2045,7 +2045,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   </button>
                 </div>
               </div>
-              <p className="text-sm text-cream/70 leading-relaxed" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+              <p className="text-sm text-ink/70 leading-relaxed" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                 {reviewComment}
               </p>
               {reviewPhotoUrl && (
@@ -2073,7 +2073,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               rows={2}
               maxLength={500}
               disabled={!userRating}
-              className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
+              className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none disabled:opacity-50"
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             />
             {reviewPhotoUrl && (
@@ -2095,7 +2095,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             )}
             <div className="flex items-center gap-2">
               <label className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-tint/10 transition-colors ${
-                userRating ? 'text-cream/40 hover:text-cream/70 cursor-pointer' : 'text-cream/20 cursor-not-allowed'
+                userRating ? 'text-ink/40 hover:text-ink/70 cursor-pointer' : 'text-ink/20 cursor-not-allowed'
               }`}>
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -2117,7 +2117,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               <button type="button"
                 onClick={postReview}
                 disabled={!userRating || !reviewComment.trim() || reviewPhotoUploading}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber/90 text-bg hover:bg-amber transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {hasPostedReview
                   ? (tx.updateReview)
@@ -2145,7 +2145,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               ))}
             </ul>
             ) : (
-              <p className="text-xs text-cream/25">
+              <p className="text-xs text-ink/25">
                 {hasPostedReview
                   ? (tx.noOtherReviewsYet)
                   : (tx.noReviewsYetBeTheFirst)}
@@ -2162,7 +2162,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             <div className="flex items-center gap-3">
               <button type="button"
                 onClick={() => { setRevisionsOpen(v => !v); if (!revisionsOpen && revisions === null) loadRevisions() }}
-                className="flex items-center gap-1 text-xs font-medium text-cream/35 hover:text-cream/60 transition-colors"
+                className="flex items-center gap-1 text-xs font-medium text-ink/35 hover:text-ink/60 transition-colors"
               >
                 <span>{tx.showRevisionHistory}</span>
                 <svg className={`w-3 h-3 transition-transform ${revisionsOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -2172,7 +2172,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               {viewingRevision && viewingRevision.revisionNumber !== (canEdit ? recipe.currentRevision : recipe.publishedRevision) && (
                 <button type="button"
                   onClick={() => selectRevision(null)}
-                  className="text-xs font-semibold text-amber hover:text-amber/80 transition-colors"
+                  className="text-xs font-semibold text-cobalt hover:text-cobalt/80 transition-colors"
                 >
                   {tx.backToCurrentVersion}
                 </button>
@@ -2180,7 +2180,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             </div>
             {revisionsOpen && revisions && (
               revisions.length === 0 ? (
-                <p className="mt-3 text-xs text-cream/25">
+                <p className="mt-3 text-xs text-ink/25">
                   {tx.noRevisionsYet}
                 </p>
               ) : (
@@ -2201,12 +2201,12 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                       <li key={rev.revisionNumber}>
                         <button type="button"
                           onClick={() => selectRevision(isSelected ? null : rev)}
-                          className={`card w-full p-3 text-xs text-cream/50 flex items-center justify-between gap-2 text-start transition-colors ${
-                            isShown ? 'border border-amber/50' : ''
+                          className={`card w-full p-3 text-xs text-ink/50 flex items-center justify-between gap-2 text-start transition-colors ${
+                            isShown ? 'border border-cobalt/50' : ''
                           }`}
                         >
                           <span>
-                            <span className="font-semibold text-cream/70">v{rev.revisionNumber}</span>
+                            <span className="font-semibold text-ink/70">v{rev.revisionNumber}</span>
                             {' · '}
                             {new Date(rev.publishedAt).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-US')}
                             {' · '}
@@ -2224,7 +2224,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                               </span>
                             )}
                             {isLatest && !isLive && !isRejectedAttempt && (
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber/10 text-amber">
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-cobalt/10 text-cobalt">
                                 {tx.latest}
                               </span>
                             )}
@@ -2242,7 +2242,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {/* Related recipes */}
         {relatedRecipes.length > 0 && (
           <div className="print:hidden mt-10">
-            <h2 className="text-2xl font-semibold text-cream mb-4">
+            <h2 className="text-2xl font-semibold text-ink mb-4">
               {tx.youMightAlsoLike}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2264,7 +2264,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                         </div>
                       )}
                     </div>
-                    <p className="text-xs text-cream/70 group-hover:text-amber transition-colors line-clamp-2" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                    <p className="text-xs text-ink/70 group-hover:text-cobalt transition-colors line-clamp-2" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                       <TranslatedText
                         primary={lang === 'he' ? r.titleHe : r.title}
                         secondary={lang === 'he' ? r.title : r.titleHe}

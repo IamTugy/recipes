@@ -20,12 +20,12 @@ export default function CollectionPrintPage() {
     : []
 
   if (loading) {
-    return <div className="min-h-dvh bg-bg pt-24 px-4 text-center text-cream/30 text-sm">{tx.loading}</div>
+    return <div className="min-h-dvh bg-bg pt-24 px-4 text-center text-ink/30 text-sm">{tx.loading}</div>
   }
 
   if (!collection) {
     return (
-      <div className="min-h-dvh bg-bg pt-24 px-4 text-center text-cream/30 text-sm">
+      <div className="min-h-dvh bg-bg pt-24 px-4 text-center text-ink/30 text-sm">
         {tx.collectionNotFound}
       </div>
     )
@@ -36,12 +36,12 @@ export default function CollectionPrintPage() {
   return (
     <div className="min-h-dvh bg-bg pt-20 pb-16 px-4 print:pt-0 print:pb-0 print:px-0">
       <div className="print:hidden max-w-3xl mx-auto mb-6 flex items-center justify-between gap-3">
-        <Link to="/collections" className="text-sm text-cream/40 hover:text-cream/70 transition-colors">
+        <Link to="/collections" className="text-sm text-ink/40 hover:text-ink/70 transition-colors">
           {tx.backToCollections}
         </Link>
         <button type="button"
           onClick={() => window.print()}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber/90 text-bg hover:bg-amber transition-colors"
+          className="px-4 py-2 rounded-lg text-xs font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors"
         >
           {tx.printSaveAsPDF}
         </button>
@@ -50,19 +50,19 @@ export default function CollectionPrintPage() {
       <div className="print-booklet max-w-3xl mx-auto">
         {/* Cover page */}
         <div className="print-cover flex flex-col items-center justify-center text-center py-16 print:h-screen print:break-after-page">
-          <p className="text-amber text-xs font-semibold uppercase tracking-[0.3em] mb-4">
+          <p className="text-cobalt text-xs font-semibold uppercase tracking-[0.3em] mb-4">
             {tx.recipeCollection}
           </p>
-          <h1 className="text-4xl sm:text-5xl font-bold text-cream mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+          <h1 className="font-display text-5xl sm:text-6xl leading-none font-bold text-ink mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
             {collection.name}
           </h1>
-          <p className="text-cream/40 text-sm">
+          <p className="text-ink/40 text-sm">
             {tx.collectionRecipesGenerated(collectionRecipes.length, generatedOn)}
           </p>
         </div>
 
         {collectionRecipes.length === 0 ? (
-          <p className="text-center text-cream/30 text-sm">
+          <p className="text-center text-ink/30 text-sm">
             {tx.thisCollectionHasNoRecipesYet}
           </p>
         ) : (
@@ -76,11 +76,11 @@ export default function CollectionPrintPage() {
                 key={recipe.id}
                 className={`print-recipe card p-6 mb-8 print:mb-0 print:p-0 print:border-0 print:shadow-none ${isLast ? '' : 'print:break-after-page'}`}
               >
-                <h2 className="text-2xl sm:text-3xl font-bold text-cream mb-1" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                <h2 className="text-2xl sm:text-3xl font-bold text-ink mb-1" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                   {title}
                 </h2>
                 {description && (
-                  <p className="text-cream/60 text-sm leading-relaxed mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                  <p className="text-ink/60 text-sm leading-relaxed mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                     {description}
                   </p>
                 )}
@@ -93,8 +93,8 @@ export default function CollectionPrintPage() {
                     { label: tx.level, value: recipe.difficulty },
                   ].map(item => (
                     <div key={item.label} className="bg-tint/3 print:bg-transparent print:border print:border-tint/15 rounded-lg p-2 text-center">
-                      <p className="font-bold text-cream text-sm">{item.value}</p>
-                      <p className="text-cream/40 text-xs">{item.label}</p>
+                      <p className="font-bold text-ink text-sm">{item.value}</p>
+                      <p className="text-ink/40 text-xs">{item.label}</p>
                     </div>
                   ))}
                 </div>
@@ -102,7 +102,7 @@ export default function CollectionPrintPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-5 gap-6 print:grid-cols-5">
                   {recipe.ingredients.length > 0 && (
                     <div className="sm:col-span-2 print:col-span-2">
-                      <h3 className="text-lg font-bold text-cream mb-3">
+                      <h3 className="text-lg font-bold text-ink mb-3">
                         {tx.ingredients2}
                       </h3>
                       <div className="space-y-3">
@@ -111,7 +111,7 @@ export default function CollectionPrintPage() {
                           return (
                             <div key={gi}>
                               {groupLabel && (
-                                <h4 className="text-amber text-xs font-semibold uppercase tracking-wider mb-1.5">{groupLabel}</h4>
+                                <h4 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-1.5">{groupLabel}</h4>
                               )}
                               <ul className="space-y-1.5">
                                 {group.items.map((item, ii) => {
@@ -127,13 +127,13 @@ export default function CollectionPrintPage() {
                                     <li key={ii} className="flex gap-2 text-sm" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                                       <span className="print:inline hidden shrink-0 mt-0.5">•</span>
                                       {amt && (
-                                        <span className="font-semibold shrink-0 w-14 text-cream/90" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                                        <span className="font-semibold shrink-0 w-14 text-ink/90" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                                           {unit ? `${amt} ${unit}` : amt}
                                         </span>
                                       )}
-                                      <span className="text-cream/70">
+                                      <span className="text-ink/70">
                                         {itemName}
-                                        {itemNote && <span className="text-cream/40 italic"> ({itemNote})</span>}
+                                        {itemNote && <span className="text-ink/40 italic"> ({itemNote})</span>}
                                       </span>
                                     </li>
                                   )
@@ -147,7 +147,7 @@ export default function CollectionPrintPage() {
                   )}
 
                   <div className="sm:col-span-3 print:col-span-3">
-                    <h3 className="text-lg font-bold text-cream mb-3">
+                    <h3 className="text-lg font-bold text-ink mb-3">
                       {tx.instructions2}
                     </h3>
                     <div className="space-y-4">
@@ -157,7 +157,7 @@ export default function CollectionPrintPage() {
                         return (
                           <div key={gi}>
                             {groupTitle && (
-                              <h4 className="text-amber text-xs font-semibold uppercase tracking-wider mb-2">{groupTitle}</h4>
+                              <h4 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-2">{groupTitle}</h4>
                             )}
                             <ol className="space-y-2.5">
                               {group.items.map((step, si) => {
@@ -165,10 +165,10 @@ export default function CollectionPrintPage() {
                                 const instruction = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
                                 return (
                                   <li key={si} className="flex gap-3 text-sm" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                                    <span className="shrink-0 w-6 h-6 rounded-full bg-amber/15 text-amber print:border print:border-amber/40 flex items-center justify-center text-xs font-bold">
+                                    <span className="shrink-0 w-6 h-6 rounded-full bg-cobalt/15 text-cobalt print:border print:border-cobalt/40 flex items-center justify-center text-xs font-bold">
                                       {stepNum}
                                     </span>
-                                    <span className="text-cream/80 leading-relaxed">{instruction}</span>
+                                    <span className="text-ink/80 leading-relaxed">{instruction}</span>
                                   </li>
                                 )
                               })}

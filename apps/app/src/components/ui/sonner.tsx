@@ -39,7 +39,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: "cn-toast",
           // Sonner's own CSS is unlayered, so these need `!` to win over it.
-          actionButton: "bg-amber! text-bg! font-semibold! rounded-lg! px-3!",
+          actionButton: "bg-cobalt! text-bg! font-semibold! rounded-lg! px-3!",
         },
       }}
       {...props}

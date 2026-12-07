@@ -12,7 +12,7 @@ export function AppCrashed({ error }: FallbackProps) {
   const tx = t[lang]
   console.error(error)
   return (
-    <main role="alert" className="min-h-dvh bg-bg px-4 pt-safe-top text-cream">
+    <main role="alert" className="min-h-dvh bg-bg px-4 pt-safe-top text-ink">
       <div className="mx-auto max-w-xl pt-20">
         <EmptyState
           icon={<RotateCwIcon />}
