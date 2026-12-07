@@ -29,7 +29,7 @@ export default function ScrollToTopButton({ raised }: ScrollToTopButtonProps) {
           exit={{ opacity: 0, y: 10 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           style={{ marginBottom: 'var(--tab-bar-height, 0px)' }}
-          className={`print:hidden fixed ${raised ? 'bottom-24' : 'bottom-6'} end-6 z-40 size-11 rounded-full bg-card border border-tint/10 shadow-lg flex items-center justify-center text-ink/60 hover:text-cobalt transition-colors`}
+          className={`print:hidden phone:hidden fixed ${raised ? 'bottom-24' : 'bottom-6'} end-6 z-40 size-11 rounded-full bg-card border border-tint/10 shadow-lg flex items-center justify-center text-ink/60 hover:text-cobalt transition-colors`}
           aria-label={tx.backToTop}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
