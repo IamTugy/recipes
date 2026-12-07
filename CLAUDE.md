@@ -1,6 +1,7 @@
 # Recipes App
 
-pnpm workspace: React/Vite web app in `apps/app/`, NestJS API in `apps/api/`, MCP server in `apps/mcp/`. MongoDB, Clerk auth. Deploys via GitHub Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
+pnpm workspace: React/Vite web app in `apps/app/`, NestJS API in `apps/api/`, MCP server in `apps/mcp/`, and
+`packages/contract/` (zod schemas for every request and response, shared by all three). MongoDB, Clerk auth. Deploys via GitHub Actions on merge to `main` (see `docs/superpowers/...` for related infra notes and the self-hosted k3d/Cloudflare Tunnel
 setup this app runs on).
 
 The app is moving to a new stack in small PRs: **`docs/plans/app-stack.md`** (Tauri 2 for Android phone and tablet,
@@ -17,7 +18,7 @@ extend a legacy pattern the plan replaces.
 - **PR titles are Conventional Commits** (`type(scope)!: headline`, at most 60 characters after the colon), and every
   description follows the `describe-a-pr` skill ("For users" first). `pnpm check:pr-body` checks it.
 - **TS work:** invoke the `no-smell` skill and run its scan before saying done. ts-pattern `.exhaustive()` instead of
-  `switch`, zod at every boundary (API input and output, AI output, URL search params, `localStorage`), one object
+  `switch`, zod at every boundary (API schemas go in `packages/contract`, validated in the API with `ZodValidationPipe`) (API input and output, AI output, URL search params, `localStorage`), one object
   param, Remeda / date-fns / popular libraries instead of hand-rolled helpers. The repo's `.claude/settings.json` runs
   the scan after each edit.
 - **UI work:** invoke the `frontend-design:frontend-design` skill. Use design tokens, never a raw colour or size

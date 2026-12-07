@@ -4,7 +4,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/mcp/package.json apps/mcp/
-RUN pnpm install --frozen-lockfile --filter @recipes/mcp
+# Workspace packages are built while installing (their `prepare` script), so their sources come first.
+COPY packages packages
+RUN pnpm install --frozen-lockfile --filter @recipes/mcp...
 COPY apps/mcp apps/mcp
 RUN pnpm --filter @recipes/mcp build
 # A self-contained copy of the server with production dependencies only

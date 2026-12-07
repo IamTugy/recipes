@@ -1,23 +1,13 @@
 import { Body, Controller, Post, BadRequestException, Logger, Req } from '@nestjs/common'
 import { Request } from 'express'
 import { randomUUID, createHash } from 'crypto'
-import { plainToInstance } from 'class-transformer'
-import { validate } from 'class-validator'
 import { RecipeAiGenerateService, type AiGeneratedRecipe } from './recipe-ai-generate.service'
 import { RecipeImportService, applyRecipeLink, type LinkMatch } from '../import/recipe-import.service'
 import { RecipesService } from '../recipes.service'
 import { ActivityLogService } from '../../activity-log/activity-log.service'
-import { SaveRecipeDraftDto } from '../dto/save-recipe-draft.dto'
+import { recipeDraftInputSchema, type RecipeDraftInput } from '@recipes/contract'
 import { JobsService } from '../../jobs/jobs.service'
 
-// The generated recipe's fields (title, ingredients, steps, ...) line up
-// with SaveRecipeDraftDto's, but this is constructed in-process (never bound
-// from an HTTP body), so unlike the client-facing create/update routes the
-// global ValidationPipe never runs on it automatically - callers must
-// validate it themselves. See runGenerate() below.
-function toDraftDto(recipe: AiGeneratedRecipe): SaveRecipeDraftDto {
-  return plainToInstance(SaveRecipeDraftDto, recipe)
-}
 
 function dedupeKeyFor(query: string): string {
   return createHash('sha256').update(query.trim().toLowerCase()).digest('hex')
@@ -65,17 +55,17 @@ export class RecipeAiGenerateController {
       if (recipe) applyRecipeLink(recipe, link.groupIndex, link.itemIndex, link.linkToExistingId)
     }
 
-    const validByOriginalIndex = new Map<number, SaveRecipeDraftDto>()
+    const validByOriginalIndex = new Map<number, RecipeDraftInput>()
     for (const [index, recipe] of generated.entries()) {
-      const dto = toDraftDto(recipe)
-      const errors = await validate(dto, { whitelist: true })
-      if (errors.length > 0) {
+      // Built in-process from Gemini output, not bound from a request body, so it is checked here.
+      const draft = recipeDraftInputSchema.safeParse(recipe)
+      if (!draft.success) {
         this.logger.warn(
-          `Skipping malformed AI-generated recipe "${recipe.title ?? '(untitled)'}": ${errors.map(e => Object.values(e.constraints ?? {}).join(', ')).join('; ')}`,
+          `Skipping malformed AI-generated recipe "${recipe.title ?? '(untitled)'}": ${draft.error.issues.map(issue => `${issue.path.join('.')} ${issue.message}`).join('; ')}`,
         )
         continue
       }
-      validByOriginalIndex.set(index, dto)
+      validByOriginalIndex.set(index, draft.data)
     }
     if (validByOriginalIndex.size === 0) {
       throw new BadRequestException('AI generation produced no usable recipes')

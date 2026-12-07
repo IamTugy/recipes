@@ -2,21 +2,13 @@ import { Body, Controller, Post, BadRequestException, Logger, Req, UploadedFiles
 import { FileFieldsInterceptor } from '@nestjs/platform-express'
 import { Request } from 'express'
 import { randomUUID, createHash } from 'crypto'
-import { plainToInstance } from 'class-transformer'
-import { validate } from 'class-validator'
 import { RecipeImportService, applyRecipeLink, type LinkMatch } from './recipe-import.service'
 import type { ImportedRecipe } from './source-extractor'
 import { RecipesService } from '../recipes.service'
-import { SaveRecipeDraftDto } from '../dto/save-recipe-draft.dto'
+import { recipeDraftInputSchema, type RecipeDraftInput } from '@recipes/contract'
 import { ActivityLogService } from '../../activity-log/activity-log.service'
 import { JobsService } from '../../jobs/jobs.service'
 
-// Mirrors RecipeAiGenerateController's toDraftDto - this batch is constructed
-// in-process from Gemini output, never bound from an HTTP body, so it must be
-// validated manually rather than relying on the global ValidationPipe.
-function toDraftDto(recipe: ImportedRecipe): SaveRecipeDraftDto {
-  return plainToInstance(SaveRecipeDraftDto, recipe)
-}
 
 function dedupeKeyFor(body: { text?: string; url?: string }, file?: Express.Multer.File, image?: Express.Multer.File): string {
   const parts = [
@@ -111,17 +103,17 @@ export class RecipeImportController {
       if (recipe) applyRecipeLink(recipe, link.groupIndex, link.itemIndex, link.linkToExistingId)
     }
 
-    const validByOriginalIndex = new Map<number, SaveRecipeDraftDto>()
+    const validByOriginalIndex = new Map<number, RecipeDraftInput>()
     for (const [index, recipe] of recipes.entries()) {
-      const dto = toDraftDto(recipe)
-      const errors = await validate(dto, { whitelist: true })
-      if (errors.length > 0) {
+      // Built in-process from Gemini output, not bound from a request body, so it is checked here.
+      const draft = recipeDraftInputSchema.safeParse(recipe)
+      if (!draft.success) {
         this.logger.warn(
-          `Skipping malformed imported recipe "${recipe.title ?? '(untitled)'}": ${errors.map(e => Object.values(e.constraints ?? {}).join(', ')).join('; ')}`,
+          `Skipping malformed imported recipe "${recipe.title ?? '(untitled)'}": ${draft.error.issues.map(issue => `${issue.path.join('.')} ${issue.message}`).join('; ')}`,
         )
         continue
       }
-      validByOriginalIndex.set(index, dto)
+      validByOriginalIndex.set(index, draft.data)
     }
     if (validByOriginalIndex.size === 0) {
       throw new BadRequestException('Import produced no usable recipes')

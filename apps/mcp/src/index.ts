@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import express from 'express'
 import { z } from 'zod'
+import { recipeDraftInputSchema } from '@recipes/contract'
 import {
   createRecipe,
   getMyRecipe,
@@ -24,56 +25,8 @@ function randomToken(bytes: number): string {
   return randomBytes(bytes).toString('base64url')
 }
 
-const CATEGORIES = ['breakfast', 'lunch', 'dinner', 'dessert', 'salad', 'soup', 'snack', 'bread', 'sauce'] as const
-const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
-
-const ingredientItemSchema = z.object({
-  amount: z.number().optional(),
-  unit: z.string().optional(),
-  name: z.string(),
-  nameEn: z.string().optional(),
-  note: z.string().optional(),
-  noteEn: z.string().optional(),
-})
-
-const ingredientGroupSchema = z.object({
-  group: z.string().optional(),
-  groupEn: z.string().optional(),
-  items: z.array(ingredientItemSchema),
-})
-
-const stepItemSchema = z.object({
-  instruction: z.string(),
-  instructionEn: z.string().optional(),
-  timerMinutes: z.number().optional(),
-  tip: z.string().optional(),
-  tipEn: z.string().optional(),
-})
-
-const stepGroupSchema = z.object({
-  title: z.string().optional(),
-  titleEn: z.string().optional(),
-  items: z.array(stepItemSchema),
-})
-
-const recipeFieldsSchema = {
-  title: z.string().min(1).describe('English title of the recipe'),
-  titleHe: z.string().optional().describe('Hebrew title'),
-  category: z.enum(CATEGORIES).optional(),
-  tags: z.array(z.string()).optional().describe('Hebrew tags'),
-  tagsEn: z.array(z.string()).optional().describe('English tags'),
-  cuisine: z.string().optional(),
-  description: z.string().optional().describe('Hebrew description'),
-  descriptionEn: z.string().optional().describe('English description'),
-  prepTime: z.number().int().min(0).optional().describe('Minutes'),
-  cookTime: z.number().int().min(0).optional().describe('Minutes'),
-  servings: z.number().int().min(1).optional(),
-  difficulty: z.enum(DIFFICULTIES).optional(),
-  ingredients: z.array(ingredientGroupSchema).optional(),
-  steps: z.array(stepGroupSchema).optional(),
-  tips: z.array(z.string()).optional().describe('Hebrew tips'),
-  tipsEn: z.array(z.string()).optional().describe('English tips'),
-}
+// The recipe fields an agent can write, straight from the shared contract the API validates with.
+const recipeFieldsSchema = recipeDraftInputSchema.shape
 
 function textResult(text: string) {
   return { content: [{ type: 'text' as const, text }] }
@@ -171,7 +124,7 @@ function createServer(bearerToken?: string): McpServer {
     {
       title: 'Update a recipe',
       description: 'Updates an existing recipe owned by the authenticated user. Only provided fields are changed; the recipe must not be pending review. If the recipe is missing a photo or the English (or Hebrew) translation of any field, fill those in here rather than leaving them blank.',
-      inputSchema: { slug: z.string(), ...Object.fromEntries(Object.entries(recipeFieldsSchema).map(([k, v]) => [k, v.optional()])) },
+      inputSchema: { slug: z.string(), ...recipeDraftInputSchema.partial().shape },
     },
     async ({ slug, ...fields }) => {
       try {

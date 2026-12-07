@@ -6,7 +6,8 @@ import { ActivityLogService } from '../activity-log/activity-log.service'
 import { UsersService } from '../users/users.service'
 import { FollowsService } from '../follows/follows.service'
 import { ReportsService } from '../reports/reports.service'
-import { SaveRecipeDraftDto } from './dto/save-recipe-draft.dto'
+import { recipeDraftInputSchema, type RecipeDraftInput } from '@recipes/contract'
+import { ZodValidationPipe } from '../common/zod-validation.pipe'
 import { UpdateRecipeImageDto } from './dto/update-recipe-image.dto'
 import { DisputeDuplicateDto } from './dto/dispute-duplicate.dto'
 import { ResolveDuplicateDisputeDto } from './dto/resolve-duplicate-dispute.dto'
@@ -111,7 +112,7 @@ export class RecipesController {
   }
 
   @Post()
-  async create(@Body() body: SaveRecipeDraftDto, @Req() req: Request & { userId: string }) {
+  async create(@Body(new ZodValidationPipe(recipeDraftInputSchema)) body: RecipeDraftInput, @Req() req: Request & { userId: string }) {
     const recipe = await this.recipesService.createDraft(req.userId, body)
     return recipe.toObject()
   }
@@ -119,7 +120,7 @@ export class RecipesController {
   @Put(':id')
   async update(
     @Param('id') id: string,
-    @Body() body: SaveRecipeDraftDto,
+    @Body(new ZodValidationPipe(recipeDraftInputSchema)) body: RecipeDraftInput,
     @Req() req: Request & { userId: string },
   ) {
     const recipe = await this.recipesService.updateDraft(id, req.userId, this.isAdmin(req.userId), body)

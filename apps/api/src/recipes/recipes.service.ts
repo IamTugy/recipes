@@ -8,7 +8,7 @@ import { Rating, RatingDocument } from '../ratings/schemas/rating.schema'
 import { ActivityLogService } from '../activity-log/activity-log.service'
 import { CookLogService } from '../cook-log/cook-log.service'
 import { UsersService } from '../users/users.service'
-import { SaveRecipeDraftDto } from './dto/save-recipe-draft.dto'
+import type { RecipeDraftInput } from '@recipes/contract'
 import { RecipeQualityService } from './quality/recipe-quality.service'
 import { RecipeSimilarityService, SimilaritySourceRecipe } from './similarity/recipe-similarity.service'
 import { RecipeGroupingService } from './grouping/recipe-grouping.service'
@@ -386,7 +386,7 @@ export class RecipesService implements OnModuleInit {
 
   async createDraft(
     userId: string,
-    dto: SaveRecipeDraftDto,
+    dto: RecipeDraftInput,
     opts: { pendingReview?: boolean; batchId?: string } = {},
   ): Promise<RecipeDocument> {
     await this.assertLinksResolve(dto.ingredients)
@@ -424,7 +424,7 @@ export class RecipesService implements OnModuleInit {
   // number instead of racing to increment the same stale value - which
   // previously could leave the live document's fields out of sync with
   // whichever revision number ended up stored on it.
-  async updateDraft(id: string, userId: string, isAdmin: boolean, dto: SaveRecipeDraftDto): Promise<RecipeDocument> {
+  async updateDraft(id: string, userId: string, isAdmin: boolean, dto: RecipeDraftInput): Promise<RecipeDocument> {
     const recipe = await this.getEditableOrThrow(id, userId, isAdmin)
     await this.assertLinksResolve(dto.ingredients)
     await this.assertNoCycle(id, dto.ingredients)

@@ -4,7 +4,9 @@ WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/app/package.json apps/app/
-RUN pnpm install --frozen-lockfile --filter @recipes/app
+# Workspace packages are built while installing (their `prepare` script), so their sources come first.
+COPY packages packages
+RUN pnpm install --frozen-lockfile --filter @recipes/app...
 COPY apps/app apps/app
 ARG VITE_CLERK_PUBLISHABLE_KEY
 ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY
