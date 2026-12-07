@@ -120,14 +120,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 1.75rem;
-  padding: 2px 10px;
+  min-height: 2rem;
+  padding: 2px 12px;
   border-radius: 9999px;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 500;
-  background: rgb(var(--cobalt) / 0.12);
-  color: rgb(var(--cobalt));
-  border: 1px solid rgb(var(--cobalt) / 0.22);
+  background: rgb(var(--card));
+  color: rgb(var(--ink) / 0.85);
+  border: 1px solid rgb(var(--tint) / 0.06);
 }
 
 @utility tag-herb {
