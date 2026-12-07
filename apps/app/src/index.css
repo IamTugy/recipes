@@ -165,7 +165,7 @@
   gap: 8px;
   min-height: 3rem;
   padding: 0 20px;
-  border-radius: var(--radius-2xl);
+  border-radius: 9999px;
   font-weight: 600;
   font-size: var(--text-base);
   background: rgb(var(--cobalt));
@@ -188,7 +188,7 @@
   gap: 8px;
   min-height: 2.75rem;
   padding: 0 16px;
-  border-radius: var(--radius-2xl);
+  border-radius: 9999px;
   font-size: var(--text-base);
   font-weight: 500;
   cursor: pointer;
