@@ -39,6 +39,10 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -49,19 +53,25 @@ jobs:
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
             if [ -z "${!name}" ]; then echo "::error::Secret ANDROID_$name is not set."; exit 1; fi
           done
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
-          # Read by gen/android/app/build.gradle.kts; git-ignored. The key password defaults to the store password.
+          keystore="$RUNNER_TEMP/upload.keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          keytool -list -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null \
+            || { echo "::error::ANDROID_KEYSTORE_PASSWORD doesn't open the keystore, or it has no key ANDROID_KEY_ALIAS."; exit 1; }
+          # A PKCS12 keystore (this one) keeps its key under the store password; Gradle rejects any other key password
+          # ("Given final block not properly padded"). Only an old JKS store has a separate one.
+          if keytool -list -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" | grep -q "Keystore type: PKCS12"; then
+            key_password="$KEYSTORE_PASSWORD"
+          else
+            key_password="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          fi
+          # Read by gen/android/app/build.gradle.kts; git-ignored.
           {
-            echo "storeFile=$RUNNER_TEMP/upload.keystore"
+            echo "storeFile=$keystore"
             echo "storePassword=$KEYSTORE_PASSWORD"
             echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            echo "keyPassword=$key_password"
           } > apps/app/src-tauri/gen/android/keystore.properties
       - uses: jdx/mise-action@v2
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools build-tools;36.0.0
