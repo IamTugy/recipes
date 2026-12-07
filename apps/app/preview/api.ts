@@ -14,7 +14,16 @@ const writes: Route[] = [
 
 const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
 
+// Two meals this week, so the planner shows filled and empty days.
+const isoDay = (offset: number) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA')
+const previewMealPlan = () => [
+  { id: 'meal-1', date: isoDay(0), recipeId: 'shakshuka', mealType: 'breakfast' },
+  { id: 'meal-2', date: isoDay(0), recipeId: 'schnitzel', mealType: 'dinner' },
+  { id: 'meal-3', date: isoDay(2), recipeId: 'lentil-soup', mealType: 'dinner' },
+]
+
 const reads: Route[] = [
+  { pattern: /^\/meal-plan\/?$/, reply: () => previewMealPlan() },
   { pattern: /^\/recipes\/?$/, reply: () => previewRecipes },
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
   { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
