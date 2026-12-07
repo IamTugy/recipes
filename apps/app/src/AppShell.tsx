@@ -19,7 +19,8 @@ import { useTimers } from './hooks/useTimers'
 import { useShoppingList } from './hooks/useShoppingList'
 import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
-import { fetchPreferences } from './lib/preferences'
+import { fetchPreferences, savePreferences } from './lib/preferences'
+import { takeSignedOutLanguage } from './lib/signedOutLanguage'
 import { t } from './i18n'
 import { ShellContext } from './router/shellContext'
 
@@ -85,7 +86,10 @@ export function AppShell() {
     let cancelled = false
     fetchPreferences(getToken).then(prefs => {
       if (cancelled) return
-      if (prefs.lang) setLang(prefs.lang)
+      // A language picked on the sign-in screen is the newest choice: it goes to the account instead.
+      const picked = takeSignedOutLanguage()
+      if (picked) void savePreferences({ lang: picked }, getToken)
+      else if (prefs.lang) setLang(prefs.lang)
       if (prefs.theme) setMode(prefs.theme)
     })
     return () => { cancelled = true }

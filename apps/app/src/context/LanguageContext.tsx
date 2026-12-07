@@ -6,7 +6,8 @@ import { LanguageContext } from './languageContextObject'
 // defaulting to one fixed language for every visitor.
 function getBrowserLang(): Lang {
   const languages = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : []
-  return languages.some(l => l.toLowerCase().startsWith('he')) ? 'he' : 'en'
+  // Older Android reports Hebrew as "iw".
+  return languages.some(l => /^(he|iw)\b/i.test(l)) ? 'he' : 'en'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
