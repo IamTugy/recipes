@@ -18,7 +18,7 @@ import FollowingFeedPage from '@/components/FollowingFeedPage'
 import PeoplePage from '@/components/PeoplePage'
 import LeaderboardPage from '@/components/LeaderboardPage'
 import { parseSearch, stringifySearch } from '@/lib/searchParams'
-import { APP_SIGN_IN_PATH } from '@/lib/nativeApp'
+import { APP_SIGN_IN_PATH, appSignInSearch } from '@/lib/nativeApp'
 import { ErrorScreen, NotFoundScreen, RoutePending } from './RouteScreens'
 import { useShell } from './shellContext'
 
@@ -161,10 +161,11 @@ const catalogueRoute = createRoute({
   component: lazyRouteComponent(() => import('@/components/dev/Catalogue')),
 })
 
-// Outside the shell: the Android app opens it in the system browser to sign in (components/auth/AppSignInPage.tsx).
+// Outside the shell: the Android app opens it in a Custom Tab to sign in (components/auth/AppSignInPage.tsx).
 const appSignInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: APP_SIGN_IN_PATH,
+  validateSearch: appSignInSearch,
   component: lazyRouteComponent(() => import('@/components/auth/AppSignInPage')),
 })
 
