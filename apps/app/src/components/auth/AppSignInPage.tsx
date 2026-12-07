@@ -1,35 +1,40 @@
 import { useEffect } from 'react'
 import { useAuth } from '@clerk/react'
 import { useQuery } from '@tanstack/react-query'
+import { useLocation, useSearch } from '@tanstack/react-router'
 import { Smartphone } from 'lucide-react'
 import { t } from '@/i18n'
 import { useLanguage } from '@/hooks/useLanguage'
 import { fetchAppSignInTicket } from '@/lib/appSignIn'
-import { APP_SIGN_IN_PATH, appAuthLink } from '@/lib/nativeApp'
+import { APP_SIGN_IN_PATH, appReturnLink } from '@/lib/nativeApp'
 import { buttonVariants } from '../ui/button'
 import { SignInScreen } from './SignInScreen'
 
-// Opened by the Android app in the system browser. Signs in with Clerk as on the website, then hands a one-time ticket
-// back to the app through its link, and the app signs in as the same person.
+// Opened by the Android app in a Custom Tab. Signs in with Clerk as on the website, then hands a one-time ticket back
+// to the app through its link (which closes the tab), and the app signs in as the same person. The ticket is also
+// parked under the app's PKCE challenge, so the app can claim it should the browser not open the link.
 export default function AppSignInPage() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
+  const { challenge, app } = useSearch({ from: APP_SIGN_IN_PATH })
+  const { searchStr } = useLocation()
   const { lang } = useLanguage()
   const tx = t[lang]
   const ticket = useQuery({
-    queryKey: ['app-sign-in-ticket'],
-    queryFn: () => fetchAppSignInTicket({ getToken }),
+    queryKey: ['app-sign-in-ticket', challenge],
+    queryFn: () => fetchAppSignInTicket({ getToken, challenge }),
     enabled: isLoaded && !!isSignedIn,
     staleTime: Infinity,
     gcTime: 0,
     retry: false,
   })
-  const link = ticket.data ? appAuthLink({ ticket: ticket.data }) : null
+  const link = ticket.data ? appReturnLink({ ticket: ticket.data, app }) : null
 
   useEffect(() => {
     if (link) window.location.assign(link)
   }, [link])
 
-  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={APP_SIGN_IN_PATH} />
+  // Clerk comes back here after Google with the same search, so the ticket still reaches the app that asked.
+  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={`${APP_SIGN_IN_PATH}${searchStr}`} />
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-cream">

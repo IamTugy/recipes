@@ -1,10 +1,20 @@
 fn main() {
-    // app-update is the app's own plugin (src/lib.rs): its one command runs in Kotlin (AppUpdatePlugin.kt).
-    tauri_build::try_build(tauri_build::Attributes::new().plugin(
-        "app-update",
-        tauri_build::InlinedPlugin::new()
-            .commands(&["install"])
-            .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
-    ))
+    // The app's own plugins (src/lib.rs), whose commands run in Kotlin: app-update (AppUpdatePlugin.kt) and auth-tab
+    // (AuthTabPlugin.kt).
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .plugin(
+                "app-update",
+                tauri_build::InlinedPlugin::new()
+                    .commands(&["install"])
+                    .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
+            )
+            .plugin(
+                "auth-tab",
+                tauri_build::InlinedPlugin::new()
+                    .commands(&["open", "app_id"])
+                    .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
+            ),
+    )
     .expect("the app's build script failed");
 }

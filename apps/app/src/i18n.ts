@@ -50,8 +50,9 @@ export const t = {
   he: {
     siteTitle: "המטבח של טוגי",
     appSignInWithBrowser: "התחברות",
-    appSignInBrowserHint: "ההתחברות נפתחת בדפדפן ומחזירה אתכם לאפליקציה.",
-    appSignInWaiting: "מסיימים להתחבר בדפדפן…",
+    appSignInBrowserHint: "ההתחברות נפתחת מעל האפליקציה ומחזירה אתכם אליה.",
+    appSignInWaiting: "מסיימים להתחבר…",
+    appSignInNotFinished: "ההתחברות לא הסתיימה. אפשר לנסות שוב.",
     appSignInSigningIn: "מתחברים…",
     appSignInOpening: "פותחים את האפליקציה",
     appSignInOpeningHint: "אם האפליקציה לא נפתחה, הקישו על הכפתור.",
@@ -658,8 +659,9 @@ export const t = {
   en: {
     siteTitle: "Tugy's Cookbook",
     appSignInWithBrowser: "Sign in",
-    appSignInBrowserHint: "Sign-in opens in your browser and brings you back to the app.",
-    appSignInWaiting: "Finish signing in in the browser…",
+    appSignInBrowserHint: "Sign-in opens over the app and brings you back.",
+    appSignInWaiting: "Finishing sign-in…",
+    appSignInNotFinished: "Sign-in didn't finish. You can try again.",
     appSignInSigningIn: "Signing in…",
     appSignInOpening: "Opening the app",
     appSignInOpeningHint: "If the app didn't open, tap the button.",
