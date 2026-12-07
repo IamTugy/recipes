@@ -37,7 +37,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start">
+        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-cream hover:text-amber transition-colors text-start">
           {r.title}
         </button>
         <div className="shrink-0 flex items-center gap-2">
@@ -130,7 +130,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
           </Link>
         </div>
       )}
-      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="font-serif text-base font-medium text-cream hover:text-amber transition-colors text-start block mb-1">
+      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-cream hover:text-amber transition-colors text-start block mb-1">
         {r.title}
       </button>
       {r.duplicateReview && (
@@ -185,7 +185,7 @@ export default function SubmissionsPage() {
     <div className="max-w-2xl mx-auto">
       {isOwner && !disputesLoading && disputes.length > 0 && (
         <div className="mb-8">
-          <h2 className="font-serif text-lg font-bold text-cream mb-3">{tx.duplicateDisputes}</h2>
+          <h2 className="text-lg font-bold text-cream mb-3">{tx.duplicateDisputes}</h2>
           <div className="space-y-3">
             {disputes.map(r => (
               <DisputeCard key={r.id} recipe={r} onResolved={reloadDisputes} />

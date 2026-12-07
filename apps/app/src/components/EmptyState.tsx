@@ -18,7 +18,7 @@ export function EmptyState({ icon, title, description, action }: Props) {
         <EmptyMedia className="mb-1 size-14 rounded-2xl bg-amber/12 text-amber [&_svg:not([class*='size-'])]:size-7">
           {icon}
         </EmptyMedia>
-        <EmptyTitle className="font-serif text-2xl font-semibold text-cream">{title}</EmptyTitle>
+        <EmptyTitle className="text-2xl font-semibold text-cream">{title}</EmptyTitle>
         <EmptyDescription className="text-base text-cream/60">{description}</EmptyDescription>
       </EmptyHeader>
       {action && <EmptyContent>{action}</EmptyContent>}

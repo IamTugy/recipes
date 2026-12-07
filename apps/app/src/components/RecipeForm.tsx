@@ -559,7 +559,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ]
         } />
         <div className="flex items-center justify-between gap-3">
-          <h1 className="font-serif text-2xl font-bold text-cream">
+          <h1 className="text-2xl font-bold text-cream">
             {isEditing
               ? (tx.editRecipe2)
               : (tx.newRecipe2)}
@@ -809,7 +809,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Ingredients */}
         <div id="field-ingredients" className={`card p-5 space-y-4 ${fieldHighlightClass('ingredients')}`}>
-          <h2 className="font-serif text-lg font-bold text-cream">{tx.ingredients}</h2>
+          <h2 className="text-lg font-bold text-cream">{tx.ingredients}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderIngredientGroups}>
             <SortableContext items={ingredientGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {ingredientGroups.map((group, gi) => (
@@ -916,7 +916,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Steps */}
         <div id="field-steps" className={`card p-5 space-y-4 ${fieldHighlightClass('steps')}`}>
-          <h2 className="font-serif text-lg font-bold text-cream">{tx.instructions}</h2>
+          <h2 className="text-lg font-bold text-cream">{tx.instructions}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderStepGroups}>
             <SortableContext items={stepGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {stepGroups.map((group, gi) => (
@@ -1030,7 +1030,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Sources - read-only once AI-generated, otherwise a normal editable field */}
         <div id="field-sources" className={`card p-5 space-y-3 ${fieldHighlightClass('sources')}`}>
-          <h2 className="font-serif text-lg font-bold text-cream">{tx.sources}</h2>
+          <h2 className="text-lg font-bold text-cream">{tx.sources}</h2>
           {aiGenerated ? (
             <ul className="space-y-1.5">
               {sources.map(s => (

@@ -43,11 +43,15 @@ read). Borders: `border-tint/10`; on hover `border-tint/20`; focused `border-amb
 
 ## 3. Type
 
-| Family | Token | Use |
-|---|---|---|
-| Cormorant Garamond / Frank Ruhl Libre (Hebrew) | `font-serif` | Recipe titles, screen titles, the brand |
-| Inter / Rubik (Hebrew) | `font-sans` | Everything else |
-| JetBrains Mono | `font-mono` | Timers only (tabular digits) |
+One family everywhere: **Rubik** (`font-sans`, the only font token), self-hosted from `@fontsource-variable/rubik`.
+
+- **Why Rubik:** the app is Hebrew first, and Rubik was drawn for Hebrew and Latin together, so a Hebrew title and an
+  English ingredient sit at the same height and weight in one line. Heebo is a Hebrew Roboto (neutral, reads as a
+  default Android screen) and Assistant is light and narrow, thin on a kitchen counter at arm's length. Rubik's
+  slightly rounded corners suit a cookbook without a second display face.
+- **Variable weight:** one file per script covers 300 to 900, so titles step up in weight instead of switching family.
+- **Self-hosted:** the Android app and a slow kitchen connection never wait on a font server.
+- **Timers:** `tabular-nums`, so digits don't shift while counting.
 
 Scale (Tailwind's, which is the token set; never `text-[13px]`):
 
@@ -57,8 +61,8 @@ Scale (Tailwind's, which is the token set; never `text-[13px]`):
 | `text-sm` | Labels, meta, secondary text |
 | `text-base` | Body, inputs, buttons |
 | `text-lg` | Cook view body, ingredient lists on tablet |
-| `text-xl`, `text-2xl` | Section and card titles (serif) |
-| `text-3xl`, `text-4xl` | Screen titles (serif) |
+| `text-xl`, `text-2xl` | Section and card titles |
+| `text-3xl`, `text-4xl` | Screen titles |
 | `text-5xl` and up | The cook view's current step and timers only |
 
 Weights: 400 body, 500 labels and buttons, 600 titles. Line height: `leading-relaxed` for steps and descriptions.

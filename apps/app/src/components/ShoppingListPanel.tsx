@@ -89,7 +89,7 @@ export default function ShoppingListPanel({
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
             <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6">
-              <h2 className="font-serif text-lg font-medium text-cream">
+              <h2 className="text-lg font-medium text-cream">
                 {title}
               </h2>
               <button type="button"

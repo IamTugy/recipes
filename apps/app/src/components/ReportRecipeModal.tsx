@@ -26,7 +26,7 @@ export default function ReportRecipeModal({ open, lang, submitting, onSubmit, on
       zIndexClassName="z-80"
       panelClassName="max-w-sm p-6 space-y-4"
     >
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">{tx.reportRecipe}</Dialog.Title>
+      <Dialog.Title className="text-lg font-bold text-cream">{tx.reportRecipe}</Dialog.Title>
       <div className="space-y-2">
         {REASONS.map(r => (
           <label key={r} className="flex items-center gap-2 text-sm text-cream/80 cursor-pointer">

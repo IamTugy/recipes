@@ -24,7 +24,7 @@ interface RecipeCardProps {
 const photoButton =
   'flex size-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-amber'
 
-// A recipe in a grid: the photo carries it, the title in serif under it, then time, difficulty and rating. The
+// A recipe in a grid: the photo carries it, the title under it, then time, difficulty and rating. The
 // description shows once a card is wide enough to read it (tablet and up).
 export default function RecipeCard({
   recipe, index, searchQuery, isFavorite, onToggleFavorite, statusBadge, editable, imageLoading, imageFetchPriority,
@@ -86,7 +86,7 @@ export default function RecipeCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1 px-1">
-        <h3 className="line-clamp-2 font-serif text-xl leading-tight font-semibold text-cream transition-colors group-hover:text-amber phone:text-lg">
+        <h3 className="line-clamp-2 text-xl leading-tight font-semibold text-cream transition-colors group-hover:text-amber phone:text-lg">
           {titleLoading
             ? <span className="inline-block h-5 w-2/3 animate-pulse rounded-sm bg-tint/10" />
             : <Highlight text={displayTitle} query={searchQuery} />}

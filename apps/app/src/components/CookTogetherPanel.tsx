@@ -55,7 +55,7 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
               <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6 shrink-0">
-                <Dialog.Title className="font-serif text-lg font-medium text-cream truncate">
+                <Dialog.Title className="text-lg font-medium text-cream truncate">
                   👥 {room ? (lang === 'he' ? (room.recipeTitleHe ?? room.recipeTitle) : room.recipeTitle) : tx.ctTitle}
                 </Dialog.Title>
                 <button type="button"
@@ -113,7 +113,7 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
       className="flex-1 overflow-y-auto px-5 py-6 space-y-4"
       onSubmit={e => { e.preventDefault(); if (valid) void cookTogether.join(code) }}
     >
-      <h3 className="font-serif text-base text-cream">{tx.ctJoinTitle}</h3>
+      <h3 className="text-base text-cream">{tx.ctJoinTitle}</h3>
       <p className="text-sm text-cream/50">{tx.ctJoinHint}</p>
       <input
         value={code}
@@ -124,7 +124,7 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
         autoCapitalize="characters"
         autoComplete="off"
         dir="ltr"
-        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl font-mono tracking-[0.4em] text-cream placeholder:text-cream/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-amber/50"
+        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl tracking-[0.4em] text-cream placeholder:text-cream/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-amber/50"
       />
       <button type="submit" disabled={!valid || cookTogether.busy} className="btn-primary w-full disabled:opacity-50">
         {tx.ctJoin}
@@ -179,7 +179,7 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
         <div className="text-center space-y-2">
           <p className="text-xs uppercase tracking-wide text-cream/40">{tx.ctCodeLabel}</p>
-          <p dir="ltr" className="font-mono text-4xl tracking-[0.3em] text-amber select-all">{room.code}</p>
+          <p dir="ltr" className="text-4xl tracking-[0.3em] text-amber select-all">{room.code}</p>
           <div className="flex items-center justify-center gap-2 pt-1">
             <button type="button" onClick={share} className="btn-ghost text-xs">{tx.ctShare}</button>
             <button type="button" onClick={copy} className="btn-ghost text-xs">{tx.ctCopyCode}</button>
@@ -248,7 +248,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
       <div className="flex-1 overflow-y-auto">
         <div className="px-5 py-4 border-b border-tint/6 space-y-2">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-lg font-serif text-cream">{tx.ctRemaining(remainingRounded)}</p>
+            <p className="text-lg text-cream">{tx.ctRemaining(remainingRounded)}</p>
             <p className="text-xs text-cream/40">{tx.ctFinishAround(finishAt)}</p>
           </div>
           <div className="h-2 rounded-full bg-tint/10 overflow-hidden" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
@@ -419,7 +419,7 @@ function Finished({ room, cookTogether, tx }: { room: CookTogetherRoom; cookToge
     <>
       <div className="flex-1 overflow-y-auto px-5 py-8 space-y-6">
         <div className="text-center space-y-1">
-          <p className="font-serif text-2xl text-cream">{tx.ctAllDone}</p>
+          <p className="text-2xl text-cream">{tx.ctAllDone}</p>
           {minutes !== null && <p className="text-sm text-cream/50">{tx.ctTookMinutes(minutes)}</p>}
         </div>
         <ul className="divide-y divide-tint/5">

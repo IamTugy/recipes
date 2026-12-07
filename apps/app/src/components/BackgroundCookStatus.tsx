@@ -39,11 +39,11 @@ function drawFrame(ctx: CanvasRenderingContext2D, props: BackgroundCookStatusPro
 
   ctx.textBaseline = 'top'
   ctx.fillStyle = 'rgba(245, 238, 227, 0.55)'
-  ctx.font = '600 17px system-ui, sans-serif'
+  ctx.font = '600 17px "Rubik Variable", system-ui, sans-serif'
   ctx.fillText(`${recipeTitle} · ${stepLabel}`, x, 18, CANVAS_W - 40)
 
   ctx.fillStyle = '#f5eee3'
-  ctx.font = '700 27px system-ui, sans-serif'
+  ctx.font = '700 27px "Rubik Variable", system-ui, sans-serif'
   wrapText(ctx, stepText, x, 58, CANVAS_W - 40, 36, 4)
 
   if (nearestTimer) {
@@ -51,9 +51,9 @@ function drawFrame(ctx: CanvasRenderingContext2D, props: BackgroundCookStatusPro
     ctx.fillRect(20, CANVAS_H - 76, CANVAS_W - 40, 56)
     ctx.textAlign = rtl ? 'right' : 'left'
     ctx.fillStyle = '#d89b4e'
-    ctx.font = '700 30px system-ui, sans-serif'
+    ctx.font = '700 30px "Rubik Variable", system-ui, sans-serif'
     ctx.fillText(`${nearestTimer.running ? '⏱' : '⏸'} ${formatSeconds(nearestTimer.remainingSeconds)}`, x, CANVAS_H - 64, 170)
-    ctx.font = '400 15px system-ui, sans-serif'
+    ctx.font = '400 15px "Rubik Variable", system-ui, sans-serif'
     ctx.fillStyle = 'rgba(245, 238, 227, 0.65)'
     const labelX = rtl ? CANVAS_W - 200 : 200
     ctx.textAlign = rtl ? 'right' : 'left'

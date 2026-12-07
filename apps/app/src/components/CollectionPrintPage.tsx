@@ -53,7 +53,7 @@ export default function CollectionPrintPage() {
           <p className="text-amber text-xs font-semibold uppercase tracking-[0.3em] mb-4">
             {tx.recipeCollection}
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-cream mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+          <h1 className="text-4xl sm:text-5xl font-bold text-cream mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
             {collection.name}
           </h1>
           <p className="text-cream/40 text-sm">
@@ -76,7 +76,7 @@ export default function CollectionPrintPage() {
                 key={recipe.id}
                 className={`print-recipe card p-6 mb-8 print:mb-0 print:p-0 print:border-0 print:shadow-none ${isLast ? '' : 'print:break-after-page'}`}
               >
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-cream mb-1" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                <h2 className="text-2xl sm:text-3xl font-bold text-cream mb-1" dir={lang === 'he' ? 'rtl' : 'ltr'}>
                   {title}
                 </h2>
                 {description && (
@@ -102,7 +102,7 @@ export default function CollectionPrintPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-5 gap-6 print:grid-cols-5">
                   {recipe.ingredients.length > 0 && (
                     <div className="sm:col-span-2 print:col-span-2">
-                      <h3 className="font-serif text-lg font-bold text-cream mb-3">
+                      <h3 className="text-lg font-bold text-cream mb-3">
                         {tx.ingredients2}
                       </h3>
                       <div className="space-y-3">
@@ -147,7 +147,7 @@ export default function CollectionPrintPage() {
                   )}
 
                   <div className="sm:col-span-3 print:col-span-3">
-                    <h3 className="font-serif text-lg font-bold text-cream mb-3">
+                    <h3 className="text-lg font-bold text-cream mb-3">
                       {tx.instructions2}
                     </h3>
                     <div className="space-y-4">

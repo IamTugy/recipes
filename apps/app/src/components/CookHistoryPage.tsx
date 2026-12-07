@@ -22,7 +22,7 @@ export default function CookHistoryPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:pt-24">
-      <h1 className="font-serif text-4xl leading-tight font-semibold text-cream">{tx.cookHistory}</h1>
+      <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.cookHistory}</h1>
 
       {loading ? (
         <div className="flex flex-col gap-4">
@@ -50,7 +50,7 @@ export default function CookHistoryPage() {
 
           {stats && stats.cooksByMonth.length > 0 && (
             <section className="flex flex-col gap-3 rounded-3xl border border-tint/10 bg-card p-4">
-              <h2 className="font-serif text-2xl font-semibold text-cream">{tx.cooksPerMonth}</h2>
+              <h2 className="text-2xl font-semibold text-cream">{tx.cooksPerMonth}</h2>
               <ResponsiveContainer width="100%" height={180} className="text-sm text-cream/60">
                 <BarChart data={stats.cooksByMonth}>
                   <XAxis dataKey="month" tickFormatter={monthLabel} stroke="currentColor" tickLine={false} axisLine={false} reversed={lang === 'he'} />
@@ -69,7 +69,7 @@ export default function CookHistoryPage() {
 
           {stats && stats.mostCooked.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-serif text-2xl font-semibold text-cream">{tx.mostCookedRecipes}</h2>
+              <h2 className="text-2xl font-semibold text-cream">{tx.mostCookedRecipes}</h2>
               <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:px-6">
                 {stats.mostCooked.map(r => {
                   const recipe = recipeById.get(r.recipeId)
@@ -127,7 +127,7 @@ function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: s
     <div className="flex flex-col gap-1 rounded-3xl border border-tint/10 bg-card p-4 [&_svg]:size-5">
       <span className="text-amber">{icon}</span>
       <dt className="order-last text-sm text-cream/60">{label}</dt>
-      <dd className="font-serif text-2xl leading-tight font-semibold text-cream tablet:text-3xl">{value}</dd>
+      <dd className="text-2xl leading-tight font-semibold text-cream tablet:text-3xl">{value}</dd>
     </div>
   )
 }
