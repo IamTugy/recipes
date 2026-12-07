@@ -9,9 +9,6 @@ export const REQUIRED_NATIVE_VERSION = z
   .refine(version => semver.valid(version) !== null, 'native-version.json must hold a semver version')
   .parse(import.meta.env.VITE_NATIVE_VERSION)
 
-// Signed APKs, published by .github/workflows/android-release.yml.
-export const APP_DOWNLOAD_URL = 'https://github.com/IamTugy/recipes/releases/latest'
-
 export function isNativeAppOutdated({ installed, required = REQUIRED_NATIVE_VERSION }: { installed: string; required?: string }): boolean {
   return semver.lt(installed, required)
 }

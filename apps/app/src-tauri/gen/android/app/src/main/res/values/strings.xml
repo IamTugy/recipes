@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">"Recipes"</string>
     <string name="main_activity_title">"Recipes"</string>
+    <string name="update_channel">"App updates"</string>
+    <string name="update_done_title">"Recipes is up to date"</string>
+    <string name="update_done_text">"Tap to open the new version."</string>
 </resources>

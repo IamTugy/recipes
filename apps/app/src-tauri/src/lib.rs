@@ -7,6 +7,18 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(app_update())
         .run(tauri::generate_context!())
         .expect("the app failed to start");
+}
+
+// Updates the app from its signed APK with progress, then reopens it (AppUpdatePlugin.kt). Android only.
+fn app_update<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("app-update")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin("dev.tugy.recipes", "AppUpdatePlugin")?;
+            Ok(())
+        })
+        .build()
 }
