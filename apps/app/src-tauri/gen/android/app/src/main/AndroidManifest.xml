@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Haptics in cooking mode and when a timer ends (src/lib/haptics.ts). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Cooking timers ring on time with the app in the background (src/hooks/useTimerAlarms.ts). Android 14 denies
          SCHEDULE_EXACT_ALARM by default; USE_EXACT_ALARM is granted to timer apps. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
