@@ -4,7 +4,10 @@ import { ChevronRight, CloudOff, Dices, Heart, Search, SearchX, Sparkles } from 
 import { EmptyState } from './EmptyState'
 import { recipeGridClass } from './recipeGrid'
 import { Button } from './ui/button'
-import { useAuth } from '@clerk/react'
+import { useAuth, useUser } from '@clerk/react'
+import { getHours } from 'date-fns'
+import { match, P } from 'ts-pattern'
+import { ThisWeek } from './kitchen/ThisWeek'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
@@ -31,6 +34,15 @@ import { normalizeForSearch } from '../lib/normalizeForSearch'
 const route = getRouteApi('/shell/')
 
 const categories: Category[] = ['dessert', 'salad', 'soup', 'bread', 'sauce']
+
+// The part of the day the greeting names, from the local hour.
+function partOfDay({ now }: { now: Date }) {
+  return match(getHours(now))
+    .with(P.number.between(5, 11), () => 'morning' as const)
+    .with(P.number.between(12, 16), () => 'noon' as const)
+    .with(P.number.between(17, 21), () => 'evening' as const)
+    .otherwise(() => 'night' as const)
+}
 
 function parseSet<T extends string>(param: string | null): Set<T> {
   return new Set((param ? param.split(',') : []).filter(Boolean) as T[])
@@ -67,6 +79,8 @@ export default function Home() {
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
   const { trending, loading: trendingLoading } = useTrending()
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const { user } = useUser()
+  const firstName = user?.fullName?.split(' ')[0] ?? user?.username ?? ''
 
   const hasOwnRecipes = !!userId && recipes.some(r => r.ownerId === userId)
 
@@ -291,12 +305,16 @@ export default function Home() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24 print:hidden">
-      <header className="flex flex-col gap-4">
-        <h1 className="font-display text-5xl leading-none font-bold text-ink roomy:text-6xl">{tx.homeTitle}</h1>
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-10 bg-bg px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24 print:hidden">
+      {/* Kitchen (docs/DESIGN.md §2): a greeting, then the week the family planned, then search and every recipe. */}
+      <header className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <p className="text-base text-ink/70">{tx.kitchenGreeting(partOfDay({ now: new Date() }), firstName)}</p>
+          <h1 className="font-display text-6xl leading-none font-bold text-ink roomy:text-7xl">{tx.homeTitle}</h1>
+        </div>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
-            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
+            <Search aria-hidden className="pointer-events-none absolute start-5 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
             <input
               ref={searchInputRef}
               type="search"
@@ -305,7 +323,7 @@ export default function Home() {
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
               enterKeyHint="search"
-              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-ink shadow-sm outline-none placeholder:text-ink/50 focus:border-cobalt"
+              className="h-14 w-full rounded-full bg-card ps-13 pe-5 text-base text-ink shadow-sm outline-none ring-cobalt placeholder:text-ink/50 focus:ring-2"
             />
           </div>
           <button
@@ -314,58 +332,61 @@ export default function Home() {
             disabled={filtered.length === 0}
             title={tx.surpriseMe}
             aria-label={tx.surpriseMe}
-            className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-tint/10 bg-card px-4 text-base font-medium text-ink/80 transition-colors hover:border-tint/20 hover:text-ink disabled:opacity-40"
+            className="flex size-14 shrink-0 items-center justify-center gap-2 rounded-full bg-card text-base font-medium text-ink/80 shadow-sm transition-colors hover:text-cobalt disabled:opacity-40 roomy:w-auto roomy:px-5"
           >
             <Dices aria-hidden className="size-5" />
-            <span className="phone:hidden">{tx.surpriseMe}</span>
+            <span className="hidden roomy:inline">{tx.surpriseMe}</span>
           </button>
         </div>
       </header>
 
-      <RecipeFilterBar
-        lang={lang}
-        categories={categories}
-        activeCategories={activeCategories}
-        onToggleCategory={cat => toggleInSet(setActiveCategories, cat)}
-        onClearCategories={() => setActiveCategories(new Set())}
-        extraChips={[
-          {
-            key: 'favorites',
-            label: <><Heart aria-hidden className="size-4" /> {tx.favorites}</>,
-            active: showFavoritesOnly,
-            onClick: () => setShowFavoritesOnly(v => !v),
-          },
-          ...(hasOwnRecipes ? [{
-            key: 'mine',
-            label: tx.mine,
-            active: showMineOnly,
-            onClick: () => setShowMineOnly(v => !v),
-          }] : []),
-        ]}
-        activeDifficulties={activeDifficulties}
-        onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}
-        activeDietary={activeDietary}
-        onToggleDietary={d => toggleInSet(setActiveDietary, d)}
-        activeKosher={activeKosher}
-        onToggleKosher={k => toggleInSet(setActiveKosher, k)}
-        canGroup={canGroup}
-        groupByDish={groupByDish}
-        onToggleGroup={() => setGroupByDish(v => !v)}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        resultCount={filtered.length}
-        totalCount={recipes.length}
-        hasActiveFilters={hasActiveFilters}
-        onClearAll={clearAllFilters}
-      />
+      {!hasActiveFilters && <ThisWeek recipes={recipes} />}
+
 
       {!loading && !hasActiveFilters && (
-        <RecipeStrip title={tx.trendingThisWeek} recipes={trending} loading={trendingLoading} />
+        <RecipeStrip title={tx.kitchenFamilyCooks} recipes={trending} loading={trendingLoading} />
       )}
 
       <section className="flex flex-col gap-4">
+        {!hasActiveFilters && <h2 className="text-2xl font-semibold text-ink">{tx.kitchenAllRecipes}</h2>}
+        <RecipeFilterBar
+          lang={lang}
+          categories={categories}
+          activeCategories={activeCategories}
+          onToggleCategory={cat => toggleInSet(setActiveCategories, cat)}
+          onClearCategories={() => setActiveCategories(new Set())}
+          extraChips={[
+            {
+              key: 'favorites',
+              label: <><Heart aria-hidden className="size-4" /> {tx.favorites}</>,
+              active: showFavoritesOnly,
+              onClick: () => setShowFavoritesOnly(v => !v),
+            },
+            ...(hasOwnRecipes ? [{
+              key: 'mine',
+              label: tx.mine,
+              active: showMineOnly,
+              onClick: () => setShowMineOnly(v => !v),
+            }] : []),
+          ]}
+          activeDifficulties={activeDifficulties}
+          onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}
+          activeDietary={activeDietary}
+          onToggleDietary={d => toggleInSet(setActiveDietary, d)}
+          activeKosher={activeKosher}
+          onToggleKosher={k => toggleInSet(setActiveKosher, k)}
+          canGroup={canGroup}
+          groupByDish={groupByDish}
+          onToggleGroup={() => setGroupByDish(v => !v)}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          resultCount={filtered.length}
+          totalCount={recipes.length}
+          hasActiveFilters={hasActiveFilters}
+          onClearAll={clearAllFilters}
+        />
         {activeGroupId && (() => {
           const groupRecipe = recipes.find(r => r.dishGroupId === activeGroupId)
           const name = (lang === 'he' ? groupRecipe?.dishGroupNameHe : groupRecipe?.dishGroupName) ?? groupRecipe?.dishGroupName ?? ''
