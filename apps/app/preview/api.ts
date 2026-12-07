@@ -7,6 +7,11 @@ import { placeholderPhoto, previewRecipes } from './recipes'
 
 type Route = { pattern: RegExp; reply: (match: RegExpMatchArray) => unknown }
 
+// Writes that hand back something the client reads; every other write answers {}.
+const writes: Route[] = [
+  { pattern: /^\/cook-sessions\/([^/]+)$/, reply: () => ({ sessionId: 'preview-session' }) },
+]
+
 const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
 
 const reads: Route[] = [
@@ -29,6 +34,8 @@ const reads: Route[] = [
   { pattern: /^\/notes\/([^/]+)$/, reply: () => null },
   { pattern: /^\/push\/vapid-public-key$/, reply: () => ({ key: '' }) },
   { pattern: /^\/cook-together\/current$/, reply: () => null },
+  { pattern: /^\/cook-sessions\/(current|active\/[^/]+)$/, reply: () => null },
+  { pattern: /^\/cook-sessions\/reminders$/, reply: () => [] },
 ]
 
 const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunction>[1]; status: number; body: unknown }) => {
@@ -39,12 +46,12 @@ const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunctio
 
 const api: Connect.NextHandleFunction = (req, res) => {
   const path = new URL(req.url ?? '/', 'http://preview').pathname
-  if (req.method !== 'GET') return send({ res, status: 200, body: {} })
-  const hit = reads.flatMap(route => {
+  const hit = (req.method === 'GET' ? reads : writes).flatMap(route => {
     const match = path.match(route.pattern)
     return match ? [route.reply(match)] : []
   })
   if (hit.length > 0) return send({ res, status: 200, body: hit[0] })
+  if (req.method !== 'GET') return send({ res, status: 200, body: {} })
   // Any other list (collections, jobs, meal plan, history, notifications...) starts empty.
   console.info(`[preview api] no fixture for GET ${path}, answering []`)
   return send({ res, status: 200, body: [] })
