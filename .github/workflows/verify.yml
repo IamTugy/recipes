@@ -81,9 +81,69 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.dockerfile }}
           cache-to: type=gha,mode=max,scope=${{ matrix.dockerfile }}
 
+  # The Android app (apps/app/src-tauri). Part of `verify`, so a red APK build can't merge. It builds only when the
+  # change touches the app or this workflow; any other change passes straight through.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_NDK_VERSION: "27.3.13750724"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Does this change touch the app?
+        id: scope
+        run: |
+          base="${{ github.event.pull_request.base.sha || 'origin/main' }}"
+          if git diff --name-only "$base"...HEAD | grep -qE '^(apps/app/|\.github/workflows/verify\.yml$|pnpm-lock\.yaml$)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "No app changes: skipping the APK build."
+          fi
+      - if: steps.scope.outputs.build == 'true'
+        uses: jdx/mise-action@v2
+      - if: steps.scope.outputs.build == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # v4 with only platform-tools: v3 also asks sdkmanager for the removed `tools` package ("Failed to find package
+      # tools"), which fails on cmdline-tools 16+ runners.
+      - if: steps.scope.outputs.build == 'true'
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: NDK
+        if: steps.scope.outputs.build == 'true'
+        run: sdkmanager "ndk;${{ env.ANDROID_NDK_VERSION }}"
+      - if: steps.scope.outputs.build == 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - if: steps.scope.outputs.build == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/app/src-tauri
+      - if: steps.scope.outputs.build == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Debug APK (arm64)
+        if: steps.scope.outputs.build == 'true'
+        working-directory: apps/app
+        env:
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/${{ env.ANDROID_NDK_VERSION }}
+        run: pnpm tauri android build --debug --apk --target aarch64
+      - if: steps.scope.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipes-beta-debug-apk
+          path: apps/app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 14
+
   verify:
     if: ${{ always() }}
-    needs: [web, api, mcp, images]
+    needs: [web, api, mcp, images, apk]
     runs-on: ubuntu-latest
     permissions:
       statuses: write
