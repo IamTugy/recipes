@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
+import { X } from 'lucide-react'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { Category, Difficulty, IngredientGroup, IngredientItem, KosherType, Nutrition, QualityFinding, Recipe, StepGroup, StepItem } from '../types'
@@ -537,7 +538,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
   }
 
   const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none'
-  const labelClass = 'block text-xs font-semibold text-cream/50 mb-1'
+  const labelClass = 'block text-sm font-medium text-cream/70 mb-1.5'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
 
@@ -638,7 +639,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         )}
 
         {error && (
-          <div className="card p-3 text-sm text-red-400 border border-red-400/20">{error}</div>
+          <div className="card p-3 text-sm border border-terra/30 text-terra">{error}</div>
         )}
 
         {/* Basics */}
@@ -838,7 +839,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                               onClick={() => regenerateTranslation(`ing-group-${group._key}`, group.group ?? '', group.groupEn ?? '', v => updateIngredientGroup(gi, { group: v }), v => updateIngredientGroup(gi, { groupEn: v }))}
                             />
                             {ingredientGroups.length > 1 && (
-                              <button type="button" onClick={() => removeIngredientGroup(gi)} className="text-xs text-red-400/70 hover:text-red-400 shrink-0">
+                              <button type="button" onClick={() => removeIngredientGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-terra hover:bg-terra/10">
                                 {tx.removeGroup}
                               </button>
                             )}
@@ -857,11 +858,11 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                       <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.qty2} />
                                       <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.unit} />
                                       {!item.linkedRecipeId && (
-                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="shrink-0 text-cream/30 hover:text-amber text-xs px-1">
+                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-cream/60 hover:bg-tint/5 hover:text-amber">
                                           🔗
                                         </button>
                                       )}
-                                      <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="shrink-0 text-red-400/60 hover:text-red-400 text-xs px-1">✕</button>
+                                      <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-terra/80 hover:bg-terra/10 hover:text-terra" aria-label={tx.removeItem}><X aria-hidden className="size-5" /></button>
                                     </div>
                                     {item.linkedRecipeId ? (
                                       <LinkedIngredientDisplay
@@ -888,7 +889,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addIngredientItem(gi)} className="text-xs text-amber hover:text-amber/80">
+                      <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
                         + {tx.addIngredient}
                       </button>
                     </>
@@ -897,7 +898,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ))}
             </SortableContext>
           </DndContext>
-          <button type="button" onClick={addIngredientGroup} className="btn-ghost text-xs">
+          <button type="button" onClick={addIngredientGroup} className="btn-ghost">
             + {tx.addIngredientGroup}
           </button>
         </div>
@@ -945,7 +946,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                               onClick={() => regenerateTranslation(`step-group-${group._key}`, group.title ?? '', group.titleEn ?? '', v => updateStepGroup(gi, { title: v }), v => updateStepGroup(gi, { titleEn: v }))}
                             />
                             {stepGroups.length > 1 && (
-                              <button type="button" onClick={() => removeStepGroup(gi)} className="text-xs text-red-400/70 hover:text-red-400 shrink-0">
+                              <button type="button" onClick={() => removeStepGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-terra hover:bg-terra/10">
                                 {tx.removeGroup}
                               </button>
                             )}
@@ -988,7 +989,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                         busy={regenerating.has(`step-${step._key}`)}
                                         onClick={() => regenerateTranslation(`step-${step._key}`, step.instruction, step.instructionEn ?? '', v => updateStepItem(gi, si, { instruction: v }), v => updateStepItem(gi, si, { instructionEn: v }))}
                                       />
-                                      <button type="button" onClick={() => removeStepItem(gi, si)} className="text-red-400/60 hover:text-red-400 text-xs shrink-0">✕ {tx.removeStep}</button>
+                                      <button type="button" onClick={() => removeStepItem(gi, si)} className="flex h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm text-terra/80 hover:bg-terra/10 hover:text-terra"><X aria-hidden className="size-4" />{tx.removeStep}</button>
                                     </div>
                                     <div className="flex gap-2">
                                       <input
@@ -1013,7 +1014,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addStepItem(gi)} className="text-xs text-amber hover:text-amber/80">
+                      <button type="button" onClick={() => addStepItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
                         + {tx.addStep}
                       </button>
                     </>
@@ -1022,7 +1023,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ))}
             </SortableContext>
           </DndContext>
-          <button type="button" onClick={addStepGroup} className="btn-ghost text-xs">
+          <button type="button" onClick={addStepGroup} className="btn-ghost">
             + {tx.addStepGroup}
           </button>
         </div>
@@ -1056,12 +1057,12 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                     placeholder="https://..."
                     className={`${inputClass} flex-1`}
                   />
-                  <button type="button" onClick={() => setSources(prev => prev.filter((_, xi) => xi !== i))} className="text-cream/30 hover:text-red-400 shrink-0">
+                  <button type="button" onClick={() => setSources(prev => prev.filter((_, xi) => xi !== i))} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-cream/60 hover:bg-terra/10 hover:text-terra">
                     ✕
                   </button>
                 </div>
               ))}
-              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="text-xs text-amber hover:text-amber/80">
+              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
                 + {tx.addSource}
               </button>
             </>

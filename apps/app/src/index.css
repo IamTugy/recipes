@@ -103,14 +103,11 @@ layer(base);
 
 @utility card {
   background: rgb(var(--card));
-  border: 1px solid rgb(var(--tint) / 0.06);
-  border-radius: 0.75rem;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
+  border: 1px solid rgb(var(--tint) / 0.1);
+  border-radius: var(--radius-2xl);
+  transition: border-color 0.2s;
   &:hover {
-    border-color: rgb(var(--amber) / 0.25);
-    box-shadow: 0 8px 28px rgb(var(--tint) / 0.08);
+    border-color: rgb(var(--tint) / 0.2);
   }
 }
 
@@ -118,39 +115,42 @@ layer(base);
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 1.75rem;
   padding: 2px 10px;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 500;
-  background: rgb(var(--amber) / 0.1);
+  background: rgb(var(--amber) / 0.12);
   color: rgb(var(--amber));
-  border: 1px solid rgb(var(--amber) / 0.2);
+  border: 1px solid rgb(var(--amber) / 0.22);
 }
 
 @utility tag-herb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.75rem;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: var(--text-xs);
+  font-weight: 500;
   background: rgb(var(--herb) / 0.12);
   color: rgb(var(--herb));
   border: 1px solid rgb(var(--herb) / 0.22);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 500;
 }
 
 @utility tag-terra {
-  background: rgb(var(--terra) / 0.12);
-  color: rgb(var(--terra));
-  border: 1px solid rgb(var(--terra) / 0.22);
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 1.75rem;
   padding: 2px 10px;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 500;
+  background: rgb(var(--terra) / 0.12);
+  color: rgb(var(--terra));
+  border: 1px solid rgb(var(--terra) / 0.22);
 }
 
 @utility btn-primary {
@@ -158,18 +158,21 @@ layer(base);
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 20px;
-  border-radius: 9999px;
+  min-height: 3rem;
+  padding: 0 20px;
+  border-radius: var(--radius-2xl);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-base);
   background: rgb(var(--amber));
-  color: #fff;
+  color: rgb(var(--bg));
   border: none;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.15s;
   &:hover {
-    opacity: 0.88;
-    transform: translateY(-1px);
+    opacity: 0.9;
+  }
+  &:disabled {
+    opacity: 0.5;
   }
 }
 
@@ -178,14 +181,16 @@ layer(base);
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  font-size: 14px;
+  min-height: 2.75rem;
+  padding: 0 16px;
+  border-radius: var(--radius-2xl);
+  font-size: var(--text-base);
+  font-weight: 500;
   cursor: pointer;
   border: 1px solid rgb(var(--tint) / 0.12);
-  color: rgb(var(--cream) / 0.55);
+  color: rgb(var(--cream) / 0.8);
   background: transparent;
-  transition: all 0.2s;
+  transition: border-color 0.15s, color 0.15s;
   &:hover {
     border-color: rgb(var(--amber) / 0.4);
     color: rgb(var(--amber));
@@ -194,20 +199,22 @@ layer(base);
 
 @utility input-field {
   width: 100%;
-  border-radius: 0.75rem;
-  padding: 12px 16px;
-  font-size: 14px;
+  min-height: 3rem;
+  border-radius: var(--radius-2xl);
+  padding: 10px 16px;
+  /* 16px and up, or phones zoom the page when the field takes focus. */
+  font-size: var(--text-base);
   outline: none;
-  background: rgb(var(--tint) / 0.04);
-  border: 1px solid rgb(var(--tint) / 0.1);
+  background: rgb(var(--card));
+  border: 1px solid rgb(var(--tint) / 0.12);
   color: rgb(var(--cream));
-  transition: all 0.2s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   &::placeholder {
-    color: rgb(var(--cream) / 0.3);
+    color: rgb(var(--cream) / 0.45);
   }
   &:focus {
-    border-color: rgb(var(--amber) / 0.45);
-    background: rgb(var(--tint) / 0.06);
+    border-color: rgb(var(--amber));
+    box-shadow: 0 0 0 3px rgb(var(--amber) / 0.15);
   }
 }
 
