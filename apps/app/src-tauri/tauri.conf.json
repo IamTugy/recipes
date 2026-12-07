@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Recipes Beta",
+  "productName": "Recipes",
   "version": "./native-version.json",
-  "identifier": "dev.tugy.recipes.beta",
+  "identifier": "dev.tugy.recipes",
   "build": {
     "frontendDist": "https://recipes.tugy.dev"
   },
@@ -27,7 +27,10 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "android": {
+      "debugApplicationIdSuffix": ".beta"
+    }
   },
   "plugins": {
     "deep-link": {
@@ -37,6 +40,16 @@
             "dev.tugy.recipes"
           ],
           "appLink": false
+        },
+        {
+          "scheme": [
+            "https"
+          ],
+          "host": "recipes.tugy.dev",
+          "pathPrefix": [
+            "/recipes/"
+          ],
+          "appLink": true
         }
       ]
     }

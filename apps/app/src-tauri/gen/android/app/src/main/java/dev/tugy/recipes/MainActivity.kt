@@ -1,4 +1,4 @@
-package dev.tugy.recipes.beta
+package dev.tugy.recipes
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge

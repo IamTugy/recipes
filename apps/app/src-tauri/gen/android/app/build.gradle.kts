@@ -25,10 +25,10 @@ val keystoreProperties = Properties().apply {
 
 android {
     compileSdk = 37
-    namespace = "dev.tugy.recipes.beta"
+    namespace = "dev.tugy.recipes"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "dev.tugy.recipes.beta"
+        applicationId = "dev.tugy.recipes"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
@@ -46,6 +46,9 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            applicationIdSuffix = ".beta"
+            // Debug builds install beside the Play app, as "Recipes Beta": the id suffix comes from tauri.conf.json
+            // (bundle.android.debugApplicationIdSuffix, the CLI writes it here), the name from src/debug/res.
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
             isJniDebuggable = true
