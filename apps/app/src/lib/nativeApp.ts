@@ -18,6 +18,17 @@ export function ticketFromLink({ link }: { link: string }): string | null {
   return parsed.success ? parsed.data.ticket : null
 }
 
+// Shared recipe links (https://recipes.tugy.dev/recipes/...) open the app through Android App Links; this is the
+// in-app path to show for one, or null for any other link.
+const APP_LINK_ORIGIN = 'https://recipes.tugy.dev'
+
+export function appPathFromLink({ link }: { link: string }): string | null {
+  if (!URL.canParse(link)) return null
+  const url = new URL(link)
+  if (url.origin !== APP_LINK_ORIGIN || !url.pathname.startsWith('/recipes/')) return null
+  return `${url.pathname}${url.search}${url.hash}`
+}
+
 export function appAuthLink({ ticket }: { ticket: string }): string {
   return `${APP_AUTH_URL}?${new URLSearchParams({ ticket })}`
 }

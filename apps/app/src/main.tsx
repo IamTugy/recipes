@@ -10,6 +10,7 @@ import { ToastProvider } from './context/ToastContext'
 import JobsWatcher from './components/JobsWatcher'
 import CookReminderBanner from './components/CookReminderBanner'
 import AppUpdateBanner from './components/AppUpdateBanner'
+import NativeLinks from './components/NativeLinks'
 import './index.css'
 import { watchDevice } from './lib/device'
 import { liftLegacyHashRoute } from './lib/legacyHashRoute'
@@ -54,6 +55,7 @@ function AppChrome({ children }: { children: React.ReactNode }) {
       <JobsWatcher />
       <CookReminderBanner />
       <AppUpdateBanner />
+      <NativeLinks />
       {children}
       <Toaster position="bottom-center" />
     </ToastProvider>
