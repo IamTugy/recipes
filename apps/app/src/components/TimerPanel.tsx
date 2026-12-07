@@ -1,3 +1,4 @@
+import { useTimerAlarms } from '@/hooks/useTimerAlarms'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TimerState } from '../types'
 import { formatSeconds } from '../utils/format'
@@ -96,6 +97,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
   const { lang } = useLanguage()
         const tx = t[lang]
   const [mobileIdx, setMobileIdx] = useState(0)
+  useTimerAlarms({ timers, title: tx.timerDone2 })
   const prevDoneIds = useRef<Set<string>>(new Set(timers.filter(t => t.done).map(t => t.id)))
 
   // Play sound (and notify, if the tab is backgrounded) when a timer newly
