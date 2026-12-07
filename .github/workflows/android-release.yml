@@ -26,7 +26,7 @@ jobs:
     env:
       ANDROID_NDK_VERSION: "27.3.13750724"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Version
         id: version
         run: |
@@ -39,7 +39,7 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -71,19 +71,19 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$key_password"
           } > apps/app/src-tauri/gen/android/keystore.properties
-      - uses: jdx/mise-action@v2
-      - uses: android-actions/setup-android@v4
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: platform-tools build-tools;36.0.0
       - name: NDK
         run: sdkmanager "ndk;${{ env.ANDROID_NDK_VERSION }}"
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/app/src-tauri
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - run: pnpm install --frozen-lockfile
       - name: Signed APK and AAB
         working-directory: apps/app
