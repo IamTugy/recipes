@@ -2,6 +2,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { appSignInChallengeSchema } from '@recipes/contract'
 import { isDefined, pickBy } from 'remeda'
 import { z } from 'zod'
+import type { Lang } from '@/types'
 
 // True inside the Android app (Tauri), false on the website.
 export const isNativeApp: boolean = isTauri()
@@ -16,12 +17,14 @@ export const APP_AUTH_URL = `${APP_AUTH_SCHEME}://auth`
 const appIdSchema = z.enum(['dev.tugy.recipes', 'dev.tugy.recipes.beta'])
 export type AppId = z.infer<typeof appIdSchema>
 
-// The search of /app-sign-in: the app's PKCE challenge (the API parks the ticket under it for the app to claim) and
-// the app's package, so the ticket goes back to that app. A malformed value is dropped, not an error: the page still
+// The search of /app-sign-in: the app's PKCE challenge (the API parks the ticket under it for the app to claim), the
+// app's package, so the ticket goes back to that app, and the app's language. A malformed value is dropped, not an error: the page still
 // signs in and hands back through the plain link.
 export const appSignInSearch = z.object({
   challenge: appSignInChallengeSchema.optional().catch(undefined),
   app: appIdSchema.optional().catch(undefined),
+  // The app's language: the tab has its own storage, so it would otherwise follow the browser's.
+  lang: z.enum(['he', 'en']).optional().catch(undefined),
 })
 export type AppSignInSearch = z.infer<typeof appSignInSearch>
 
@@ -57,13 +60,13 @@ export function appReturnLink({ ticket, app }: { ticket: string; app?: AppId }):
 }
 
 // /app-sign-in with the app's challenge and package, as a path (Clerk's return after Google) or a full URL.
-export function appSignInPath({ challenge, app }: AppSignInSearch): string {
-  const search = new URLSearchParams(pickBy({ challenge, app }, isDefined)).toString()
+export function appSignInPath({ challenge, app, lang }: AppSignInSearch): string {
+  const search = new URLSearchParams(pickBy({ challenge, app, lang }, isDefined)).toString()
   return search ? `${APP_SIGN_IN_PATH}?${search}` : APP_SIGN_IN_PATH
 }
 
-export function appSignInUrl({ origin, challenge, app }: { origin: string; challenge: string; app: AppId }): string {
-  return `${origin}${appSignInPath({ challenge, app })}`
+export function appSignInUrl({ origin, challenge, app, lang }: { origin: string; challenge: string; app: AppId; lang: Lang }): string {
+  return `${origin}${appSignInPath({ challenge, app, lang })}`
 }
 
 export const parseAppId = (value: unknown): AppId | undefined => appIdSchema.safeParse(value).data
