@@ -1,7 +1,12 @@
 import { useState, type ReactNode } from 'react'
+import { Grid3x3, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
 import type { Category, Difficulty } from '../types'
 import { categoryEmoji, t } from '../i18n'
 import { DIFFICULTY_FILTERS, DIETARY_FILTERS, KOSHER_FILTERS } from '../lib/filterDefinitions'
+import { useDevice } from '@/hooks/useDevice'
+import { cn } from '@/lib/utils'
+import { sheetSide } from '@/lib/sheetSide'
+import { Sheet, SheetContent, SheetTitle } from './ui/sheet'
 import FilterInfoPopover from './FilterInfoPopover'
 import AppSelect from './ui/AppSelect'
 
@@ -32,7 +37,7 @@ interface RecipeFilterBarProps {
   canGroup: boolean
   groupByDish: boolean
   onToggleGroup: () => void
-  /** Extra page-specific filter (e.g. MyRecipesPage's status dropdown), rendered at the top of the advanced-options panel. */
+  /** Extra page-specific filter (e.g. MyRecipesPage's status dropdown), rendered at the top of the filters sheet. */
   advancedExtra?: ReactNode
   sortBy: SortOption
   onSortChange: (s: SortOption) => void
@@ -44,18 +49,14 @@ interface RecipeFilterBarProps {
   onClearAll: () => void
 }
 
-function chipClass(active: boolean) {
-  return `shrink-0 flex items-center gap-1.5 px-4 py-2 text-xs tracking-wider font-medium transition-colors rounded-lg border ${
-    active ? 'text-amber bg-amber/10 border-amber/20' : 'text-cream/40 hover:text-cream/70 border-transparent'
-  }`
-}
+const chip = (active: boolean) => cn(
+  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-amber',
+  active ? 'border-amber/40 bg-amber/15 text-amber' : 'border-tint/10 bg-card text-cream/80 hover:border-tint/20 hover:text-cream',
+)
 
-function smallChipClass(active: boolean) {
-  return `flex items-center gap-1 px-3 py-1.5 text-[11px] tracking-wider font-medium transition-colors rounded-lg border ${
-    active ? 'text-amber bg-amber/10 border-amber/20' : 'text-cream/35 hover:text-cream/60 border-tint/10'
-  }`
-}
-
+// Browse controls shared by Home and My Cookbook: a row of quick chips (categories, favourites), then the count, sort
+// and layout. Difficulty, diet, kosher and grouping live in a filters sheet, from the bottom on a phone and the side
+// elsewhere, so the row stays one line.
 export default function RecipeFilterBar({
   lang, categories, activeCategories, onToggleCategory, onClearCategories, extraChips,
   activeDifficulties, onToggleDifficulty, activeDietary, onToggleDietary, activeKosher, onToggleKosher,
@@ -64,201 +65,135 @@ export default function RecipeFilterBar({
   resultCount, totalCount, hasActiveFilters, onClearAll,
 }: RecipeFilterBarProps) {
   const tx = t[lang]
-  const [advancedOpen, setAdvancedOpen] = useState(false)
-  const advancedActiveCount = activeDifficulties.size + activeDietary.size + activeKosher.size + (groupByDish ? 1 : 0)
+  const device = useDevice()
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const sheetActiveCount = activeDifficulties.size + activeDietary.size + activeKosher.size + (groupByDish ? 1 : 0)
+  const views = [
+    { mode: 'grid' as const, label: tx.gridView, Icon: LayoutGrid },
+    { mode: 'tiles' as const, label: tx.tilesView, Icon: Grid3x3 },
+    { mode: 'list' as const, label: tx.listView, Icon: List },
+  ]
 
   return (
-    <>
-      {/* Category filter */}
-      <div className="mb-6">
-        <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
-          <button type="button"
-            onClick={onClearCategories}
-            className={chipClass(activeCategories.size === 0)}
-          >
-            {tx.categories.all}
+    <div className="flex flex-col gap-4">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:px-6 roomy:mx-0 roomy:flex-wrap roomy:px-0">
+        <button type="button" onClick={() => setSheetOpen(true)} className={chip(sheetActiveCount > 0)}>
+          <SlidersHorizontal aria-hidden className="size-4" />
+          {tx.filters}
+          {sheetActiveCount > 0 && (
+            <span className="flex size-5 items-center justify-center rounded-full bg-amber text-xs text-bg">{sheetActiveCount}</span>
+          )}
+        </button>
+        <button type="button" onClick={onClearCategories} className={chip(activeCategories.size === 0)}>
+          {tx.categories.all}
+        </button>
+        {extraChips?.map(extra => (
+          <button type="button" key={extra.key} onClick={extra.onClick} className={chip(extra.active)}>
+            {extra.label}
           </button>
-          {extraChips?.map(chip => (
-            <button type="button"
-              key={chip.key}
-              onClick={chip.onClick}
-              className={chipClass(chip.active)}
-            >
-              {chip.label}
-            </button>
-          ))}
-          {categories.map(cat => (
-            <button type="button"
-              key={cat}
-              onClick={() => onToggleCategory(cat)}
-              className={chipClass(activeCategories.has(cat))}
-            >
-              <span className="text-sm">{categoryEmoji[cat]}</span>
-              <span>{tx.categories[cat]}</span>
-            </button>
-          ))}
-        </div>
+        ))}
+        {categories.map(category => (
+          <button type="button" key={category} onClick={() => onToggleCategory(category)} className={chip(activeCategories.has(category))}>
+            <span aria-hidden>{categoryEmoji[category]}</span>
+            {tx.categories[category]}
+          </button>
+        ))}
       </div>
 
-      {/* Advanced options */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setAdvancedOpen(v => !v)}
-            className="flex items-center gap-1.5 text-xs font-medium text-cream/40 hover:text-cream/70 transition-colors"
-          >
-            <svg className={`w-3.5 h-3.5 transition-transform ${advancedOpen ? 'rotate-90' : lang === 'he' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-            <span>{tx.advancedFilters}</span>
-            {advancedActiveCount > 0 && (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber/10 text-amber">
-                {advancedActiveCount}
-              </span>
-            )}
-          </button>
-          <AppSelect
-            value={sortBy}
-            onValueChange={value => onSortChange(value as SortOption)}
-            triggerClassName="h-8 min-w-[108px] bg-tint/3 border border-tint/10 rounded-lg text-xs text-cream/60 px-2.5 outline-hidden hover:bg-tint/6 transition-colors"
-            options={[
-              { value: 'rating', label: tx.topRated },
-              { value: 'quickest', label: tx.quickest },
-              { value: 'newest', label: tx.newest },
-            ]}
-          />
-        </div>
-
-        {advancedOpen && (
-          <div className="mt-3 space-y-4">
-            {advancedExtra}
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/25 mb-1.5">
-                {tx.difficulty2}
-              </p>
-              <div className="flex gap-1.5 flex-wrap">
-                {DIFFICULTY_FILTERS.map(f => (
-                  <button type="button"
-                    key={f.key}
-                    onClick={() => onToggleDifficulty(f.key as Difficulty)}
-                    className={smallChipClass(activeDifficulties.has(f.key as Difficulty))}
-                  >
-                    {f.label[lang]}
-                    <FilterInfoPopover text={f.tooltip[lang]} />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/25 mb-1.5">
-                {tx.dietary}
-              </p>
-              <div className="flex gap-1.5 flex-wrap">
-                {DIETARY_FILTERS.map(f => (
-                  <button type="button"
-                    key={f.key}
-                    onClick={() => onToggleDietary(f.key)}
-                    className={smallChipClass(activeDietary.has(f.key))}
-                  >
-                    {f.label[lang]}
-                    <FilterInfoPopover text={f.tooltip[lang]} />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/25 mb-1.5">
-                {tx.kosher}
-              </p>
-              <div className="flex gap-1.5 flex-wrap">
-                {KOSHER_FILTERS.map(f => (
-                  <button type="button"
-                    key={f.key}
-                    onClick={() => onToggleKosher(f.key)}
-                    className={smallChipClass(activeKosher.has(f.key))}
-                  >
-                    {f.label[lang]}
-                    <FilterInfoPopover text={f.tooltip[lang]} />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {canGroup && (
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/25 mb-1.5">
-                  {tx.display}
-                </p>
-                <button type="button"
-                  onClick={onToggleGroup}
-                  className={smallChipClass(groupByDish)}
-                >
-                  {tx.groupSameDish}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Result count / clear / sort / view mode */}
-      <div className="flex items-center justify-between mb-5 gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          <p className="text-cream/25 text-xs tracking-wider shrink-0">
-            {hasActiveFilters ? `${resultCount} / ${totalCount}` : `${totalCount}`}
-            {' '}{tx.recipes}
-          </p>
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 truncate text-sm text-cream/70">
+          {hasActiveFilters ? `${resultCount} / ${totalCount}` : totalCount} {tx.recipes}
           {hasActiveFilters && (
-            <button type="button"
-              onClick={onClearAll}
-              className="text-xs text-amber hover:text-amber/80 transition-colors shrink-0"
-            >
+            <button type="button" onClick={onClearAll} className="ms-3 font-medium text-amber hover:underline">
               {tx.clearFilters}
             </button>
           )}
-        </div>
-        <div className="flex items-center gap-1 h-8 border border-tint/10 rounded-lg p-0.5 shrink-0">
-          <button type="button"
-            onClick={() => onViewModeChange('grid')}
-            aria-label={tx.gridView}
-            className={`h-full w-7 flex items-center justify-center rounded-md transition-colors ${
-              viewMode === 'grid' ? 'bg-amber/10 text-amber' : 'text-cream/35 hover:text-cream/60'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-          </button>
-          <button type="button"
-            onClick={() => onViewModeChange('tiles')}
-            aria-label={tx.tilesView}
-            className={`h-full w-7 flex items-center justify-center rounded-md transition-colors ${
-              viewMode === 'tiles' ? 'bg-amber/10 text-amber' : 'text-cream/35 hover:text-cream/60'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <rect x="3" y="3" width="5" height="5" rx="0.5" /><rect x="9.5" y="3" width="5" height="5" rx="0.5" /><rect x="16" y="3" width="5" height="5" rx="0.5" />
-              <rect x="3" y="9.5" width="5" height="5" rx="0.5" /><rect x="9.5" y="9.5" width="5" height="5" rx="0.5" /><rect x="16" y="9.5" width="5" height="5" rx="0.5" />
-              <rect x="3" y="16" width="5" height="5" rx="0.5" /><rect x="9.5" y="16" width="5" height="5" rx="0.5" /><rect x="16" y="16" width="5" height="5" rx="0.5" />
-            </svg>
-          </button>
-          <button type="button"
-            onClick={() => onViewModeChange('list')}
-            aria-label={tx.listView}
-            className={`h-full w-7 flex items-center justify-center rounded-md transition-colors ${
-              viewMode === 'list' ? 'bg-amber/10 text-amber' : 'text-cream/35 hover:text-cream/60'
-            }`}
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+        </p>
+        <AppSelect
+          value={sortBy}
+          onValueChange={value => onSortChange(value as SortOption)}
+          triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-cream/80 transition-colors hover:border-tint/20"
+          options={[
+            { value: 'rating', label: tx.topRated },
+            { value: 'quickest', label: tx.quickest },
+            { value: 'newest', label: tx.newest },
+          ]}
+        />
+        <div role="group" className="flex h-10 items-center gap-0.5 rounded-xl border border-tint/10 bg-card p-1">
+          {views.map(({ mode, label, Icon }) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => onViewModeChange(mode)}
+              aria-label={label}
+              aria-pressed={viewMode === mode}
+              className={cn(
+                'flex h-full w-9 items-center justify-center rounded-lg transition-colors',
+                viewMode === mode ? 'bg-amber/15 text-amber' : 'text-cream/50 hover:text-cream',
+              )}
+            >
+              <Icon aria-hidden className="size-4" />
+            </button>
+          ))}
         </div>
       </div>
-    </>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent
+          side={device.kind === 'phone' ? 'bottom' : sheetSide({ edge: 'end', lang })}
+          dir={lang === 'he' ? 'rtl' : 'ltr'}
+          className="max-h-dvh gap-6 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
+        >
+          <SheetTitle className="font-serif text-2xl font-semibold text-cream">{tx.filters}</SheetTitle>
+          {advancedExtra}
+          <FilterGroup title={tx.difficulty2}>
+            {DIFFICULTY_FILTERS.map(filter => (
+              <InfoChip key={filter.key} active={activeDifficulties.has(filter.key as Difficulty)} onClick={() => onToggleDifficulty(filter.key as Difficulty)} label={filter.label[lang]} info={filter.tooltip[lang]} />
+            ))}
+          </FilterGroup>
+          <FilterGroup title={tx.dietary}>
+            {DIETARY_FILTERS.map(filter => (
+              <InfoChip key={filter.key} active={activeDietary.has(filter.key)} onClick={() => onToggleDietary(filter.key)} label={filter.label[lang]} info={filter.tooltip[lang]} />
+            ))}
+          </FilterGroup>
+          <FilterGroup title={tx.kosher}>
+            {KOSHER_FILTERS.map(filter => (
+              <InfoChip key={filter.key} active={activeKosher.has(filter.key)} onClick={() => onToggleKosher(filter.key)} label={filter.label[lang]} info={filter.tooltip[lang]} />
+            ))}
+          </FilterGroup>
+          {canGroup && (
+            <FilterGroup title={tx.display}>
+              <button type="button" onClick={onToggleGroup} className={chip(groupByDish)}>{tx.groupSameDish}</button>
+            </FilterGroup>
+          )}
+          <button
+            type="button"
+            onClick={() => setSheetOpen(false)}
+            className="mt-auto h-14 w-full shrink-0 rounded-2xl bg-amber text-base font-semibold text-bg transition-opacity hover:opacity-90"
+          >
+            {tx.showResults(resultCount)}
+          </button>
+        </SheetContent>
+      </Sheet>
+    </div>
+  )
+}
+
+// A filter chip with an explanation beside its label; the two are sibling buttons, never one inside the other.
+function InfoChip({ active, onClick, label, info }: { active: boolean; onClick: () => void; label: string; info: string }) {
+  return (
+    <span className={cn(chip(active), 'gap-0 p-0')}>
+      <button type="button" onClick={onClick} aria-pressed={active} className="flex h-full items-center ps-4 pe-2">{label}</button>
+      <span className="flex h-full items-center pe-3"><FilterInfoPopover text={info} /></span>
+    </span>
+  )
+}
+
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium text-cream/70">{title}</h3>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </section>
   )
 }

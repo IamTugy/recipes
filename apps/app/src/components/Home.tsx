@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
+import { ChevronRight, CloudOff, Dices, Heart, Search, SearchX, Sparkles } from 'lucide-react'
+import { EmptyState } from './EmptyState'
+import { Button } from './ui/button'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
@@ -8,14 +11,12 @@ import { t } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import RecipeCardSkeleton from './RecipeCardSkeleton'
 import RecipeStrip from './RecipeStrip'
-import RecipePlaceholder from './RecipePlaceholder'
-import SkeletonImage from './SkeletonImage'
+import RecipePhoto from './RecipePhoto'
 import TranslatedText from './TranslatedText'
 import VirtualRecipeGrid, { type GridItem } from './VirtualRecipeGrid'
 import RecipeTiles from './RecipeTiles'
 import RecipeFilterBar, { type SortOption, type ViewMode } from './RecipeFilterBar'
 import { DIETARY_KEYWORDS } from '../lib/filterDefinitions'
-import { resizedImage } from '../lib/image'
 import {
   getSharedCategories, setSharedCategories,
   getSharedDifficulties, setSharedDifficulties,
@@ -289,95 +290,88 @@ export default function Home() {
   }
 
   return (
-    <div className="print:hidden min-h-dvh bg-bg pt-14">
-
-      {/* Search + categories */}
-      <div className="max-w-6xl mx-auto px-6 pt-10 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="relative max-w-md flex-1">
-            <svg
-              className={`absolute ${lang === 'he' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 w-4 h-4 text-cream/25`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24 print:hidden">
+      <header className="flex flex-col gap-4">
+        <h1 className="font-serif text-4xl leading-tight font-semibold text-cream roomy:text-5xl">{tx.homeTitle}</h1>
+        <div className="flex items-center gap-2">
+          <div className="relative max-w-xl flex-1">
+            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
             <input
               ref={searchInputRef}
-              type="text"
+              type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
-              className={`input-field ${lang === 'he' ? 'pr-11 text-right' : 'pl-11'} w-full`}
-              dir={lang === 'he' ? 'rtl' : 'ltr'}
+              enterKeyHint="search"
+              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-cream shadow-sm outline-none placeholder:text-cream/50 focus:border-amber"
             />
           </div>
-          <button type="button"
+          <button
+            type="button"
             onClick={surpriseMe}
             disabled={filtered.length === 0}
-            className="shrink-0 flex items-center gap-1.5 px-4 h-11 rounded-lg text-xs font-semibold tracking-wide border border-tint/10 bg-tint/3 hover:bg-tint/[0.07] text-cream/60 hover:text-cream/90 transition-colors disabled:opacity-30"
             title={tx.surpriseMe}
+            aria-label={tx.surpriseMe}
+            className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-tint/10 bg-card px-4 text-base font-medium text-cream/80 transition-colors hover:border-tint/20 hover:text-cream disabled:opacity-40"
           >
-            <span className="text-base">🎲</span>
-            <span className="hidden sm:inline">{tx.surpriseMe}</span>
+            <Dices aria-hidden className="size-5" />
+            <span className="phone:hidden">{tx.surpriseMe}</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-6xl mx-auto px-6">
-        <RecipeFilterBar
-          lang={lang}
-          categories={categories}
-          activeCategories={activeCategories}
-          onToggleCategory={cat => toggleInSet(setActiveCategories, cat)}
-          onClearCategories={() => setActiveCategories(new Set())}
-          extraChips={[
-            {
-              key: 'favorites',
-              label: <><span>♥</span> {tx.favorites}</>,
-              active: showFavoritesOnly,
-              onClick: () => setShowFavoritesOnly(v => !v),
-            },
-            ...(hasOwnRecipes ? [{
-              key: 'mine',
-              label: tx.mine,
-              active: showMineOnly,
-              onClick: () => setShowMineOnly(v => !v),
-            }] : []),
-          ]}
-          activeDifficulties={activeDifficulties}
-          onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}
-          activeDietary={activeDietary}
-          onToggleDietary={d => toggleInSet(setActiveDietary, d)}
-          activeKosher={activeKosher}
-          onToggleKosher={k => toggleInSet(setActiveKosher, k)}
-          canGroup={canGroup}
-          groupByDish={groupByDish}
-          onToggleGroup={() => setGroupByDish(v => !v)}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          resultCount={filtered.length}
-          totalCount={recipes.length}
-          hasActiveFilters={hasActiveFilters}
-          onClearAll={clearAllFilters}
-        />
-      </div>
+      <RecipeFilterBar
+        lang={lang}
+        categories={categories}
+        activeCategories={activeCategories}
+        onToggleCategory={cat => toggleInSet(setActiveCategories, cat)}
+        onClearCategories={() => setActiveCategories(new Set())}
+        extraChips={[
+          {
+            key: 'favorites',
+            label: <><Heart aria-hidden className="size-4" /> {tx.favorites}</>,
+            active: showFavoritesOnly,
+            onClick: () => setShowFavoritesOnly(v => !v),
+          },
+          ...(hasOwnRecipes ? [{
+            key: 'mine',
+            label: tx.mine,
+            active: showMineOnly,
+            onClick: () => setShowMineOnly(v => !v),
+          }] : []),
+        ]}
+        activeDifficulties={activeDifficulties}
+        onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}
+        activeDietary={activeDietary}
+        onToggleDietary={d => toggleInSet(setActiveDietary, d)}
+        activeKosher={activeKosher}
+        onToggleKosher={k => toggleInSet(setActiveKosher, k)}
+        canGroup={canGroup}
+        groupByDish={groupByDish}
+        onToggleGroup={() => setGroupByDish(v => !v)}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        resultCount={filtered.length}
+        totalCount={recipes.length}
+        hasActiveFilters={hasActiveFilters}
+        onClearAll={clearAllFilters}
+      />
 
       {!loading && !hasActiveFilters && (
         <RecipeStrip title={tx.trendingThisWeek} recipes={trending} loading={trendingLoading} />
       )}
 
-      {/* Recipe grid */}
-      <div className="max-w-6xl mx-auto px-6 pb-24">
+      <section className="flex flex-col gap-4">
         {activeGroupId && (() => {
           const groupRecipe = recipes.find(r => r.dishGroupId === activeGroupId)
           const name = (lang === 'he' ? groupRecipe?.dishGroupNameHe : groupRecipe?.dishGroupName) ?? groupRecipe?.dishGroupName ?? ''
           return (
-            <div className="flex items-center gap-3 mb-4 text-xs text-cream/50">
+            <div className="flex items-center gap-3 text-sm text-cream/70">
               <span>{tx.showingDishGroup(name, filtered.length)}</span>
-              <button type="button" onClick={() => setActiveGroupId(null)} className="text-amber hover:text-amber/80 transition-colors">
+              <button type="button" onClick={() => setActiveGroupId(null)} className="font-medium text-amber hover:underline">
                 {tx.clearGroupFilter}
               </button>
             </div>
@@ -385,60 +379,46 @@ export default function Home() {
         })()}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <RecipeCardSkeleton key={i} />
-            ))}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 tablet:grid-cols-3 tablet:gap-x-4 roomy:grid-cols-4 roomy:gap-x-5">
+            {Array.from({ length: 8 }, (_, i) => <RecipeCardSkeleton key={i} />)}
           </div>
         ) : error ? (
-          <div className="text-center py-24 text-cream/30">
-            <p className="text-sm tracking-widest uppercase mb-2">
-              {tx.failedToLoadRecipes}
-            </p>
-          </div>
+          <EmptyState icon={<CloudOff aria-hidden />} title={tx.failedToLoadRecipes} description={tx.failedToLoadHint} />
         ) : filtered.length === 0 ? (
-          <div className="text-center py-24 text-cream/30">
-            <p className="text-sm tracking-widest uppercase mb-2">{tx.noResultsTitle}</p>
-            <p className="text-xs mb-5">{tx.noResultsHint}</p>
-            {search.trim() && (
-              <button
-                type="button"
-                onClick={() => navigate({ to: '/recipes/generate', search: { q: search.trim() } })}
-                className="btn-primary text-sm"
-              >
+          <EmptyState
+            icon={<SearchX aria-hidden />}
+            title={tx.noResultsTitle}
+            description={tx.noResultsHint}
+            action={search.trim() && (
+              <Button size="touch" onClick={() => navigate({ to: '/recipes/generate', search: { q: search.trim() } })}>
+                <Sparkles aria-hidden />
                 {tx.researchOnTheWebWithAI(search.trim())}
-              </button>
+              </Button>
             )}
-          </div>
+          />
         ) : viewMode === 'tiles' ? (
           <RecipeTiles recipes={filtered} lang={lang} />
         ) : viewMode === 'list' ? (
-          <ul className="space-y-1.5">
+          <ul className="flex flex-col divide-y divide-tint/10 overflow-hidden rounded-3xl border border-tint/10 bg-card">
             {filtered.map(r => (
               <li key={r.id}>
-                <button type="button"
-                  onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
-                  className="card w-full flex items-center gap-3 p-2 text-start"
-                >
-                  <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
-                    {r.image?.includes('assets.tugy.dev') ? (
-                      <SkeletonImage src={resizedImage(r.image, 160)} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      <RecipePlaceholder recipe={r} />
-                    )}
+                <Link to="/recipes/$id" params={{ id: r.id }} className="flex items-center gap-4 p-3 transition-colors hover:bg-tint/5">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface">
+                    <RecipePhoto recipe={r} width={160} />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-cream truncate" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <p className="truncate font-serif text-lg font-semibold text-cream">
                       <TranslatedText
                         primary={lang === 'he' ? r.titleHe : r.title}
                         secondary={lang === 'he' ? r.title : r.titleHe}
                       />
                     </p>
-                    <p className="text-[11px] text-cream/30">
-                      {tx.categories[r.category]} · {tx.difficulty[r.difficulty]}
+                    <p className="text-sm text-cream/70">
+                      {tx.categories[r.category]} · {tx.duration(r.prepTime + r.cookTime)} · {tx.difficulty[r.difficulty]}
                     </p>
                   </div>
-                </button>
+                  <ChevronRight aria-hidden className="size-5 shrink-0 text-cream/40 rtl:-scale-x-100" />
+                </Link>
               </li>
             ))}
           </ul>
@@ -451,7 +431,8 @@ export default function Home() {
             onSelectGroup={groupId => setActiveGroupId(groupId)}
           />
         )}
-      </div>
+      </section>
     </div>
   )
 }
+

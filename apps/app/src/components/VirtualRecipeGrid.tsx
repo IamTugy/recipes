@@ -27,8 +27,11 @@ interface VirtualRecipeGridProps {
   editableFor?: (recipe: Recipe) => boolean
 }
 
-const ROW_GAP = 16 // matches `gap-4`
-const ESTIMATED_ROW_HEIGHT = 360
+const ROW_GAP = 24 // the space between rows of cards (gap-6)
+const ESTIMATED_ROW_HEIGHT = 300
+
+// Spelled out so Tailwind sees each class.
+const COLUMN_CLASSES: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }
 
 function itemKey(item: GridItem): string {
   return item.type === 'recipe' ? item.recipe.id : `group-${item.group.id}`
@@ -62,7 +65,7 @@ export default function VirtualRecipeGrid({
     getItemKey: i => { const first = rows[i]?.[0]; return first ? itemKey(first) : i },
   })
 
-  const gridColsClass = columns === 3 ? 'grid-cols-3' : columns === 2 ? 'grid-cols-2' : 'grid-cols-1'
+  const gridColsClass = COLUMN_CLASSES[columns] ?? 'grid-cols-1'
 
   return (
     <div ref={parentRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
@@ -83,7 +86,7 @@ export default function VirtualRecipeGrid({
               paddingBottom: ROW_GAP,
             }}
           >
-            <div className={`grid ${gridColsClass} gap-4`}>
+            <div className={`grid ${gridColsClass} gap-x-3 tablet:gap-x-4 roomy:gap-x-5`}>
               {row.map((item, colIndex) => (
                 item.type === 'recipe' ? (
                   <RecipeCard
