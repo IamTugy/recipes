@@ -89,13 +89,13 @@ export default function ShoppingListPanel({
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
             <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6">
-              <h2 className="text-lg font-medium text-cream">
+              <h2 className="text-lg font-medium text-ink">
                 {title}
               </h2>
               <button type="button"
                 onClick={onClose}
                 aria-label={tx.close}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-ink/50 hover:text-ink hover:bg-tint/6 transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -104,13 +104,13 @@ export default function ShoppingListPanel({
             </div>
 
             {lastCleared && lastCleared.length > 0 && (
-              <div className="flex items-center justify-between gap-2 px-5 py-2 bg-amber/10 border-b border-amber/20 text-xs">
-                <span className="text-cream/70">
+              <div className="flex items-center justify-between gap-2 px-5 py-2 bg-cobalt/10 border-b border-cobalt/20 text-xs">
+                <span className="text-ink/70">
                   {lang === 'he'
                     ? `${lastCleared.length} פריטים הוסרו`
                     : `${lastCleared.length} item${lastCleared.length === 1 ? '' : 's'} removed`}
                 </span>
-                <button type="button" onClick={onUndoClear} className="font-semibold text-amber hover:text-amber/80 transition-colors">
+                <button type="button" onClick={onUndoClear} className="font-semibold text-cobalt hover:text-cobalt/80 transition-colors">
                   {tx.undo}
                 </button>
               </div>
@@ -118,7 +118,7 @@ export default function ShoppingListPanel({
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {items.length === 0 ? (
-                <p className="text-cream/30 text-sm text-center py-12">
+                <p className="text-ink/30 text-sm text-center py-12">
                   {tx.yourShoppingListIsEmpty}
                 </p>
               ) : (
@@ -139,7 +139,7 @@ export default function ShoppingListPanel({
                       >
                         {item.checked && '✓'}
                       </button>
-                      <p className={`flex-1 min-w-0 text-sm truncate ${item.checked ? 'text-cream/30 line-through' : 'text-cream/85'}`}>
+                      <p className={`flex-1 min-w-0 text-sm truncate ${item.checked ? 'text-ink/30 line-through' : 'text-ink/85'}`}>
                         {(() => {
                           const amount = formatAggregatedAmount(item.amount, item.unit, lang)
                           return amount ? `${amount} ` : ''
@@ -148,7 +148,7 @@ export default function ShoppingListPanel({
                       <button type="button"
                         onClick={() => onRemove(item.id)}
                         aria-label={tx.removeItem}
-                        className="shrink-0 h-8 w-8 sm:h-6 sm:w-6 flex items-center justify-center rounded-sm text-cream/30 sm:text-cream/20 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                        className="shrink-0 h-8 w-8 sm:h-6 sm:w-6 flex items-center justify-center rounded-sm text-ink/30 sm:text-ink/20 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

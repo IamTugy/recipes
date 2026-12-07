@@ -22,7 +22,7 @@ export default function CookHistoryPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:pt-24">
-      <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.cookHistory}</h1>
+      <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.cookHistory}</h1>
 
       {loading ? (
         <div className="flex flex-col gap-4">
@@ -50,18 +50,18 @@ export default function CookHistoryPage() {
 
           {stats && stats.cooksByMonth.length > 0 && (
             <section className="flex flex-col gap-3 rounded-3xl border border-tint/10 bg-card p-4">
-              <h2 className="text-2xl font-semibold text-cream">{tx.cooksPerMonth}</h2>
-              <ResponsiveContainer width="100%" height={180} className="text-sm text-cream/60">
+              <h2 className="text-2xl font-semibold text-ink">{tx.cooksPerMonth}</h2>
+              <ResponsiveContainer width="100%" height={180} className="text-sm text-ink/60">
                 <BarChart data={stats.cooksByMonth}>
                   <XAxis dataKey="month" tickFormatter={monthLabel} stroke="currentColor" tickLine={false} axisLine={false} reversed={lang === 'he'} />
                   <YAxis allowDecimals={false} stroke="currentColor" tickLine={false} axisLine={false} width={24} orientation={lang === 'he' ? 'right' : 'left'} />
                   <Tooltip
                     cursor={{ fill: 'rgb(var(--tint) / 0.05)' }}
                     labelFormatter={label => monthLabel(String(label))}
-                    contentStyle={{ background: 'rgb(var(--card))', border: '1px solid rgb(var(--tint) / 0.1)', borderRadius: 12, color: 'rgb(var(--cream))' }}
+                    contentStyle={{ background: 'rgb(var(--card))', border: '1px solid rgb(var(--tint) / 0.1)', borderRadius: 12, color: 'rgb(var(--ink))' }}
                   />
-                  {/* SVG fill attributes ignore CSS variables: the bars take the amber token through currentColor. */}
-                  <Bar dataKey="count" fill="currentColor" className="text-amber" radius={[8, 8, 0, 0]} />
+                  {/* SVG fill attributes ignore CSS variables: the bars take the cobalt token through currentColor. */}
+                  <Bar dataKey="count" fill="currentColor" className="text-cobalt" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </section>
@@ -69,7 +69,7 @@ export default function CookHistoryPage() {
 
           {stats && stats.mostCooked.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-2xl font-semibold text-cream">{tx.mostCookedRecipes}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{tx.mostCookedRecipes}</h2>
               <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:px-6">
                 {stats.mostCooked.map(r => {
                   const recipe = recipeById.get(r.recipeId)
@@ -78,9 +78,9 @@ export default function CookHistoryPage() {
                       <Link to="/cook-history/$recipeId" params={{ recipeId: r.recipeId }} className="group flex flex-col gap-2">
                         <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
                           {recipe && <RecipePhoto recipe={recipe} width={320} />}
-                          <span className="absolute end-2 bottom-2 rounded-full bg-amber px-2.5 py-1 text-xs font-semibold text-bg">{tx.timesCooked(r.count)}</span>
+                          <span className="absolute end-2 bottom-2 rounded-full bg-cobalt px-2.5 py-1 text-xs font-semibold text-bg">{tx.timesCooked(r.count)}</span>
                         </div>
-                        <span className="line-clamp-2 text-sm font-medium text-cream group-hover:text-amber">{r.recipeTitle}</span>
+                        <span className="line-clamp-2 text-sm font-medium text-ink group-hover:text-cobalt">{r.recipeTitle}</span>
                       </Link>
                     </li>
                   )
@@ -103,14 +103,14 @@ export default function CookHistoryPage() {
                       {recipe && <RecipePhoto recipe={recipe} width={160} />}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-base font-medium text-cream">{entry.recipeTitle}</span>
-                      <span className="text-sm text-cream/60">
+                      <span className="truncate text-base font-medium text-ink">{entry.recipeTitle}</span>
+                      <span className="text-sm text-ink/60">
                         {new Date(entry.finishedAt).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}
                         {' · '}
                         {tx.duration(Math.round(entry.totalDurationSeconds / 60))}
                       </span>
                     </div>
-                    <ChevronRight aria-hidden className="size-5 shrink-0 text-cream/40 rtl:rotate-180" />
+                    <ChevronRight aria-hidden className="size-5 shrink-0 text-ink/40 rtl:rotate-180" />
                   </Link>
                 </li>
               )
@@ -125,9 +125,9 @@ export default function CookHistoryPage() {
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-3xl border border-tint/10 bg-card p-4 [&_svg]:size-5">
-      <span className="text-amber">{icon}</span>
-      <dt className="order-last text-sm text-cream/60">{label}</dt>
-      <dd className="text-2xl leading-tight font-semibold text-cream tablet:text-3xl">{value}</dd>
+      <span className="text-cobalt">{icon}</span>
+      <dt className="order-last text-sm text-ink/60">{label}</dt>
+      <dd className="text-2xl leading-tight font-semibold text-ink tablet:text-3xl">{value}</dd>
     </div>
   )
 }

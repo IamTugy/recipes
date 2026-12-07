@@ -17,7 +17,7 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-2xl font-semibold text-cream">{title}</h2>
+      <h2 className="text-2xl font-semibold text-ink">{title}</h2>
       <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:scroll-px-6 tablet:px-6 roomy:mx-0 roomy:px-0">
         {loading
           ? Array.from({ length: 5 }, (_, i) => (
@@ -35,7 +35,7 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
                   className="motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
                 />
               </div>
-              <p className="line-clamp-2 text-sm leading-snug font-medium text-cream transition-colors group-hover:text-amber">
+              <p className="line-clamp-2 text-sm leading-snug font-medium text-ink transition-colors group-hover:text-cobalt">
                 <TranslatedText
                   primary={lang === 'he' ? recipe.titleHe : recipe.title}
                   secondary={lang === 'he' ? recipe.title : recipe.titleHe}

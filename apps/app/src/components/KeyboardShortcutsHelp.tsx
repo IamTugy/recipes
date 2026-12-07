@@ -23,13 +23,13 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
     <Modal open={open} onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-60" panelClassName="max-w-sm p-6">
       <div dir={lang === 'he' ? 'rtl' : 'ltr'}>
         <div className="flex items-center justify-between mb-4">
-          <Dialog.Title className="text-lg font-bold text-cream">
+          <Dialog.Title className="text-lg font-bold text-ink">
             {tx.keyboardShortcuts}
           </Dialog.Title>
           <button type="button"
             onClick={onClose}
             aria-label={tx.close}
-            className="h-8 w-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors"
+            className="h-8 w-8 flex items-center justify-center rounded-lg text-ink/50 hover:text-ink hover:bg-tint/6 transition-colors"
           >
             ✕
           </button>
@@ -37,8 +37,8 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
         <ul className="space-y-3">
           {shortcuts.map(s => (
             <li key={s.keys} className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-cream/70">{s.label}</span>
-              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/8 border border-tint/10 text-cream/60 text-xs">
+              <span className="text-ink/70">{s.label}</span>
+              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/8 border border-tint/10 text-ink/60 text-xs">
                 {s.keys}
               </kbd>
             </li>

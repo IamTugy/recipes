@@ -42,7 +42,7 @@ export default function AiDraftsPanel() {
   return (
     <div className="max-w-3xl mx-auto mb-4">
       <div className="card p-3 space-y-1.5">
-        <p className="text-xs font-semibold text-cream/50 px-1">
+        <p className="text-xs font-semibold text-ink/50 px-1">
           {tx.draftsInProgress(recipes.length)}
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -52,7 +52,7 @@ export default function AiDraftsPanel() {
               type="button"
               onClick={() => navigate({ to: '/recipes/$id/edit', params: { id: r.id } })}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                r.id === currentId ? 'bg-amber/10 text-amber' : 'text-cream/70 hover:bg-tint/5'
+                r.id === currentId ? 'bg-cobalt/10 text-cobalt' : 'text-ink/70 hover:bg-tint/5'
               }`}
             >
               <span className="max-w-40 truncate">{r.title || (tx.untitled)}</span>
@@ -60,7 +60,7 @@ export default function AiDraftsPanel() {
                 role="button"
                 tabIndex={0}
                 onClick={e => handleRemove(r.id, e)}
-                className="text-cream/30 hover:text-red-400"
+                className="text-ink/30 hover:text-red-400"
               >
                 ✕
               </span>

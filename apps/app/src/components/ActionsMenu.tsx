@@ -65,7 +65,7 @@ export default function ActionsMenu({ items, triggerLabel, lang, triggerClassNam
         onClick={() => { close(); item.onClick() }}
         disabled={item.disabled}
         className={`flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium transition-colors disabled:opacity-40 ${
-          item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-cream/80 hover:bg-tint/6'
+          item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-ink/80 hover:bg-tint/6'
         }`}
       >
         <span className="w-4 h-4 shrink-0 flex items-center justify-center">{item.icon}</span>
@@ -81,7 +81,7 @@ export default function ActionsMenu({ items, triggerLabel, lang, triggerClassNam
       aria-label={triggerLabel}
       aria-haspopup="menu"
       aria-expanded={open}
-      className={triggerClassName ?? 'flex items-center justify-center p-2 text-cream/40 hover:text-cream/70 rounded-lg transition-colors'}
+      className={triggerClassName ?? 'flex items-center justify-center p-2 text-ink/40 hover:text-ink/70 rounded-lg transition-colors'}
     >
       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
         <circle cx="12" cy="5" r="1.75" />

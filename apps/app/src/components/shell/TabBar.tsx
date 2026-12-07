@@ -8,7 +8,7 @@ import { MoreSheet } from './MoreSheet'
 import { useNavLinks, type NavLink } from './navLinks'
 
 const tab =
-  'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1 text-xs font-medium text-cream/60 transition-colors focus-visible:outline-2 focus-visible:outline-amber data-[status=active]:text-amber'
+  'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1 text-xs font-medium text-ink/60 transition-colors focus-visible:outline-2 focus-visible:outline-cobalt data-[status=active]:text-cobalt'
 
 // A phone's way around the app, under the thumb: home, saved, add, mine, and everything else in a sheet. Hidden on
 // tablet and desktop, where the side nav does the same job. Publishes its height as --tab-bar-height so bottom
@@ -45,7 +45,7 @@ export function TabBar() {
         <div className="flex h-16 items-stretch px-2">
           {[home, saved].map(link => link && <Tab key={link.key} link={link} />)}
           <Link to="/recipes/new" aria-label={tx.newRecipe2} className={tab}>
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-amber text-bg shadow-lg">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-cobalt text-bg shadow-lg">
               <Plus aria-hidden className="size-6" strokeWidth={2.5} />
             </span>
             <span className="sr-only">{tx.tabAdd}</span>

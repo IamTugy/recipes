@@ -114,7 +114,7 @@ function RegenerateButton({ lang, busy, onClick }: { lang: 'he' | 'en'; busy: bo
       onClick={onClick}
       disabled={busy}
       title={tx.regenerateTranslation}
-      className="shrink-0 flex items-center gap-1 text-xs font-medium text-cream/40 hover:text-amber disabled:opacity-40 transition-colors"
+      className="shrink-0 flex items-center gap-1 text-xs font-medium text-ink/40 hover:text-cobalt disabled:opacity-40 transition-colors"
     >
       <svg className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -181,7 +181,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
     setHighlightedField(field)
   }
   function fieldHighlightClass(field: string) {
-    return highlightedField === field ? 'ring-2 ring-amber rounded-lg transition-shadow' : ''
+    return highlightedField === field ? 'ring-2 ring-cobalt rounded-lg transition-shadow' : ''
   }
   // Arrived here via a finding's "go to location" button on the recipe
   // page rather than by clicking within this form - scroll once the form
@@ -537,8 +537,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
     }
   }
 
-  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none'
-  const labelClass = 'block text-sm font-medium text-cream/70 mb-1.5'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none'
+  const labelClass = 'block text-sm font-medium text-ink/70 mb-1.5'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
 
@@ -559,7 +559,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ]
         } />
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-cream">
+          <h1 className="text-2xl font-bold text-ink">
             {isEditing
               ? (tx.editRecipe2)
               : (tx.newRecipe2)}
@@ -570,7 +570,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               onClick={undo}
               disabled={!history.canUndo}
               title={tx.undo}
-              className="p-2 rounded-lg text-cream/60 hover:text-cream hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              className="p-2 rounded-lg text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                 <path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
@@ -581,7 +581,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               onClick={redo}
               disabled={!history.canRedo}
               title={tx.redo}
-              className="p-2 rounded-lg text-cream/60 hover:text-cream hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
+              className="p-2 rounded-lg text-ink/60 hover:text-ink hover:bg-tint/10 disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                 <path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
@@ -591,21 +591,21 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         </div>
 
         {reviewFindings && reviewFindings.length > 0 && (
-          <div className="card p-4 border border-amber/20 space-y-2">
-            <p className="text-sm font-semibold text-cream">
+          <div className="card p-4 border border-cobalt/20 space-y-2">
+            <p className="text-sm font-semibold text-ink">
               {tx.fromTheLastAIReview}
             </p>
             <ul className="space-y-1.5">
               {reviewFindings.map((f, i) => {
                 const autoFixed = !!appliedFindingIndices?.includes(i)
                 return (
-                  <li key={i} className="text-xs text-cream/60">
+                  <li key={i} className="text-xs text-ink/60">
                     <div className="flex items-center gap-2">
                       <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                         autoFixed ? 'bg-herb/10 text-herb'
                         : f.severity === 'critical' ? 'bg-red-500/10 text-red-400'
-                        : f.severity === 'major' ? 'bg-amber/10 text-amber'
-                        : 'bg-tint/10 text-cream/50'
+                        : f.severity === 'major' ? 'bg-cobalt/10 text-cobalt'
+                        : 'bg-tint/10 text-ink/50'
                       }`}>
                         {autoFixed ? (tx.autoFixed) : f.severity}
                       </span>
@@ -614,7 +614,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           type="button"
                           title={tx.goToFieldLocation}
                           onClick={() => scrollToField(f.field!)}
-                          className="text-cream/40 hover:text-cream/80 transition-colors"
+                          className="text-ink/40 hover:text-ink/80 transition-colors"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -631,7 +631,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         )}
 
         {aiGenerated && (
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber bg-amber/10 border border-amber/20 rounded-full px-3 py-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt bg-cobalt/10 border border-cobalt/20 rounded-full px-3 py-1">
             <span>{tx.aICoAuthored}</span>
             <FilterInfoPopover text={tx.thisRecipeWasCoAuthoredWith2}
             />
@@ -639,7 +639,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         )}
 
         {error && (
-          <div className="card p-3 text-sm border border-terra/30 text-terra">{error}</div>
+          <div className="card p-3 text-sm border border-tomato/30 text-tomato">{error}</div>
         )}
 
         {/* Basics */}
@@ -745,7 +745,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                 type="button"
                 onClick={handleEstimateNutrition}
                 disabled={estimatingNutrition}
-                className="text-xs text-amber hover:text-amber/80 disabled:opacity-40"
+                className="text-xs text-cobalt hover:text-cobalt/80 disabled:opacity-40"
               >
                 {estimatingNutrition
                   ? (tx.estimating)
@@ -809,7 +809,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Ingredients */}
         <div id="field-ingredients" className={`card p-5 space-y-4 ${fieldHighlightClass('ingredients')}`}>
-          <h2 className="text-lg font-bold text-cream">{tx.ingredients}</h2>
+          <h2 className="text-lg font-bold text-ink">{tx.ingredients}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderIngredientGroups}>
             <SortableContext items={ingredientGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {ingredientGroups.map((group, gi) => (
@@ -839,7 +839,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                               onClick={() => regenerateTranslation(`ing-group-${group._key}`, group.group ?? '', group.groupEn ?? '', v => updateIngredientGroup(gi, { group: v }), v => updateIngredientGroup(gi, { groupEn: v }))}
                             />
                             {ingredientGroups.length > 1 && (
-                              <button type="button" onClick={() => removeIngredientGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-terra hover:bg-terra/10">
+                              <button type="button" onClick={() => removeIngredientGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-tomato hover:bg-tomato/10">
                                 {tx.removeGroup}
                               </button>
                             )}
@@ -858,11 +858,11 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                       <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.qty2} />
                                       <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.unit} />
                                       {!item.linkedRecipeId && (
-                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-cream/60 hover:bg-tint/5 hover:text-amber">
+                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tint/5 hover:text-cobalt">
                                           🔗
                                         </button>
                                       )}
-                                      <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-terra/80 hover:bg-terra/10 hover:text-terra" aria-label={tx.removeItem}><X aria-hidden className="size-5" /></button>
+                                      <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-tomato/80 hover:bg-tomato/10 hover:text-tomato" aria-label={tx.removeItem}><X aria-hidden className="size-5" /></button>
                                     </div>
                                     {item.linkedRecipeId ? (
                                       <LinkedIngredientDisplay
@@ -889,7 +889,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
+                      <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
                         + {tx.addIngredient}
                       </button>
                     </>
@@ -916,7 +916,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Steps */}
         <div id="field-steps" className={`card p-5 space-y-4 ${fieldHighlightClass('steps')}`}>
-          <h2 className="text-lg font-bold text-cream">{tx.instructions}</h2>
+          <h2 className="text-lg font-bold text-ink">{tx.instructions}</h2>
           <DndContext sensors={sensors} onDragEnd={reorderStepGroups}>
             <SortableContext items={stepGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {stepGroups.map((group, gi) => (
@@ -946,7 +946,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                               onClick={() => regenerateTranslation(`step-group-${group._key}`, group.title ?? '', group.titleEn ?? '', v => updateStepGroup(gi, { title: v }), v => updateStepGroup(gi, { titleEn: v }))}
                             />
                             {stepGroups.length > 1 && (
-                              <button type="button" onClick={() => removeStepGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-terra hover:bg-terra/10">
+                              <button type="button" onClick={() => removeStepGroup(gi)} className="flex h-11 shrink-0 items-center rounded-xl px-3 text-sm text-tomato hover:bg-tomato/10">
                                 {tx.removeGroup}
                               </button>
                             )}
@@ -989,7 +989,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                         busy={regenerating.has(`step-${step._key}`)}
                                         onClick={() => regenerateTranslation(`step-${step._key}`, step.instruction, step.instructionEn ?? '', v => updateStepItem(gi, si, { instruction: v }), v => updateStepItem(gi, si, { instructionEn: v }))}
                                       />
-                                      <button type="button" onClick={() => removeStepItem(gi, si)} className="flex h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm text-terra/80 hover:bg-terra/10 hover:text-terra"><X aria-hidden className="size-4" />{tx.removeStep}</button>
+                                      <button type="button" onClick={() => removeStepItem(gi, si)} className="flex h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm text-tomato/80 hover:bg-tomato/10 hover:text-tomato"><X aria-hidden className="size-4" />{tx.removeStep}</button>
                                     </div>
                                     <div className="flex gap-2">
                                       <input
@@ -1014,7 +1014,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addStepItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
+                      <button type="button" onClick={() => addStepItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
                         + {tx.addStep}
                       </button>
                     </>
@@ -1030,12 +1030,12 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
         {/* Sources - read-only once AI-generated, otherwise a normal editable field */}
         <div id="field-sources" className={`card p-5 space-y-3 ${fieldHighlightClass('sources')}`}>
-          <h2 className="text-lg font-bold text-cream">{tx.sources}</h2>
+          <h2 className="text-lg font-bold text-ink">{tx.sources}</h2>
           {aiGenerated ? (
             <ul className="space-y-1.5">
               {sources.map(s => (
                 <li key={s.url} className="text-sm">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-amber hover:text-amber/80 underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-cobalt hover:text-cobalt/80 underline">
                     {s.title}
                   </a>
                 </li>
@@ -1057,12 +1057,12 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                     placeholder="https://..."
                     className={`${inputClass} flex-1`}
                   />
-                  <button type="button" onClick={() => setSources(prev => prev.filter((_, xi) => xi !== i))} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-cream/60 hover:bg-terra/10 hover:text-terra">
+                  <button type="button" onClick={() => setSources(prev => prev.filter((_, xi) => xi !== i))} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tomato/10 hover:text-tomato">
                     ✕
                   </button>
                 </div>
               ))}
-              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-amber hover:bg-amber/10">
+              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
                 + {tx.addSource}
               </button>
             </>

@@ -58,7 +58,7 @@ export default function RecipeSectionNav({ sections, lang }: RecipeSectionNavPro
           aria-label={s.label}
           aria-current={activeId === s.id ? 'true' : undefined}
           className={`group relative h-9 w-9 flex items-center justify-center rounded-lg text-base transition-colors ${
-            activeId === s.id ? 'bg-amber/15 text-amber' : 'text-cream/40 hover:text-cream/70 hover:bg-tint/6'
+            activeId === s.id ? 'bg-cobalt/15 text-cobalt' : 'text-ink/40 hover:text-ink/70 hover:bg-tint/6'
           }`}
         >
           <span aria-hidden="true">{s.emoji}</span>
@@ -69,7 +69,7 @@ export default function RecipeSectionNav({ sections, lang }: RecipeSectionNavPro
               content. */}
           <span
             role="presentation"
-            className={`pointer-events-none absolute ${lang === 'he' ? 'left-full ml-2' : 'right-full mr-2'} top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-card px-2.5 py-1.5 text-xs font-medium text-cream/80 border border-tint/10 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity`}
+            className={`pointer-events-none absolute ${lang === 'he' ? 'left-full ml-2' : 'right-full mr-2'} top-1/2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-card px-2.5 py-1.5 text-xs font-medium text-ink/80 border border-tint/10 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity`}
           >
             {s.label}
           </span>

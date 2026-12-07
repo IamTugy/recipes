@@ -27,8 +27,8 @@ export default function ChefProfilePage() {
       <header className="flex flex-wrap items-center gap-4">
         <Avatar name={displayName} imageUrl={imageUrl} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="truncate text-4xl leading-tight font-semibold text-cream">{displayName}</h1>
-          <p className="text-base text-cream/70">
+          <h1 className="truncate font-display text-5xl leading-none font-bold text-ink">{displayName}</h1>
+          <p className="text-base text-ink/70">
             {loading ? tx.loading : `${recipes.length} ${tx.publishedRecipes} · ${tx.followers(followerCount)}`}
           </p>
         </div>

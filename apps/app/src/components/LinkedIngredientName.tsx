@@ -16,14 +16,14 @@ export default function LinkedIngredientName({ recipeId, lang }: LinkedIngredien
   const tx = t[lang]
   const { recipe, loading } = useRecipe(recipeId)
 
-  if (loading) return <span className="text-cream/40">...</span>
-  if (!recipe) return <span className="text-cream/40">{tx.recipeNotFound}</span>
+  if (loading) return <span className="text-ink/40">...</span>
+  if (!recipe) return <span className="text-ink/40">{tx.recipeNotFound}</span>
 
   return (
     <Link
       to="/recipes/$id" params={{ id: recipeId }}
       onClick={e => e.stopPropagation()}
-      className="underline decoration-dotted underline-offset-2 hover:text-amber transition-colors"
+      className="underline decoration-dotted underline-offset-2 hover:text-cobalt transition-colors"
     >
       {lang === 'he' ? (recipe.titleHe || recipe.title) : recipe.title}
     </Link>

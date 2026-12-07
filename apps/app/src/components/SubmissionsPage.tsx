@@ -13,8 +13,8 @@ import { OWNER_USER_ID } from '../lib/admin'
 
 const SEVERITY_CLASS: Record<QualityFinding['severity'], string> = {
   critical: 'bg-red-500/10 text-red-400',
-  major: 'bg-amber/10 text-amber',
-  minor: 'bg-tint/10 text-cream/50',
+  major: 'bg-cobalt/10 text-cobalt',
+  minor: 'bg-tint/10 text-ink/50',
 }
 
 interface SubmissionCardProps {
@@ -37,7 +37,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-cream hover:text-amber transition-colors text-start">
+        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-cobalt transition-colors text-start">
           {r.title}
         </button>
         <div className="shrink-0 flex items-center gap-2">
@@ -53,13 +53,13 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
           </span>
         </div>
       </div>
-      <p className="text-[11px] text-cream/30 mb-2">
+      <p className="text-[11px] text-ink/30 mb-2">
         {r.ownerName ?? r.ownerId} · {new Date(review.checkedAt).toLocaleString(lang === 'he' ? 'he-IL' : 'en-US')}
       </p>
 
       {review.findings.length > 0 && (
         <>
-          <button type="button" onClick={onToggle} className="text-xs text-cream/40 hover:text-cream/70 transition-colors">
+          <button type="button" onClick={onToggle} className="text-xs text-ink/40 hover:text-ink/70 transition-colors">
             {isExpanded
               ? (tx.hideFindings)
               : (lang === 'he' ? `הצג ${review.findings.length} ממצאים` : `Show ${review.findings.length} finding${review.findings.length > 1 ? 's' : ''}`)}
@@ -67,7 +67,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
           {isExpanded && (
             <ul className="mt-2 space-y-1.5">
               {review.findings.map((f, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-cream/60">
+                <li key={i} className="flex items-start gap-2 text-xs text-ink/60">
                   <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-sm ${SEVERITY_CLASS[f.severity]}`}>
                     {f.severity}
                   </span>
@@ -118,7 +118,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
                 <SkeletonImage src={resizedImage(r.image, 320)} alt={r.title} className="w-full h-full object-cover" loading="lazy" />
               )}
             </div>
-            <p className="text-[10px] text-cream/40 truncate">{tx.newSubmission}: {r.title}</p>
+            <p className="text-[10px] text-ink/40 truncate">{tx.newSubmission}: {r.title}</p>
           </Link>
           <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="block">
             <div className="relative h-24 rounded-lg overflow-hidden bg-tint/4 mb-1">
@@ -126,28 +126,28 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
                 <SkeletonImage src={resizedImage(matchedRecipe.image, 320)} alt={r.duplicateReview.matchedRecipeTitle} className="w-full h-full object-cover" loading="lazy" />
               )}
             </div>
-            <p className="text-[10px] text-cream/40 truncate">{r.duplicateReview.matchedRecipeTitle}</p>
+            <p className="text-[10px] text-ink/40 truncate">{r.duplicateReview.matchedRecipeTitle}</p>
           </Link>
         </div>
       )}
-      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-cream hover:text-amber transition-colors text-start block mb-1">
+      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-cobalt transition-colors text-start block mb-1">
         {r.title}
       </button>
       {r.duplicateReview && (
         <>
-          <p className="text-xs text-cream/50 mb-1">
+          <p className="text-xs text-ink/50 mb-1">
             {tx.duplicateBlockedIntro(r.duplicateReview.matchedRecipeTitle)}
           </p>
-          <p className="text-xs text-cream/30 mb-3">{r.duplicateReview.reason}</p>
+          <p className="text-xs text-ink/30 mb-3">{r.duplicateReview.reason}</p>
         </>
       )}
       {r.disputeMessage && (
-        <p className="text-xs text-cream/60 mb-3 italic">
+        <p className="text-xs text-ink/60 mb-3 italic">
           {tx.ownerSDisputeMessage} {r.disputeMessage}
         </p>
       )}
       {r.duplicateReview && (
-        <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors">
+        <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
       )}
@@ -185,7 +185,7 @@ export default function SubmissionsPage() {
     <div className="max-w-2xl mx-auto">
       {isOwner && !disputesLoading && disputes.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-lg font-bold text-cream mb-3">{tx.duplicateDisputes}</h2>
+          <h2 className="text-lg font-bold text-ink mb-3">{tx.duplicateDisputes}</h2>
           <div className="space-y-3">
             {disputes.map(r => (
               <DisputeCard key={r.id} recipe={r} onResolved={reloadDisputes} />
@@ -195,9 +195,9 @@ export default function SubmissionsPage() {
       )}
 
       {loading ? (
-        <p className="text-cream/30 text-sm">{tx.loading}</p>
+        <p className="text-ink/30 text-sm">{tx.loading}</p>
       ) : recipes.length === 0 ? (
-        <p className="text-cream/30 text-sm">
+        <p className="text-ink/30 text-sm">
           {tx.noSubmissionsYet}
         </p>
       ) : (

@@ -126,14 +126,14 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
         {image ? (
           <img src={image} alt="" className="w-full h-full object-cover" />
         ) : size === 'large' ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-cream/25">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-ink/25">
             <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span className="text-xs">{tx.uploadAPhoto}</span>
           </div>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 text-cream/25">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-0.5 text-ink/25">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -169,7 +169,7 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
 
       {modalOpen && image && (
         <Modal open onOpenChange={next => { if (!next) setModalOpen(false) }} zIndexClassName="z-40" panelClassName="max-w-sm p-5 space-y-4">
-          <Dialog.Title className="text-lg font-bold text-cream">
+          <Dialog.Title className="text-lg font-bold text-ink">
             {tx.photo}
           </Dialog.Title>
           <div className="relative w-full h-40 rounded-lg overflow-hidden bg-black/40">
@@ -186,7 +186,7 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
             <button
               type="button"
               onClick={() => { setModalOpen(false); setEnhanceOpen(true) }}
-              className="flex items-center justify-center gap-1.5 text-sm font-semibold text-amber hover:text-amber/80 transition-colors py-2"
+              className="flex items-center justify-center gap-1.5 text-sm font-semibold text-cobalt hover:text-cobalt/80 transition-colors py-2"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
@@ -197,7 +197,7 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
               <button
                 type="button"
                 onClick={() => { onChange(preEnhanceImage); setPreEnhanceImage(null); setModalOpen(false) }}
-                className="flex items-center justify-center gap-1 text-xs font-medium text-cream/40 hover:text-cream/70 transition-colors"
+                className="flex items-center justify-center gap-1 text-xs font-medium text-ink/40 hover:text-ink/70 transition-colors"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />

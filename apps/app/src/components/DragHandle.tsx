@@ -12,7 +12,7 @@ export default function DragHandle({ attributes, listeners, className }: DragHan
       type="button"
       {...attributes}
       {...listeners}
-      className={`shrink-0 cursor-grab active:cursor-grabbing text-cream/25 hover:text-cream/50 touch-none ${className ?? ''}`}
+      className={`shrink-0 cursor-grab active:cursor-grabbing text-ink/25 hover:text-ink/50 touch-none ${className ?? ''}`}
       aria-label="Drag to reorder"
     >
       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

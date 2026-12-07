@@ -56,7 +56,7 @@ function UpvoteButton({ upvoted, count, onToggle, lang }: { upvoted: boolean; co
       aria-pressed={upvoted}
       aria-label={tx.upvote}
       className={`flex items-center gap-1 text-xs font-medium transition-colors ${
-        upvoted ? 'text-amber' : 'text-cream/35 hover:text-cream/60'
+        upvoted ? 'text-cobalt' : 'text-ink/35 hover:text-ink/60'
       }`}
     >
       <svg className="w-3.5 h-3.5" fill={upvoted ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -166,21 +166,21 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
     <li className="border-t border-tint/6 pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-2 mb-1">
         <Avatar name={displayName(review.userName, lang)} imageUrl={review.userImageUrl} />
-        <span className="text-xs font-semibold text-cream/60">{displayName(review.userName, lang)}</span>
-        <span className="text-amber text-sm leading-none">
+        <span className="text-xs font-semibold text-ink/60">{displayName(review.userName, lang)}</span>
+        <span className="text-cobalt text-sm leading-none">
           {'★'.repeat(review.score)}
-          <span className="text-cream/15">{'★'.repeat(5 - review.score)}</span>
+          <span className="text-ink/15">{'★'.repeat(5 - review.score)}</span>
         </span>
-        <span className="text-cream/25 text-[11px]">
+        <span className="text-ink/25 text-[11px]">
           {new Date(review.createdAt).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-US')}
         </span>
         {liveRevision !== undefined && review.recipeRevision < liveRevision && (
-          <span className="text-cream/25 text-[10px] italic">
+          <span className="text-ink/25 text-[10px] italic">
             {lang === 'he' ? `לגבי גרסה קודמת (v${review.recipeRevision})` : `about an earlier version (v${review.recipeRevision})`}
           </span>
         )}
       </div>
-      <p className="text-sm text-cream/70 leading-relaxed" dir={showingTranslation ? (lang === 'he' ? 'rtl' : 'ltr') : undefined}>
+      <p className="text-sm text-ink/70 leading-relaxed" dir={showingTranslation ? (lang === 'he' ? 'rtl' : 'ltr') : undefined}>
         {showingTranslation ? (translation?.loading ? (tx.translating) : translation?.text) : review.comment}
       </p>
       {review.comment.trim() && onToggleTranslate && (
@@ -188,7 +188,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
           type="button"
           onClick={onToggleTranslate}
           disabled={translation?.loading}
-          className="mt-1 text-[11px] text-cream/40 hover:text-cream/70 underline underline-offset-2 disabled:opacity-50"
+          className="mt-1 text-[11px] text-ink/40 hover:text-ink/70 underline underline-offset-2 disabled:opacity-50"
         >
           {showingTranslation
             ? (tx.showOriginal)
@@ -210,7 +210,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
         <button
           type="button"
           onClick={() => startReply()}
-          className="text-xs font-medium text-cream/35 hover:text-cream/60 transition-colors"
+          className="text-xs font-medium text-ink/35 hover:text-ink/60 transition-colors"
         >
           {tx.reply}
         </button>
@@ -218,7 +218,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
           <button
             type="button"
             onClick={toggleReplies}
-            className="text-xs font-medium text-cream/35 hover:text-cream/60 transition-colors"
+            className="text-xs font-medium text-ink/35 hover:text-ink/60 transition-colors"
           >
             {repliesOpen
               ? (tx.hideReplies)
@@ -233,13 +233,13 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
             <li key={reply.id}>
               <div className="flex items-center gap-2 mb-1">
                 <Avatar name={displayName(reply.userName, lang)} imageUrl={reply.userImageUrl} />
-                <span className="text-xs font-semibold text-cream/60">{displayName(reply.userName, lang)}</span>
-                <span className="text-cream/25 text-[11px]">
+                <span className="text-xs font-semibold text-ink/60">{displayName(reply.userName, lang)}</span>
+                <span className="text-ink/25 text-[11px]">
                   {new Date(reply.createdAt).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-US')}
                 </span>
               </div>
-              <p className="text-sm text-cream/70 leading-relaxed" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                {reply.mentionedName && <span className="text-amber/80 font-medium">@{reply.mentionedName} </span>}
+              <p className="text-sm text-ink/70 leading-relaxed" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                {reply.mentionedName && <span className="text-cobalt/80 font-medium">@{reply.mentionedName} </span>}
                 {reply.text}
               </p>
               <div className="flex items-center gap-4 mt-1">
@@ -252,7 +252,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
                 <button
                   type="button"
                   onClick={() => startReply({ userId: reply.userId, name: displayName(reply.userName, lang) })}
-                  className="text-xs font-medium text-cream/35 hover:text-cream/60 transition-colors"
+                  className="text-xs font-medium text-ink/35 hover:text-ink/60 transition-colors"
                 >
                   {tx.reply}
                 </button>
@@ -271,7 +271,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
             placeholder={tx.writeAReply}
             rows={2}
             maxLength={500}
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-2.5 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-2.5 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
           <div className="flex items-center gap-2">
@@ -279,7 +279,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
               type="button"
               onClick={postReply}
               disabled={!replyText.trim() || posting}
-              className="px-3 py-1 rounded-lg text-xs font-semibold bg-amber/90 text-bg hover:bg-amber transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {tx.post}
             </button>
@@ -290,7 +290,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
                 setReplyText('')
                 setMention(null)
               }}
-              className="text-xs font-medium text-cream/35 hover:text-cream/60 transition-colors"
+              className="text-xs font-medium text-ink/35 hover:text-ink/60 transition-colors"
             >
               {tx.cancel2}
             </button>

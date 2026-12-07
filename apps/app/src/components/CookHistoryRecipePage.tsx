@@ -28,20 +28,20 @@ export default function CookHistoryRecipePage() {
   return (
     <div className="print:hidden min-h-dvh bg-bg pt-20 pb-16 px-4">
       <div className="max-w-3xl mx-auto">
-        <Link to="/cook-history" className="text-xs text-cream/40 hover:text-cream/70 transition-colors mb-4 inline-block">
+        <Link to="/cook-history" className="text-xs text-ink/40 hover:text-ink/70 transition-colors mb-4 inline-block">
           ← {tx.cookHistory}
         </Link>
 
         {loading ? (
-          <p className="text-cream/30 text-sm">{tx.loading}</p>
+          <p className="text-ink/30 text-sm">{tx.loading}</p>
         ) : !history ? (
-          <p className="text-cream/30 text-sm">{tx.noCookHistoryYet}</p>
+          <p className="text-ink/30 text-sm">{tx.noCookHistoryYet}</p>
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-bold text-cream">{history.recipeTitle}</h1>
+              <h1 className="text-2xl font-bold text-ink">{history.recipeTitle}</h1>
               {recipeId && (
-                <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors shrink-0">
+                <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors shrink-0">
                   {tx.backToRecipe}
                 </Link>
               )}
@@ -49,18 +49,18 @@ export default function CookHistoryRecipePage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="card p-4 text-center">
-                <div className="text-2xl font-bold text-amber">{history.sessions.length}</div>
-                <div className="text-xs text-cream/40 mt-1">{tx.timesCooked2}</div>
+                <div className="text-2xl font-bold text-cobalt">{history.sessions.length}</div>
+                <div className="text-xs text-ink/40 mt-1">{tx.timesCooked2}</div>
               </div>
               <div className="card p-4 text-center">
-                <div className="text-2xl font-bold text-amber">{formatTime(averageMinutes)}</div>
-                <div className="text-xs text-cream/40 mt-1">{tx.averageTime}</div>
+                <div className="text-2xl font-bold text-cobalt">{formatTime(averageMinutes)}</div>
+                <div className="text-xs text-ink/40 mt-1">{tx.averageTime}</div>
               </div>
             </div>
 
             {trendData.length > 1 && (
               <div className="card p-4">
-                <ResponsiveContainer width="100%" height={140} className="text-cream/40">
+                <ResponsiveContainer width="100%" height={140} className="text-ink/40">
                   <BarChart data={trendData}>
                     <XAxis dataKey="index" stroke="currentColor" fontSize={10} tickLine={false} axisLine={false} />
                     <YAxis stroke="currentColor" fontSize={10} tickLine={false} axisLine={false} width={28} />
@@ -78,24 +78,24 @@ export default function CookHistoryRecipePage() {
                     type="button"
                     onClick={() => setExpandedIndex(expandedIndex === i ? null : i)}
                     aria-expanded={expandedIndex === i}
-                    className="w-full flex items-center justify-between text-sm text-cream/80"
+                    className="w-full flex items-center justify-between text-sm text-ink/80"
                   >
                     <span className="flex items-center gap-1.5">
                       {new Date(session.finishedAt).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-US')}
                       {session.steps.length > 0 && (
                         <svg
-                          className={`w-3 h-3 text-cream/30 transition-transform ${expandedIndex === i ? 'rotate-180' : ''}`}
+                          className={`w-3 h-3 text-ink/30 transition-transform ${expandedIndex === i ? 'rotate-180' : ''}`}
                           fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
                         >
                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                         </svg>
                       )}
                     </span>
-                    <span className="text-cream/40 text-xs">{formatTime(Math.round(session.totalDurationSeconds / 60))}</span>
+                    <span className="text-ink/40 text-xs">{formatTime(Math.round(session.totalDurationSeconds / 60))}</span>
                   </button>
                   {expandedIndex === i && session.steps.length > 0 && (
                     <div className="mt-3">
-                      <ResponsiveContainer width="100%" height={100} className="text-cream/40">
+                      <ResponsiveContainer width="100%" height={100} className="text-ink/40">
                         <BarChart data={session.steps.map(s => ({ label: tx.stepShort(s.stepNum), seconds: s.durationSeconds }))}>
                           <XAxis dataKey="label" stroke="currentColor" fontSize={9} tickLine={false} axisLine={false} />
                           <YAxis stroke="currentColor" fontSize={9} tickLine={false} axisLine={false} width={24} />

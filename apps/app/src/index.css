@@ -1,4 +1,6 @@
 @import '@fontsource-variable/rubik' layer(base);
+@import '@fontsource/karantina/400.css' layer(base);
+@import '@fontsource/karantina/700.css' layer(base);
 
 /* Clerk's styles sit below the utilities, so the sign-in screen's token classes win (clerkAppearance.ts). */
 @layer theme, base, clerk, components, utilities;
@@ -16,22 +18,22 @@
    restyled by the tokens and never edited for colour. */
 :root {
   --background: rgb(var(--bg));
-  --foreground: rgb(var(--cream));
-  --card-foreground: rgb(var(--cream));
+  --foreground: rgb(var(--ink));
+  --card-foreground: rgb(var(--ink));
   --popover: rgb(var(--card));
-  --popover-foreground: rgb(var(--cream));
-  --primary: rgb(var(--amber));
-  --primary-foreground: rgb(var(--bg));
+  --popover-foreground: rgb(var(--ink));
+  --primary: rgb(var(--cobalt));
+  --primary-foreground: rgb(var(--on-cobalt));
   --secondary: rgb(var(--surface));
-  --secondary-foreground: rgb(var(--cream));
+  --secondary-foreground: rgb(var(--ink));
   --muted: rgb(var(--surface));
-  --muted-foreground: rgb(var(--cream) / 0.6);
+  --muted-foreground: rgb(var(--ink) / 0.6);
   --accent: rgb(var(--surface));
-  --accent-foreground: rgb(var(--cream));
-  --destructive: rgb(var(--terra));
+  --accent-foreground: rgb(var(--ink));
+  --destructive: rgb(var(--tomato));
   --border: rgb(var(--tint) / 0.1);
   --input: rgb(var(--tint) / 0.14);
-  --ring: rgb(var(--amber));
+  --ring: rgb(var(--cobalt));
   --radius: 1rem;
 }
 
@@ -40,12 +42,15 @@
   --color-surface: rgb(var(--surface));
   --color-card: rgb(var(--card));
 
-  --color-amber: rgb(var(--amber));
-  --color-amber-dim: rgb(var(--amber) / 0.7);
-  --color-amber-soft: rgb(var(--amber) / 0.12);
+  --color-cobalt: rgb(var(--cobalt));
+  --color-cobalt-dim: rgb(var(--cobalt) / 0.7);
+  --color-cobalt-soft: rgb(var(--cobalt) / 0.12);
 
-  --color-terra: rgb(var(--terra));
-  --color-cream: rgb(var(--cream));
+  --color-tomato: rgb(var(--tomato));
+  --color-saffron: rgb(var(--saffron));
+  --color-on-saffron: rgb(var(--on-saffron));
+  --color-on-cobalt: rgb(var(--on-cobalt));
+  --color-ink: rgb(var(--ink));
   --color-herb: rgb(var(--herb));
   --color-tint: rgb(var(--tint));
 
@@ -68,6 +73,8 @@
   --color-ring: var(--ring);
 
   --font-sans: 'Rubik Variable', system-ui, sans-serif;
+  /* Display only, text-3xl and up (docs/DESIGN.md §4). */
+  --font-display: 'Karantina', 'Rubik Variable', system-ui, sans-serif;
 
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
@@ -98,13 +105,14 @@
   }
 }
 
+/* Flat: a card is the glaze-white panel on the enamel background, no outline (docs/DESIGN.md §5). */
 @utility card {
   background: rgb(var(--card));
-  border: 1px solid rgb(var(--tint) / 0.1);
-  border-radius: var(--radius-2xl);
+  border: 1px solid rgb(var(--tint) / 0.04);
+  border-radius: var(--radius-3xl);
   transition: border-color 0.2s;
   &:hover {
-    border-color: rgb(var(--tint) / 0.2);
+    border-color: rgb(var(--tint) / 0.12);
   }
 }
 
@@ -117,9 +125,9 @@
   border-radius: 9999px;
   font-size: var(--text-xs);
   font-weight: 500;
-  background: rgb(var(--amber) / 0.12);
-  color: rgb(var(--amber));
-  border: 1px solid rgb(var(--amber) / 0.22);
+  background: rgb(var(--cobalt) / 0.12);
+  color: rgb(var(--cobalt));
+  border: 1px solid rgb(var(--cobalt) / 0.22);
 }
 
 @utility tag-herb {
@@ -136,7 +144,7 @@
   border: 1px solid rgb(var(--herb) / 0.22);
 }
 
-@utility tag-terra {
+@utility tag-tomato {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -145,9 +153,9 @@
   border-radius: 9999px;
   font-size: var(--text-xs);
   font-weight: 500;
-  background: rgb(var(--terra) / 0.12);
-  color: rgb(var(--terra));
-  border: 1px solid rgb(var(--terra) / 0.22);
+  background: rgb(var(--tomato) / 0.12);
+  color: rgb(var(--tomato));
+  border: 1px solid rgb(var(--tomato) / 0.22);
 }
 
 @utility btn-primary {
@@ -160,8 +168,8 @@
   border-radius: var(--radius-2xl);
   font-weight: 600;
   font-size: var(--text-base);
-  background: rgb(var(--amber));
-  color: rgb(var(--bg));
+  background: rgb(var(--cobalt));
+  color: rgb(var(--on-cobalt));
   border: none;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -185,12 +193,12 @@
   font-weight: 500;
   cursor: pointer;
   border: 1px solid rgb(var(--tint) / 0.12);
-  color: rgb(var(--cream) / 0.8);
+  color: rgb(var(--ink) / 0.8);
   background: transparent;
   transition: border-color 0.15s, color 0.15s;
   &:hover {
-    border-color: rgb(var(--amber) / 0.4);
-    color: rgb(var(--amber));
+    border-color: rgb(var(--cobalt) / 0.4);
+    color: rgb(var(--cobalt));
   }
 }
 
@@ -204,14 +212,14 @@
   outline: none;
   background: rgb(var(--card));
   border: 1px solid rgb(var(--tint) / 0.12);
-  color: rgb(var(--cream));
+  color: rgb(var(--ink));
   transition: border-color 0.15s, box-shadow 0.15s;
   &::placeholder {
-    color: rgb(var(--cream) / 0.45);
+    color: rgb(var(--ink) / 0.45);
   }
   &:focus {
-    border-color: rgb(var(--amber));
-    box-shadow: 0 0 0 3px rgb(var(--amber) / 0.15);
+    border-color: rgb(var(--cobalt));
+    box-shadow: 0 0 0 3px rgb(var(--cobalt) / 0.15);
   }
 }
 
@@ -226,28 +234,35 @@
 @layer utilities {
   /* ── Light mode (default) ── */
   :root {
-    --bg: 250 248 245;
-    --surface: 241 236 230;
+    --bg: 245 246 242;
+    --surface: 233 236 230;
     --card: 255 255 255;
-    --cream: 28 20 14;
-    --amber: 176 100 8;
-    --terra: 182 78 58;
-    --herb: 44 104 60;
-    --tint: 0 0 0;
-    --scrollbar-thumb: #d4c8bc;
+    --ink: 21 32 58;
+    --cobalt: 39 71 214;
+    --on-cobalt: 255 255 255;
+    --saffron: 245 179 1;
+    --on-saffron: 21 32 58;
+    --tomato: 201 58 34;
+    --herb: 30 122 69;
+    --tint: 21 32 58;
+    --scrollbar-thumb: #c9cfc4;
   }
 
-  /* ── Dark mode ── neutral charcoal, vivid accents (not the old warm-brown theme) */
-  [data-theme='dark'] {
-    --bg: 17 17 19;
-    --surface: 26 26 29;
-    --card: 32 32 36;
-    --cream: 240 240 242;
-    --amber: 251 191 36;
-    --terra: 248 113 113;
-    --herb: 74 222 128;
+  /* ── Dark mode ── the enamel at night: deep navy, the rim and saffron brighter (docs/DESIGN.md §3) */
+  [data-theme='dark'],
+  .cook-dark {
+    --bg: 12 18 34;
+    --surface: 21 29 50;
+    --card: 27 37 62;
+    --ink: 236 240 247;
+    --cobalt: 138 163 255;
+    --on-cobalt: 12 18 34;
+    --saffron: 255 200 61;
+    --on-saffron: 12 18 34;
+    --tomato: 255 122 99;
+    --herb: 87 214 140;
     --tint: 255 255 255;
-    --scrollbar-thumb: #45454a;
+    --scrollbar-thumb: #2b3656;
   }
 
   /* ── Print ── force light, ink-friendly colors regardless of the active theme,
@@ -264,7 +279,7 @@
       --bg: 255 255 255;
       --surface: 255 255 255;
       --card: 255 255 255;
-      --cream: 20 20 20;
+      --ink: 20 20 20;
       --tint: 0 0 0;
     }
 
@@ -355,7 +370,7 @@
   html { scroll-behavior: auto; }
   body {
     background-color: rgb(var(--bg));
-    color: rgb(var(--cream));
+    color: rgb(var(--ink));
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;

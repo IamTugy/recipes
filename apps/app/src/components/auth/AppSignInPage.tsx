@@ -37,11 +37,11 @@ export default function AppSignInPage() {
   if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={`${APP_SIGN_IN_PATH}${searchStr}`} />
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-cream">
-      <Smartphone aria-hidden className="size-12 text-amber" />
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-ink">
+      <Smartphone aria-hidden className="size-12 text-cobalt" />
       <div className="flex max-w-sm flex-col gap-2">
         <h1 className="text-3xl font-semibold">{ticket.isError ? tx.appSignInFailed : tx.appSignInOpening}</h1>
-        <p className="text-base text-cream/70">{ticket.isError ? tx.appSignInFailedHint : tx.appSignInOpeningHint}</p>
+        <p className="text-base text-ink/70">{ticket.isError ? tx.appSignInFailedHint : tx.appSignInOpeningHint}</p>
       </div>
       {link && <a href={link} className={buttonVariants({ size: 'touch' })}>{tx.appSignInOpen}</a>}
       {ticket.isError && (
