@@ -129,6 +129,16 @@ function MealPlanScreen() {
   return <MealPlanPage onAddToShoppingList={addToShoppingList} />
 }
 const mealPlanRoute = createRoute({ getParentRoute: () => shellRoute, path: '/meal-plan', component: MealPlanScreen })
+const shoppingRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/shopping',
+  component: lazyRouteComponent(() => import('@/components/shopping/ShoppingPage')),
+})
+const meRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/me',
+  component: lazyRouteComponent(() => import('@/components/me/MePage')),
+})
 const chefRoute = createRoute({ getParentRoute: () => shellRoute, path: '/chef/$userId', component: ChefProfilePage })
 const followingRoute = createRoute({ getParentRoute: () => shellRoute, path: '/following', component: FollowingFeedPage })
 const peopleRoute = createRoute({ getParentRoute: () => shellRoute, path: '/people', component: PeoplePage })
@@ -176,6 +186,8 @@ const routeTree = rootRoute.addChildren([
     submissionsRoute,
     jobsRoute,
     mealPlanRoute,
+    shoppingRoute,
+    meRoute,
     chefRoute,
     followingRoute,
     peopleRoute,

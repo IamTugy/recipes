@@ -7,7 +7,6 @@ import { AppBar } from './components/shell/AppBar'
 import { SideNav } from './components/shell/SideNav'
 import { TabBar } from './components/shell/TabBar'
 import TimerPanel from './components/TimerPanel'
-import ShoppingListPanel from './components/ShoppingListPanel'
 import ScrollToTopButton from './components/ScrollToTopButton'
 import KeyboardShortcutsHelp from './components/KeyboardShortcutsHelp'
 import BackgroundCookStatus from './components/BackgroundCookStatus'
@@ -68,7 +67,6 @@ export function AppShell() {
   // not just the ones it renders - see the <TimerPanel> call below.
   const visibleTimers = timers.filter(t => t.id !== cookSession.dockDisplayedTimerId)
   const shoppingList = useShoppingList()
-  const [shoppingListOpen, setShoppingListOpen] = useState(false)
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false)
   const { isLoaded, isSignedIn, getToken } = useAuth()
   const [cookDockBarHeight, setCookDockBarHeight] = useState(0)
@@ -182,11 +180,9 @@ export function AppShell() {
   }
 
   return (
-    <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, cookSession, cookTogether }}>
+    <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, shoppingList, cookSession, cookTogether }}>
     <div className="min-h-dvh bg-bg">
       <AppBar
-        shoppingCount={shoppingList.items.length}
-        onOpenShoppingList={() => setShoppingListOpen(true)}
         onOpenCookTogether={cookTogether.openPanel}
         cookingTogether={!!cookTogether.room}
       />
@@ -283,17 +279,6 @@ export function AppShell() {
           />
         </div>
       )}
-      <ShoppingListPanel
-        open={shoppingListOpen}
-        onClose={() => setShoppingListOpen(false)}
-        items={shoppingList.items}
-        onToggle={shoppingList.toggle}
-        onRemove={shoppingList.remove}
-        onClearChecked={shoppingList.clearChecked}
-        onClearAll={shoppingList.clear}
-        lastCleared={shoppingList.lastCleared}
-        onUndoClear={shoppingList.undoClear}
-      />
       <CookTogetherPanel cookTogether={cookTogether} />
       <ScrollToTopButton raised={visibleTimers.length > 0} />
       <KeyboardShortcutsHelp open={shortcutsHelpOpen} onClose={() => setShortcutsHelpOpen(false)} />
