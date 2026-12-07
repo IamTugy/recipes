@@ -14,7 +14,16 @@ const writes: Route[] = [
 
 const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
 
+// Two meals this week, so the planner shows filled and empty days.
+const isoDay = (offset: number) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA')
+const previewMealPlan = () => [
+  { id: 'meal-1', date: isoDay(0), recipeId: 'shakshuka', mealType: 'breakfast' },
+  { id: 'meal-2', date: isoDay(0), recipeId: 'schnitzel', mealType: 'dinner' },
+  { id: 'meal-3', date: isoDay(2), recipeId: 'lentil-soup', mealType: 'dinner' },
+]
+
 const reads: Route[] = [
+  { pattern: /^\/meal-plan\/?$/, reply: () => previewMealPlan() },
   { pattern: /^\/recipes\/?$/, reply: () => previewRecipes },
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
   { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
@@ -63,7 +72,24 @@ const reads: Route[] = [
     ],
   },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
-  { pattern: /^\/cook-history\/stats$/, reply: () => ({ totalCooks: 12, uniqueRecipes: 6 }) },
+  {
+    pattern: /^\/cook-history\/stats$/,
+    reply: () => ({
+      totalRecipesCooked: 6,
+      totalCooks: 14,
+      totalTimeSpentSeconds: 41_400,
+      cooksByMonth: [{ month: '2026-08', count: 2 }, { month: '2026-09', count: 3 }, { month: '2026-10', count: 1 }, { month: '2026-11', count: 5 }, { month: '2026-12', count: 3 }],
+      mostCooked: [{ recipeId: 'shakshuka', recipeTitle: 'שקשוקה', count: 5 }, { recipeId: 'challah', recipeTitle: 'חלה קלועה בשש', count: 3 }, { recipeId: 'lentil-soup', recipeTitle: 'מרק עדשים כתומות', count: 2 }],
+    }),
+  },
+  {
+    pattern: /^\/cook-history\/?$/,
+    reply: () => [
+      { recipeId: 'shakshuka', recipeTitle: 'שקשוקה', finishedAt: '2026-12-06T08:40:00Z', totalDurationSeconds: 1_980 },
+      { recipeId: 'challah', recipeTitle: 'חלה קלועה בשש', finishedAt: '2026-12-05T11:10:00Z', totalDurationSeconds: 8_100 },
+      { recipeId: 'lentil-soup', recipeTitle: 'מרק עדשים כתומות', finishedAt: '2026-12-02T17:30:00Z', totalDurationSeconds: 2_700 },
+    ],
+  },
   { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false }) },
   { pattern: /^\/notes\/([^/]+)$/, reply: () => null },
   { pattern: /^\/push\/vapid-public-key$/, reply: () => ({ key: '' }) },
