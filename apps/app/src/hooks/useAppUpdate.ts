@@ -1,18 +1,38 @@
 import { useQuery } from '@tanstack/react-query'
 import { getVersion } from '@tauri-apps/api/app'
+import { match } from 'ts-pattern'
 import { isNativeApp } from '@/lib/nativeApp'
-import { fetchLatestAppRelease, isNewerRelease, type AppRelease } from '@/lib/appRelease'
+import { fetchLatestAppRelease, isNewerRelease } from '@/lib/appRelease'
+import { fetchAppSource, fetchPlayUpdate, updateChannel } from '@/lib/appUpdateChannel'
 
-// In the Android app: the newest signed build when it's newer than the one installed, otherwise null. Always null on
-// the website.
-export function useAppUpdate(): AppRelease | null {
+// An update this install can take, through the channel it came from (lib/appUpdateChannel.ts).
+export type AppUpdate =
+  | { channel: 'release-apk'; version: string; apkUrl: string }
+  | { channel: 'play'; version: string }
+
+// In the Android app: the newer version this install can update to, otherwise null. Always null on the website.
+export function useAppUpdate(): AppUpdate | null {
+  const { data: source } = useQuery({ queryKey: ['native-app-source'], queryFn: fetchAppSource, enabled: isNativeApp, staleTime: Infinity })
+  const channel = source === undefined ? undefined : updateChannel({ source })
   const { data: installed } = useQuery({ queryKey: ['native-app-version'], queryFn: getVersion, enabled: isNativeApp, staleTime: Infinity })
   const { data: release } = useQuery({
     queryKey: ['latest-app-release'],
     queryFn: fetchLatestAppRelease,
-    enabled: isNativeApp,
+    enabled: channel === 'release-apk',
     staleTime: 60 * 60_000,
   })
-  if (installed === undefined || release === undefined) return null
-  return release && isNewerRelease({ installed, release }) ? release : null
+  const { data: play } = useQuery({
+    queryKey: ['play-app-update'],
+    queryFn: fetchPlayUpdate,
+    enabled: channel === 'play',
+    staleTime: 60 * 60_000,
+  })
+  return match(channel)
+    .with('release-apk', (): AppUpdate | null =>
+      installed !== undefined && release && isNewerRelease({ installed, release })
+        ? { channel: 'release-apk', version: release.version, apkUrl: release.apkUrl }
+        : null)
+    .with('play', (): AppUpdate | null => (play ? { channel: 'play', version: play.version } : null))
+    .with('none', undefined, () => null)
+    .exhaustive()
 }

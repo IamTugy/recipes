@@ -12,7 +12,8 @@ pub fn run() {
         .expect("the app failed to start");
 }
 
-// Updates the app from its signed APK with progress, then reopens it (AppUpdatePlugin.kt). Android only.
+// Updates the app through the channel it came from: Google Play, or the release APK in place (AppUpdatePlugin.kt).
+// Android only.
 fn app_update<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("app-update")
         .setup(|_app, _api| {
