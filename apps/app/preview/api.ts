@@ -1,0 +1,66 @@
+import type { Connect, Plugin } from 'vite'
+import { placeholderPhoto, previewRecipes } from './recipes'
+
+// `pnpm dev:preview`: the web app with a fake signed-in person (src/dev/fakeClerk.tsx) and this in-memory API, so
+// every screen can be opened and screenshotted on a laptop with no Mongo, Redis or Clerk. Reads come from
+// `recipes.ts`; writes answer OK and change nothing.
+
+type Route = { pattern: RegExp; reply: (match: RegExpMatchArray) => unknown }
+
+const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
+
+const reads: Route[] = [
+  { pattern: /^\/recipes\/?$/, reply: () => previewRecipes },
+  { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
+  { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
+  { pattern: /^\/recipes\/(submissions|pending|disputes)$/, reply: () => [] },
+  { pattern: /^\/recipes\/chef\/([^/]+)$/, reply: ([, owner]) => previewRecipes.filter(r => r.ownerId === owner) },
+  { pattern: /^\/recipes\/([^/]+)\/revisions$/, reply: () => [] },
+  { pattern: /^\/recipes\/([^/]+)$/, reply: ([, id]) => recipe(id) },
+  { pattern: /^\/favorites$/, reply: () => previewRecipes.slice(1, 3).map(r => r.id) },
+  { pattern: /^\/ratings\/([^/]+)\/distribution$/, reply: () => ({ 5: 20, 4: 8, 3: 2, 2: 1, 1: 1 }) },
+  { pattern: /^\/ratings\/([^/]+)\/mine$/, reply: () => null },
+  { pattern: /^\/ratings\/([^/]+)\/reviews$/, reply: () => [] },
+  { pattern: /^\/users\/me\/preferences$/, reply: () => ({}) },
+  { pattern: /^\/notifications\/unread-count$/, reply: () => ({ count: 2 }) },
+  { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
+  { pattern: /^\/cook-history\/stats$/, reply: () => ({ totalCooks: 12, uniqueRecipes: 6 }) },
+  { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false }) },
+  { pattern: /^\/notes\/([^/]+)$/, reply: () => null },
+  { pattern: /^\/push\/vapid-public-key$/, reply: () => ({ key: '' }) },
+]
+
+const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunction>[1]; status: number; body: unknown }) => {
+  res.statusCode = status
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify(body))
+}
+
+const api: Connect.NextHandleFunction = (req, res) => {
+  const path = new URL(req.url ?? '/', 'http://preview').pathname
+  if (req.method !== 'GET') return send({ res, status: 200, body: {} })
+  const hit = reads.flatMap(route => {
+    const match = path.match(route.pattern)
+    return match ? [route.reply(match)] : []
+  })
+  if (hit.length > 0) return send({ res, status: 200, body: hit[0] })
+  // Any other list (collections, jobs, meal plan, history, notifications...) starts empty.
+  console.info(`[preview api] no fixture for GET ${path}, answering []`)
+  return send({ res, status: 200, body: [] })
+}
+
+const photos: Connect.NextHandleFunction = (req, res) => {
+  const hue = Number(req.url?.match(/(\d+)\.svg/)?.[1] ?? 30)
+  res.setHeader('Content-Type', 'image/svg+xml')
+  res.end(placeholderPhoto({ hue }))
+}
+
+export function previewApi(): Plugin {
+  return {
+    name: 'recipes-preview-api',
+    configureServer(server) {
+      server.middlewares.use('/api', api)
+      server.middlewares.use('/preview-photos', photos)
+    },
+  }
+}

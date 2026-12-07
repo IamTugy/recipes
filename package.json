@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @recipes/app dev",
+    "dev:preview": "pnpm --filter @recipes/app dev:preview",
     "build": "pnpm --filter @recipes/app build",
     "typecheck": "pnpm --filter @recipes/app typecheck",
     "lint:hooks": "pnpm --filter @recipes/app lint:hooks",
