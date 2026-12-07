@@ -3,7 +3,7 @@ WORKDIR /app
 COPY api/package*.json ./
 RUN npm ci
 COPY api/. .
-COPY src/data/recipes ./recipe-data
+COPY apps/app/src/data/recipes ./recipe-data
 RUN npm run build
 
 FROM node:20-alpine

@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - app: recipes
-            dockerfile: Dockerfile
+            dockerfile: apps/app/Dockerfile
             platforms: linux/arm64
             runs-on: ubuntu-24.04-arm
           - app: recipes-api
