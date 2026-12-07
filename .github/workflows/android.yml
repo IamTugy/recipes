@@ -30,7 +30,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      # v4: v3 asks for the removed `tools` package, which fails on cmdline-tools 16+ runners.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - name: NDK
         run: sdkmanager "ndk;${{ env.ANDROID_NDK_VERSION }}"
       - uses: dtolnay/rust-toolchain@stable
