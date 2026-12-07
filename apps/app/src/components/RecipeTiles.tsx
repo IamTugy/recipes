@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import type { Recipe } from '../types'
 import { resizedImage } from '../lib/image'
 import SkeletonImage from './SkeletonImage'
@@ -23,7 +23,7 @@ export default function RecipeTiles({ recipes, lang }: RecipeTilesProps) {
           <button
             key={r.id}
             type="button"
-            onClick={() => navigate(`/recipes/${r.id}`)}
+            onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
             aria-label={title}
             className="group relative block aspect-square overflow-hidden bg-card"
           >

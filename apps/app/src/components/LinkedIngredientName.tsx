@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { useRecipe } from '../hooks/useRecipes'
 import { t } from '../i18n'
 import type { Lang } from '../types'
@@ -21,7 +21,7 @@ export default function LinkedIngredientName({ recipeId, lang }: LinkedIngredien
 
   return (
     <Link
-      to={`/recipes/${recipeId}`}
+      to="/recipes/$id" params={{ id: recipeId }}
       onClick={e => e.stopPropagation()}
       className="underline decoration-dotted underline-offset-2 hover:text-amber transition-colors"
     >

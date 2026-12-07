@@ -1,12 +1,14 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import { useCollections } from '../hooks/useCollections'
 import { useRecipes } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
 import { heUnit, canonicalUnit, t } from '../i18n'
 import { formatTime, scaleAmount } from '../utils/format'
 
+const route = getRouteApi('/shell/collections/$id/print')
+
 export default function CollectionPrintPage() {
-  const { id } = useParams<{ id: string }>()
+  const { id } = route.useParams()
   const { lang } = useLanguage()
         const tx = t[lang]
   const { collections, loading } = useCollections()

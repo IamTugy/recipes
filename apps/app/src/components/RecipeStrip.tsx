@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import type { Recipe } from '../types'
 import { categoryEmoji } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
@@ -36,7 +36,7 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
           // title below goes through TranslatedText instead.
           const altFallback = lang === 'he' ? (r.titleHe ?? r.title) : r.title
           return (
-            <Link key={r.id} to={`/recipes/${r.id}`} className="shrink-0 w-32 group">
+            <Link key={r.id} to="/recipes/$id" params={{ id: r.id }} className="shrink-0 w-32 group">
               <div className="relative h-20 w-32 rounded-lg overflow-hidden mb-1.5">
                 {r.image?.includes('assets.tugy.dev') ? (
                   <SkeletonImage

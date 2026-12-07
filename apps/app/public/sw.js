@@ -2,7 +2,7 @@
 // recipe data + photos the user has actually looked at, so recipes stay
 // readable without a connection. Bump the cache names below whenever the
 // caching strategy changes, to drop stale entries from returning users.
-const SHELL_CACHE = 'shell-v3'
+const SHELL_CACHE = 'shell-v4'
 const RUNTIME_CACHE = 'runtime-v2'
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/favicon.png']
 
@@ -85,9 +85,8 @@ self.addEventListener('fetch', event => {
   // instead, with no ?share= query for the app to read, so a shared link
   // silently landed on Home instead of the recipe.
   if (request.mode === 'navigate' && !url.pathname.startsWith('/share/')) {
-    // The app uses a HashRouter, so every other route is served from '/' -
-    // normalize navigations to the precached shell document instead of the
-    // hash URL.
+    // Every app path (/recipes/abc, /my-recipes) is the same single-page
+    // shell, so navigations are served the precached '/' document.
     event.respondWith(networkFirst(new Request('/'), SHELL_CACHE))
     return
   }

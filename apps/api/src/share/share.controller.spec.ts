@@ -43,7 +43,7 @@ describe('ShareController', () => {
     expect(html).toContain('og:image" content="https://assets.tugy.dev/salted-cucumber.jpg"')
     expect(html).toContain('og:title" content="Salted Cucumber Salad"')
     expect(html).toContain('og:description" content="A tangy summer salad."')
-    expect(html).toContain('og:url" content="https://recipes.tugy.dev/#/recipes/6a75d719acabc64c19daa913"')
+    expect(html).toContain('og:url" content="https://recipes.tugy.dev/recipes/6a75d719acabc64c19daa913"')
     expect(res.redirect).not.toHaveBeenCalled()
     expect(recipesService.listRevisions).not.toHaveBeenCalled()
   })
@@ -170,7 +170,7 @@ describe('ShareController', () => {
     const html = res.send.mock.calls[0][0] as string
     expect(html).toContain('og:title" content="Old Published Title"')
     expect(html).toContain('og:image" content="https://assets.tugy.dev/old.jpg"')
-    expect(html).toContain('https://recipes.tugy.dev/#/recipes/6a75d719acabc64c19daa913?rev=rev-1')
+    expect(html).toContain('https://recipes.tugy.dev/recipes/6a75d719acabc64c19daa913?rev=rev-1')
   })
 
   it('falls back to the live recipe when the requested revision id does not match any published revision', async () => {

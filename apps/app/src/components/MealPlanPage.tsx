@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { useMealPlan, type MealType } from '../hooks/useMealPlan'
 import { useRecipes } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
@@ -145,7 +145,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
                         return (
                           <li key={entry.id} className="flex items-center justify-between gap-2 text-sm">
                             <button type="button"
-                              onClick={() => navigate(`/recipes/${entry.recipeId}`)}
+                              onClick={() => navigate({ to: '/recipes/$id', params: { id: entry.recipeId } })}
                               className="text-cream/70 hover:text-amber transition-colors text-start truncate"
                             >
                               <span className="text-cream/30 text-xs">{mealTypeLabel[entry.mealType]}</span>

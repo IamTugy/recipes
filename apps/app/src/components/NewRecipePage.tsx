@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from "../i18n";
 
@@ -7,7 +7,7 @@ function bookmarkletHref(origin: string) {
   // actually sees, so the target must be a hash URL, not a plain path
   // (which would just load the app fresh at Home with the url= silently
   // ignored, same bug the share_target manifest action had).
-  const script = `(function(){location.href=${JSON.stringify(`${origin}/#/recipes/import?url=`)}+encodeURIComponent(location.href);})();`
+  const script = `(function(){location.href=${JSON.stringify(`${origin}/recipes/import?url=`)}+encodeURIComponent(location.href);})();`
   return `javascript:${script}`
 }
 
@@ -22,13 +22,13 @@ export default function NewRecipePage() {
         <h1 className="font-serif text-2xl font-bold text-cream mb-6">
           {tx.howWouldYouLikeToAdd}
         </h1>
-        <button type="button" onClick={() => navigate('/recipes/generate')} className="btn-primary w-full">
+        <button type="button" onClick={() => navigate({ to: '/recipes/generate' })} className="btn-primary w-full">
           {tx.researchARecipeWithAI}
         </button>
-        <button type="button" onClick={() => navigate('/recipes/import')} className="btn-ghost w-full">
+        <button type="button" onClick={() => navigate({ to: '/recipes/import' })} className="btn-ghost w-full">
           {tx.importWithAI}
         </button>
-        <button type="button" onClick={() => navigate('/recipes/new/blank')} className="btn-ghost w-full">
+        <button type="button" onClick={() => navigate({ to: '/recipes/new/blank' })} className="btn-ghost w-full">
           {tx.startFromScratch}
         </button>
 

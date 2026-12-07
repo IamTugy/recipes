@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, getRouteApi } from '@tanstack/react-router'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { useCookRecipeHistory } from '../hooks/useCookRecipeHistory'
 import { useLanguage } from '../hooks/useLanguage'
 import { formatTime } from '../utils/format'
 import { t } from '../i18n'
 
+const route = getRouteApi('/shell/cook-history/$recipeId')
+
 export default function CookHistoryRecipePage() {
-  const { recipeId } = useParams<{ recipeId: string }>()
+  const { recipeId } = route.useParams()
   const { lang } = useLanguage()
   const tx = t[lang]
   const { history, loading } = useCookRecipeHistory(recipeId)
@@ -39,7 +41,7 @@ export default function CookHistoryRecipePage() {
             <div className="flex items-center justify-between">
               <h1 className="font-serif text-2xl font-bold text-cream">{history.recipeTitle}</h1>
               {recipeId && (
-                <Link to={`/recipes/${recipeId}`} className="text-xs text-amber hover:text-amber/80 transition-colors shrink-0">
+                <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors shrink-0">
                   {tx.backToRecipe}
                 </Link>
               )}

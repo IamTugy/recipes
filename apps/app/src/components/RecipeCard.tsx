@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
 import type { Recipe } from '../types'
 import { formatTime, isRecentlyAdded } from '../utils/format'
@@ -52,7 +52,7 @@ export default function RecipeCard({
       transition={{ delay: index * 0.04, duration: 0.35 }}
       className="h-full"
     >
-      <Link to={`/recipes/${recipe.id}`} className="block group h-full">
+      <Link to="/recipes/$id" params={{ id: recipe.id }} className="block group h-full">
         <div className="card overflow-hidden h-full flex flex-col">
           {/* Image */}
           <div className="relative h-52 sm:h-60 overflow-hidden">
@@ -90,7 +90,7 @@ export default function RecipeCard({
               )}
               {editable && (
                 <button type="button"
-                  onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/recipes/${recipe.id}/edit`) }}
+                  onClick={e => { e.preventDefault(); e.stopPropagation(); navigate({ to: '/recipes/$id/edit', params: { id: recipe.id } }) }}
                   className="h-9 w-9 sm:h-7 sm:w-7 flex items-center justify-center rounded-full backdrop-blur-xs border bg-black/30 border-white/20 text-white/80 hover:text-white transition-colors"
                   aria-label={tx.editRecipe}
                 >
@@ -174,7 +174,7 @@ export default function RecipeCard({
                 {displayTags.slice(0, 3).map(tag => (
                   <button type="button"
                     key={tag}
-                    onClick={e => { e.preventDefault(); e.stopPropagation(); navigate(`/?tag=${encodeURIComponent(tag)}`) }}
+                    onClick={e => { e.preventDefault(); e.stopPropagation(); navigate({ to: '/', search: { tag: tag } }) }}
                     className="tag text-[9px] px-2 py-0.5 hover:text-amber transition-colors"
                   >
                     {tag}

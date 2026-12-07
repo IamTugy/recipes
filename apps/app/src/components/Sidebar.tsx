@@ -1,5 +1,5 @@
 import { type ReactNode, useRef } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, type LinkOptions } from '@tanstack/react-router'
 import { Dialog } from '@base-ui/react/dialog'
 import { useAuth, useUser, useClerk } from '@clerk/react'
 import { useLanguage } from '../hooks/useLanguage'
@@ -17,7 +17,7 @@ interface SidebarProps {
 interface SidebarLinkDef {
   key: string
   label: string
-  path: string
+  path: LinkOptions['to']
   icon: ReactNode
   badge?: number
 }
@@ -145,7 +145,7 @@ export default function Sidebar({ sidebar }: SidebarProps) {
       <button
         key={link.key}
         type="button"
-        onClick={() => { navigate(link.path); onNavigate?.() }}
+        onClick={() => { navigate({ to: link.path }); onNavigate?.() }}
         title={link.label}
         className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors w-full ${
           active ? 'bg-amber/10 text-amber' : 'text-cream/60 hover:text-cream/90 hover:bg-tint/5'
@@ -189,7 +189,7 @@ export default function Sidebar({ sidebar }: SidebarProps) {
         <div className="p-3">
           <button
             type="button"
-            onClick={() => { navigate('/recipes/new'); onNavigate?.() }}
+            onClick={() => { navigate({ to: '/recipes/new' }); onNavigate?.() }}
             title={tx.newRecipe2}
             className={`flex items-center gap-2 w-full rounded-lg border border-tint/10 hover:bg-tint/5 text-cream/80 px-3 py-2 text-sm font-medium transition-colors ${showLabel ? '' : 'justify-center'}`}
           >

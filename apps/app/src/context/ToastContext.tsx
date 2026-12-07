@@ -1,6 +1,6 @@
 import { Toast } from '@base-ui/react/toast'
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@tanstack/react-router'
 import { toastManager, TOAST_DURATION_MS } from './toastContextObject'
 
 function ToastList() {
@@ -12,7 +12,7 @@ function ToastList() {
       key={toast.id}
       toast={toast}
       onClick={() => {
-        if (toast.data?.href) navigate(toast.data.href)
+        if (toast.data?.href) void navigate({ href: toast.data.href })
         close(toast.id)
       }}
       className={`pointer-events-auto max-w-sm px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg cursor-pointer border transition-all duration-200 data-starting-style:opacity-0 data-starting-style:translate-y-3 data-ending-style:opacity-0 data-ending-style:translate-y-3 ${

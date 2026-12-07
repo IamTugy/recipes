@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import { match, P } from 'ts-pattern'
 import { useJobs } from '../hooks/useJobs'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from '../i18n'
@@ -42,14 +43,18 @@ export default function JobsPage() {
               <p className="text-[11px] text-cream/30 mb-2">
                 {new Date(job.createdAt).toLocaleString(lang === 'he' ? 'he-IL' : 'en-US')}
               </p>
-              {job.status === 'done' && job.resultRecipeIds.length > 0 && (
-                <Link
-                  to={job.resultRecipeIds.length === 1 ? `/recipes/${job.resultRecipeIds[0]}/edit` : '/my-recipes'}
-                  className="text-xs text-amber hover:text-amber/80 transition-colors"
-                >
-                  {job.resultRecipeIds.length === 1 ? tx.viewResult : tx.jobDoneBatch(job.resultRecipeIds.length)}
-                </Link>
-              )}
+              {job.status === 'done' && match(job.resultRecipeIds)
+                .with([], () => null)
+                .with([P.string], ([id]) => (
+                  <Link to="/recipes/$id/edit" params={{ id }} className="text-xs text-amber hover:text-amber/80 transition-colors">
+                    {tx.viewResult}
+                  </Link>
+                ))
+                .otherwise(ids => (
+                  <Link to="/my-recipes" className="text-xs text-amber hover:text-amber/80 transition-colors">
+                    {tx.jobDoneBatch(ids.length)}
+                  </Link>
+                ))}
               {job.status === 'failed' && job.error && (
                 <p className="text-xs text-red-400/80">{job.error}</p>
               )}

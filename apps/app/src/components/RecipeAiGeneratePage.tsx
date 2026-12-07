@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
 import { generateRecipesWithAi } from '../lib/recipeAiGenerate'
 import { t } from "../i18n";
 
+const route = getRouteApi('/shell/recipes/generate')
+
 export default function RecipeAiGeneratePage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { getToken } = useAuth()
   const { lang } = useLanguage()
         const tx = t[lang]
   const { showToast } = useToast()
-  const [query, setQuery] = useState((location.state as { query?: string } | null)?.query ?? '')
+  const [query, setQuery] = useState(route.useSearch().q ?? '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,7 +26,7 @@ export default function RecipeAiGeneratePage() {
     try {
       await generateRecipesWithAi(trimmed, getToken)
       showToast(tx.generationStarted, 'success')
-      navigate('/')
+      navigate({ to: '/' })
     } catch (err) {
       setError(err instanceof Error ? err.message : (tx.generationFailed))
     } finally {
@@ -69,7 +70,7 @@ export default function RecipeAiGeneratePage() {
             )}
             {loading ? (tx.aIIsResearchingTheWeb) : (tx.researchRecipe)}
           </button>
-          <button type="button" onClick={() => navigate('/recipes/new/blank')} disabled={loading} className="btn-ghost disabled:opacity-50">
+          <button type="button" onClick={() => navigate({ to: '/recipes/new/blank' })} disabled={loading} className="btn-ghost disabled:opacity-50">
             {tx.startFromScratchInstead}
           </button>
         </div>

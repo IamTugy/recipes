@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
@@ -26,6 +26,8 @@ import {
 import { logSearch } from '../lib/logSearch'
 import { normalizeForSearch } from '../lib/normalizeForSearch'
 
+const route = getRouteApi('/shell/')
+
 const categories: Category[] = ['dessert', 'salad', 'soup', 'bread', 'sauce']
 
 function parseSet<T extends string>(param: string | null): Set<T> {
@@ -41,23 +43,23 @@ export default function Home() {
   // and an unlinked visit picks up wherever the user left off on either
   // page. "tag" is kept as a legacy alias for "q" - old share links used
   // it before this sync existed.
-  const [searchParams, setSearchParams] = useSearchParams()
+  const searchParams = route.useSearch()
   const { lang } = useLanguage()
   const tx = t[lang]
-  const [search, setSearch] = useState(() => searchParams.get('q') ?? searchParams.get('tag') ?? '')
+  const [search, setSearch] = useState(() => searchParams.q ?? searchParams.tag ?? '')
   const [activeCategories, setActiveCategories] = useState<Set<Category>>(() =>
-    searchParams.has('category') ? parseSet(searchParams.get('category')) : (getSharedCategories() as Set<Category>))
+    searchParams.category !== undefined ? parseSet(searchParams.category) : (getSharedCategories() as Set<Category>))
   const [activeDifficulties, setActiveDifficulties] = useState<Set<Difficulty>>(() =>
-    searchParams.has('diff') ? parseSet(searchParams.get('diff')) : (getSharedDifficulties() as Set<Difficulty>))
+    searchParams.diff !== undefined ? parseSet(searchParams.diff) : (getSharedDifficulties() as Set<Difficulty>))
   const [activeDietary, setActiveDietary] = useState<Set<string>>(() =>
-    searchParams.has('diet') ? parseSet(searchParams.get('diet')) : getSharedDietary())
+    searchParams.diet !== undefined ? parseSet(searchParams.diet) : getSharedDietary())
   const [activeKosher, setActiveKosher] = useState<Set<string>>(() =>
-    searchParams.has('kosher') ? parseSet(searchParams.get('kosher')) : getSharedKosher())
-  const [showFavoritesOnly, setShowFavoritesOnly] = useState(() => searchParams.get('fav') === '1')
-  const [showMineOnly, setShowMineOnly] = useState(() => searchParams.get('mine') === '1')
-  const [sortBy, setSortBy] = useState<SortOption>(() => (searchParams.get('sort') as SortOption) || (getSharedSort() as SortOption) || 'rating')
-  const [groupByDish, setGroupByDish] = useState(() => searchParams.get('grouped') === '1')
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(() => searchParams.get('group'))
+    searchParams.kosher !== undefined ? parseSet(searchParams.kosher) : getSharedKosher())
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(() => searchParams.fav === '1')
+  const [showMineOnly, setShowMineOnly] = useState(() => searchParams.mine === '1')
+  const [sortBy, setSortBy] = useState<SortOption>(() => (searchParams.sort as SortOption) || (getSharedSort() as SortOption) || 'rating')
+  const [groupByDish, setGroupByDish] = useState(() => searchParams.grouped === '1')
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(() => searchParams.group ?? null)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const { recipes, loading, error } = useRecipes()
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
@@ -70,18 +72,26 @@ export default function Home() {
   // push, so typing in the search box doesn't spam browser history) - a
   // shared link always reproduces the exact filtered view.
   useEffect(() => {
-    const next = new URLSearchParams()
-    if (search.trim()) next.set('q', search.trim())
-    if (activeCategories.size) next.set('category', [...activeCategories].join(','))
-    if (activeDifficulties.size) next.set('diff', [...activeDifficulties].join(','))
-    if (activeDietary.size) next.set('diet', [...activeDietary].join(','))
-    if (activeKosher.size) next.set('kosher', [...activeKosher].join(','))
-    if (showFavoritesOnly) next.set('fav', '1')
-    if (showMineOnly) next.set('mine', '1')
-    if (sortBy !== 'rating') next.set('sort', sortBy)
-    if (groupByDish) next.set('grouped', '1')
-    if (activeGroupId) next.set('group', activeGroupId)
-    setSearchParams(next, { replace: true })
+    // Only the filters are rewritten: other keys (a share link's ?share=, ?cook=) stay until the shell reads them.
+    void navigate({
+      to: '/',
+      search: previous => ({
+        ...previous,
+        q: search.trim() || undefined,
+        tag: undefined,
+        category: [...activeCategories].join(',') || undefined,
+        diff: [...activeDifficulties].join(',') || undefined,
+        diet: [...activeDietary].join(',') || undefined,
+        kosher: [...activeKosher].join(',') || undefined,
+        fav: showFavoritesOnly ? '1' : undefined,
+        mine: showMineOnly ? '1' : undefined,
+        sort: sortBy === 'rating' ? undefined : sortBy,
+        grouped: groupByDish ? '1' : undefined,
+        group: activeGroupId ?? undefined,
+      }),
+      replace: true,
+      resetScroll: false,
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, activeCategories, activeDifficulties, activeDietary, activeKosher, showFavoritesOnly, showMineOnly, sortBy, groupByDish, activeGroupId])
 
@@ -275,7 +285,7 @@ export default function Home() {
   function surpriseMe() {
     if (filtered.length === 0) return
     const pick = filtered[Math.floor(Math.random() * filtered.length)]
-    navigate(`/recipes/${pick.id}`)
+    navigate({ to: '/recipes/$id', params: { id: pick.id } })
   }
 
   return (
@@ -393,7 +403,7 @@ export default function Home() {
             {search.trim() && (
               <button
                 type="button"
-                onClick={() => navigate('/recipes/generate', { state: { query: search.trim() } })}
+                onClick={() => navigate({ to: '/recipes/generate', search: { q: search.trim() } })}
                 className="btn-primary text-sm"
               >
                 {tx.researchOnTheWebWithAI(search.trim())}
@@ -407,7 +417,7 @@ export default function Home() {
             {filtered.map(r => (
               <li key={r.id}>
                 <button type="button"
-                  onClick={() => navigate(`/recipes/${r.id}`)}
+                  onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
                   className="card w-full flex items-center gap-3 p-2 text-start"
                 >
                   <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">

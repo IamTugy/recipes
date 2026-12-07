@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { useUserSearch } from '../hooks/useUserSearch'
 import { useFollow } from '../hooks/useFollow'
 import { useLanguage } from '../hooks/useLanguage'
@@ -13,7 +13,7 @@ function PersonRow({ user, tx }: { user: UserSearchResult; tx: typeof t.en }) {
 
   return (
     <div className="flex items-center gap-3 py-3 border-b border-tint/8 last:border-b-0">
-      <Link to={`/chef/${user.userId}`} className="flex items-center gap-3 flex-1 min-w-0">
+      <Link to="/chef/$userId" params={{ userId: user.userId }} className="flex items-center gap-3 flex-1 min-w-0">
         <Avatar name={displayName} imageUrl={user.imageUrl ?? null} size="md" />
         <span className="font-medium text-cream truncate">{displayName}</span>
       </Link>
