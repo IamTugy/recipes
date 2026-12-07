@@ -71,6 +71,14 @@ const reads: Route[] = [
       { number: 37, title: 'Hebrew voice for cook mode', body: 'Read each step aloud while I cook.', htmlUrl: 'https://github.com', state: 'open', labels: ['claude-pr-open'], createdAt: '2026-11-28T18:00:00Z', submittedBy: 'user_3', denialReason: null },
     ],
   },
+  {
+    pattern: /^\/notifications\/?$/,
+    reply: () => [
+      { id: 'n1', type: 'new_rating', actorId: 'user_3', actorName: 'Dana Levi', actorImageUrl: null, recipeId: 'shakshuka', read: false, createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
+      { id: 'n2', type: 'new_follower', actorId: 'user_6', actorName: 'Omer Katz', actorImageUrl: null, recipeId: null, read: false, createdAt: new Date(Date.now() - 26 * 3_600_000).toISOString() },
+      { id: 'n3', type: 'new_follower', actorId: 'user_9', actorName: 'Yael Ben-David', actorImageUrl: null, recipeId: null, read: true, createdAt: new Date(Date.now() - 6 * 86_400_000).toISOString() },
+    ],
+  },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
   {
     pattern: /^\/cook-history\/stats$/,
