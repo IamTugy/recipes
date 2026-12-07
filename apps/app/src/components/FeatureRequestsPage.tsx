@@ -7,6 +7,11 @@ import { OWNER_USER_ID } from '../lib/admin'
 import { embedFeatureRequestImage, extractFeatureRequestImage } from '../lib/featureRequestImage'
 import { resizedImage } from '../lib/image'
 import SkeletonImage from './SkeletonImage'
+import { Camera, Lightbulb, X } from 'lucide-react'
+import { match } from 'ts-pattern'
+import { cn } from '@/lib/utils'
+import { EmptyState } from './EmptyState'
+import { PageHeader } from './PageHeader'
 import AppSelect from './ui/AppSelect'
 import { t } from "../i18n";
 
@@ -37,9 +42,19 @@ const STATUS_ORDER: Record<RequestStatus, number> = {
   denied: 6,
 }
 
+// A text action on a request (approve, deny, edit...): a 44px target that reads as a link.
+const action = (tone: 'amber' | 'muted' | 'danger') => cn(
+  'flex h-11 items-center rounded-xl px-3 text-base font-medium transition-colors disabled:opacity-40',
+  match(tone)
+    .with('amber', () => 'text-amber hover:bg-amber/10')
+    .with('muted', () => 'text-cream/70 hover:bg-tint/5 hover:text-cream')
+    .with('danger', () => 'text-terra hover:bg-terra/10')
+    .exhaustive(),
+)
+
 export default function FeatureRequestsPage() {
   const { lang } = useLanguage()
-        const tx = t[lang]
+  const tx = t[lang]
   const { showToast } = useToast()
   const { userId, getToken } = useAuth()
   const { requests, loading, create, approve, unapprove, update, withdraw, deny } = useFeatureRequests()
@@ -183,25 +198,17 @@ export default function FeatureRequestsPage() {
   }
 
   return (
-    <div className="print:hidden min-h-dvh bg-bg pt-20 pb-16 px-4">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="font-serif text-2xl font-bold text-cream mb-2">
-          {tx.featureRequests}
-        </h1>
-        <p className="text-sm text-cream/40 mb-6">
-          {isOwner
-            ? (tx.haveAnIdeaForSomethingThe2)
-            : (tx.haveAnIdeaForSomethingThe)}
-        </p>
-
-        <form onSubmit={handleSubmit} className="card p-5 space-y-3 mb-8">
+    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:pt-24">
+      <PageHeader title={tx.featureRequests} subtitle={isOwner ? tx.haveAnIdeaForSomethingThe2 : tx.haveAnIdeaForSomethingThe} />
+      <div className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-3xl border border-tint/10 bg-card p-5">
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder={tx.shortTitle}
             maxLength={120}
             required
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
+            className="input-field"
           />
           <textarea
             value={description}
@@ -210,30 +217,27 @@ export default function FeatureRequestsPage() {
             rows={4}
             maxLength={2000}
             required
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
+            className="input-field resize-none"
           />
           {photoUrl && (
-            <div className="relative w-24 h-24">
+            <div className="relative size-24">
               <SkeletonImage
                 src={resizedImage(photoUrl, 160)}
                 alt=""
-                className="w-full h-full object-cover rounded-lg"
+                className="size-full rounded-2xl object-cover"
               />
               <button type="button"
                 onClick={() => setPhotoUrl(null)}
                 aria-label={tx.removePhoto}
-                className="absolute -top-1.5 -right-1.5 h-5 w-5 flex items-center justify-center rounded-full bg-black/60 text-white text-[10px] hover:bg-black/80"
+                className="absolute -end-3 -top-3 flex size-11 items-center justify-center"
               >
-                ✕
+                <span className="flex size-7 items-center justify-center rounded-full bg-black/60 text-white"><X aria-hidden className="size-4" /></span>
               </button>
             </div>
           )}
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-tint/10 text-cream/40 hover:text-cream/70 cursor-pointer transition-colors">
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+            <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-cream/80 transition-colors hover:text-cream">
+              <Camera aria-hidden className="size-5" />
               {photoUploading
                 ? (tx.uploading)
                 : photoUrl
@@ -259,19 +263,17 @@ export default function FeatureRequestsPage() {
         </form>
 
         {loading ? (
-          <p className="text-cream/30 text-sm">{tx.loading}</p>
+          <div className="h-40 animate-pulse rounded-3xl bg-tint/5" />
         ) : requests.length === 0 ? (
-          <p className="text-cream/30 text-sm">
-            {tx.noRequestsYet}
-          </p>
+          <EmptyState icon={<Lightbulb aria-hidden />} title={tx.featureRequests} description={tx.noRequestsYet} />
         ) : (
           <>
-            <div className="flex items-center justify-end gap-2 mb-3">
-              <span className="text-xs text-cream/40">{tx.sortBy}</span>
+            <div className="flex items-center justify-end gap-2">
+              <span className="text-sm text-cream/60">{tx.sortBy}</span>
               <AppSelect
                 value={sortMode}
                 onValueChange={setSortMode}
-                triggerClassName="bg-tint/3 border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-hidden focus:border-amber/30"
+                triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-cream/80"
                 aria-label={tx.sortBy}
                 options={[
                   { value: 'status', label: tx.sortByStatus },
@@ -279,7 +281,7 @@ export default function FeatureRequestsPage() {
                 ]}
               />
             </div>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
             {sortedRequests.map(r => {
               const status = getStatus(r.labels, r.state)
               const statusLabel: Record<RequestStatus, string> = {
@@ -294,11 +296,11 @@ export default function FeatureRequestsPage() {
               const statusClass: Record<RequestStatus, string> = {
                 pending: 'bg-amber/10 text-amber',
                 approved: 'bg-herb/10 text-herb',
-                denied: 'bg-red-500/10 text-red-400',
+                denied: 'bg-terra/12 text-terra',
                 'in-progress': 'bg-amber/10 text-amber',
-                'needs-input': 'bg-red-500/10 text-red-400',
+                'needs-input': 'bg-terra/12 text-terra',
                 'pr-open': 'bg-herb/10 text-herb',
-                closed: 'bg-tint/10 text-cream/30',
+                closed: 'bg-tint/10 text-cream/60',
               }
               const canApprove = status === 'pending' || status === 'needs-input'
               const canEdit = status === 'pending' && r.submittedBy === userId
@@ -306,15 +308,15 @@ export default function FeatureRequestsPage() {
               const isEditing = editingNumber === r.number
               const { text: bodyText, imageUrl: bodyImageUrl } = extractFeatureRequestImage(r.body.split('\n---\n')[0])
               return (
-                <div key={r.number} className="card p-4">
+                <article key={r.number} className="flex flex-col gap-2 rounded-3xl border border-tint/10 bg-card p-5">
                   {isEditing ? (
-                    <div className="space-y-2">
+                    <div className="flex flex-col gap-2">
                       <input
                         value={editTitle}
                         onChange={e => setEditTitle(e.target.value)}
                         maxLength={120}
                         required
-                        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-hidden focus:border-amber/30 transition-colors"
+                        className="input-field"
                       />
                       <textarea
                         value={editDescription}
@@ -322,26 +324,26 @@ export default function FeatureRequestsPage() {
                         rows={4}
                         maxLength={2000}
                         required
-                        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 outline-hidden focus:border-amber/30 transition-colors resize-none"
+                        className="input-field resize-none"
                       />
                       {editPhotoUrl && (
-                        <div className="relative w-24 h-24">
+                        <div className="relative size-24">
                           <SkeletonImage
                             src={resizedImage(editPhotoUrl, 160)}
                             alt=""
-                            className="w-full h-full object-cover rounded-lg"
+                            className="size-full rounded-2xl object-cover"
                           />
                           <button type="button"
                             onClick={() => setEditPhotoUrl(null)}
                             aria-label={tx.removePhoto}
-                            className="absolute -top-1.5 -right-1.5 h-5 w-5 flex items-center justify-center rounded-full bg-black/60 text-white text-[10px] hover:bg-black/80"
+                            className="absolute -end-3 -top-3 flex size-11 items-center justify-center"
                           >
-                            ✕
+                            <span className="flex size-7 items-center justify-center rounded-full bg-black/60 text-white"><X aria-hidden className="size-4" /></span>
                           </button>
                         </div>
                       )}
                       <div className="flex items-center gap-3">
-                        <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-tint/10 text-cream/40 hover:text-cream/70 cursor-pointer transition-colors">
+                        <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-cream/80 transition-colors hover:text-cream">
                           {editPhotoUploading
                             ? (tx.uploading)
                             : editPhotoUrl
@@ -358,7 +360,7 @@ export default function FeatureRequestsPage() {
                         <button type="button"
                           onClick={() => handleSaveEdit(r.number)}
                           disabled={savingEdit || !editTitle.trim() || !editDescription.trim() || editPhotoUploading}
-                          className="btn-primary disabled:opacity-50 text-xs px-3 py-1.5"
+                          className="btn-primary"
                         >
                           {savingEdit
                             ? (tx.saving)
@@ -366,7 +368,7 @@ export default function FeatureRequestsPage() {
                         </button>
                         <button type="button"
                           onClick={cancelEdit}
-                          className="text-xs text-cream/40 hover:text-cream/70 transition-colors"
+                          className={action("muted")}
                         >
                           {tx.cancel}
                         </button>
@@ -374,60 +376,60 @@ export default function FeatureRequestsPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-start justify-between gap-3 mb-1">
-                        <h2 className="font-serif text-base font-medium text-cream">{r.title}</h2>
-                        <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusClass[status]}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <h2 className="font-serif text-xl font-semibold text-cream">{r.title}</h2>
+                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[status]}`}>
                           {statusLabel[status]}
                         </span>
                       </div>
-                      <p className="text-sm text-cream/60 whitespace-pre-wrap mb-2">
+                      <p className="whitespace-pre-wrap text-base text-cream/80">
                         {bodyText}
                       </p>
                       {bodyImageUrl && (
-                        <a href={bodyImageUrl} target="_blank" rel="noreferrer" className="block w-24 h-24 mb-2">
+                        <a href={bodyImageUrl} target="_blank" rel="noreferrer" className="block size-24">
                           <SkeletonImage
                             src={resizedImage(bodyImageUrl, 160)}
                             alt=""
-                            className="w-full h-full object-cover rounded-lg"
+                            className="size-full rounded-2xl object-cover"
                           />
                         </a>
                       )}
                       {status === 'denied' && r.denialReason && (
-                        <p className="text-sm text-red-400/80 whitespace-pre-wrap mb-2">
+                        <p className="whitespace-pre-wrap text-base text-terra">
                           {tx.denialReason}{r.denialReason}
                         </p>
                       )}
                       {denyingNumber === r.number ? (
-                        <div className="space-y-2">
+                        <div className="flex flex-col gap-2">
                           <textarea
                             value={denyReason}
                             onChange={e => setDenyReason(e.target.value)}
                             placeholder={tx.whyIsThisBeingDenied}
                             rows={2}
-                            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
+                            className="input-field"
                           />
                           <div className="flex gap-2">
                             <button type="button"
                               disabled={!denyReason.trim()}
                               onClick={() => handleDeny(r.number)}
-                              className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-40 transition-colors"
+                              className={action("danger")}
                             >
                               {tx.sendDenial}
                             </button>
-                            <button type="button" onClick={() => { setDenyingNumber(null); setDenyReason('') }} className="text-xs text-cream/40 hover:text-cream/70 transition-colors">
+                            <button type="button" onClick={() => { setDenyingNumber(null); setDenyReason('') }} className={action("muted")}>
                               {tx.cancel}
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <a href={r.htmlUrl} target="_blank" rel="noreferrer" className="text-xs text-cream/30 hover:text-cream/60 transition-colors">
+                        <div className="-ms-3 flex flex-wrap items-center gap-1">
+                          <a href={r.htmlUrl} target="_blank" rel="noreferrer" className={action("muted")}>
                             {tx.viewOnGitHub} #{r.number}
                           </a>
                           {isOwner && canApprove && (
                             <button type="button"
                               onClick={() => handleApprove(r.number)}
-                              className="text-xs font-semibold text-amber hover:text-amber/80 transition-colors"
+                              className={action("amber")}
                             >
                               {status === 'needs-input'
                                 ? (tx.retry)
@@ -437,7 +439,7 @@ export default function FeatureRequestsPage() {
                           {isOwner && status === 'approved' && (
                             <button type="button"
                               onClick={() => handleUnapprove(r.number)}
-                              className="text-xs font-semibold text-cream/50 hover:text-cream/80 transition-colors"
+                              className={action("muted")}
                             >
                               {tx.unapprove}
                             </button>
@@ -445,7 +447,7 @@ export default function FeatureRequestsPage() {
                           {isOwner && canDeny && (
                             <button type="button"
                               onClick={() => { setDenyingNumber(r.number); setDenyReason('') }}
-                              className="text-xs font-semibold text-red-400 hover:text-red-300 transition-colors"
+                              className={action("danger")}
                             >
                               {tx.deny}
                             </button>
@@ -453,7 +455,7 @@ export default function FeatureRequestsPage() {
                           {canEdit && (
                             <button type="button"
                               onClick={() => startEdit(r)}
-                              className="text-xs font-semibold text-cream/50 hover:text-cream/80 transition-colors"
+                              className={action("muted")}
                             >
                               {tx.edit}
                             </button>
@@ -461,7 +463,7 @@ export default function FeatureRequestsPage() {
                           {canEdit && (
                             <button type="button"
                               onClick={() => handleWithdraw(r.number)}
-                              className="text-xs font-semibold text-red-400/70 hover:text-red-400 transition-colors"
+                              className={action("danger")}
                             >
                               {tx.withdraw}
                             </button>
@@ -470,7 +472,7 @@ export default function FeatureRequestsPage() {
                       )}
                     </>
                   )}
-                </div>
+                </article>
               )
             })}
             </div>
