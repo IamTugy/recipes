@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import { useAuth } from '@clerk/react'
 import { useQuery } from '@tanstack/react-query'
-import { useLocation, useSearch } from '@tanstack/react-router'
+import { useSearch } from '@tanstack/react-router'
 import { Smartphone } from 'lucide-react'
 import { t } from '@/i18n'
 import { useLanguage } from '@/hooks/useLanguage'
 import { fetchAppSignInTicket } from '@/lib/appSignIn'
-import { APP_SIGN_IN_PATH, appReturnLink } from '@/lib/nativeApp'
+import { rememberSignedOutLanguage } from '@/lib/signedOutLanguage'
+import { APP_SIGN_IN_PATH, appReturnLink, appSignInPath } from '@/lib/nativeApp'
 import { buttonVariants } from '../ui/button'
 import { SignInScreen } from './SignInScreen'
 
@@ -15,9 +16,8 @@ import { SignInScreen } from './SignInScreen'
 // parked under the app's PKCE challenge, so the app can claim it should the browser not open the link.
 export default function AppSignInPage() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
-  const { challenge, app } = useSearch({ from: APP_SIGN_IN_PATH })
-  const { searchStr } = useLocation()
-  const { lang } = useLanguage()
+  const { challenge, app, lang: appLang } = useSearch({ from: APP_SIGN_IN_PATH })
+  const { lang, setLang } = useLanguage()
   const tx = t[lang]
   const ticket = useQuery({
     queryKey: ['app-sign-in-ticket', challenge],
@@ -33,8 +33,16 @@ export default function AppSignInPage() {
     if (link) window.location.assign(link)
   }, [link])
 
-  // Clerk comes back here after Google with the same search, so the ticket still reaches the app that asked.
-  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={`${APP_SIGN_IN_PATH}${searchStr}`} />
+  // Speak the app's language, also on Clerk's screens and after sign-in.
+  useEffect(() => {
+    if (!appLang || appLang === lang) return
+    rememberSignedOutLanguage({ lang: appLang })
+    setLang(appLang)
+  }, [appLang, lang, setLang])
+
+  // Clerk comes back here after Google with the same search, so the ticket still reaches the app that asked. Built
+  // from the parsed search: the router's searchStr was still empty when Clerk's SignIn took its props.
+  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={appSignInPath({ challenge, app, lang: appLang })} />
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-ink">

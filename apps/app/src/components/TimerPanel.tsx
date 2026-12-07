@@ -1,3 +1,4 @@
+import { alarm } from '@/lib/haptics'
 import { useTimerAlarms } from '@/hooks/useTimerAlarms'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TimerState } from '../types'
@@ -108,6 +109,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
     timers.forEach(t => {
       if (t.done && !prevDoneIds.current.has(t.id)) {
         playDoneSound()
+        alarm()
         if (
           document.hidden &&
           typeof Notification !== 'undefined' &&

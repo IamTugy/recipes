@@ -79,7 +79,7 @@ export function NativeSignIn() {
     setStatus('waiting')
     const [pair, app] = await Promise.all([createPkcePair(), installedAppId()])
     verifier.current = pair.verifier
-    await openAuthTab({ url: appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app }) })
+    await openAuthTab({ url: appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app, lang }) })
   }
 
   return (
