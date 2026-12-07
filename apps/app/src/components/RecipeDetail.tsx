@@ -1024,11 +1024,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
     <div className="min-h-dvh bg-bg pt-14" dir={lang === 'he' ? 'rtl' : 'ltr'}>
       <RecipeSectionNav sections={sectionNavItems} lang={lang} />
       {/* Hero image */}
-      <div id="field-image" className={`print:hidden relative mx-auto aspect-4/3 max-w-5xl overflow-hidden bg-surface tablet:aspect-video roomy:mt-6 roomy:aspect-auto roomy:h-96 roomy:rounded-3xl ${fieldHighlightClass('image')}`}>
+      <div id="field-image" className={`print:hidden relative mx-auto aspect-square max-w-5xl overflow-hidden bg-surface tablet:aspect-video roomy:mt-6 roomy:aspect-auto roomy:h-96 roomy:rounded-4xl ${fieldHighlightClass('image')}`}>
         <button type="button" onClick={() => displayRecipe.image && setLightboxUrl(displayRecipe.image)} className="block size-full cursor-zoom-in" aria-label={displayTitle}>
           <RecipePhoto recipe={displayRecipe} width={1200} alt={displayTitle} loading="eager" fetchPriority="high" />
         </button>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-bg/80 to-transparent roomy:hidden" />
         <button type="button"
           onClick={() => router.history.back()}
           aria-label={tx.back}
@@ -1042,7 +1041,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               onClick={() => setPublishConfirmOpen(true)}
               disabled={submitting || recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.pendingAIReview) : undefined}
-              className="flex h-11 items-center gap-1.5 rounded-full bg-cobalt px-4 text-sm font-semibold text-bg shadow-lg transition-colors hover:bg-cobalt/90 disabled:opacity-50"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-cobalt px-4 text-sm font-semibold text-on-cobalt shadow-lg transition-colors hover:bg-cobalt/90 disabled:opacity-50"
             >
               {recipe.status === 'pending_review'
                 ? (tx.pendingAIReview2)
@@ -1058,7 +1057,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               aria-label={tx.favorite}
               title={tx.favorite}
               aria-pressed={favoriteSlugs.has(recipe.id)}
-              className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-cobalt text-bg hover:bg-cobalt' : ''}`}
+              className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-tomato text-white hover:bg-tomato' : ''}`}
             >
               <Heart aria-hidden className="size-5" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
             </button>
@@ -1120,7 +1119,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 -mt-10 relative pb-24 tablet:px-6 roomy:mt-6 print:max-w-none print:mx-0 print:mt-0 print:px-0 print:pb-0">
+      <div className="max-w-3xl mx-auto px-5 -mt-10 relative pb-24 phone:pb-44 tablet:px-8 roomy:mt-6 print:max-w-none print:mx-0 print:mt-0 print:px-0 print:pb-0">
         <div className="flex items-start justify-between gap-2 phone:hidden">
           <Breadcrumbs crumbs={[
             { label: tx.home, href: '/' },
@@ -1141,7 +1140,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           )}
         </div>
         {/* Header card */}
-        <div className="mb-6 rounded-3xl border border-tint/10 bg-card p-5 shadow-lg tablet:p-8 roomy:shadow-none print:p-0 print:mb-5 print:border-0 print:shadow-none print:bg-transparent">
+        <div className="-mx-5 mb-8 rounded-t-4xl bg-bg px-5 pt-6 tablet:-mx-8 tablet:px-8 roomy:mx-0 roomy:px-0 roomy:pt-0 print:p-0 print:mb-5 print:border-0 print:shadow-none print:bg-transparent">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span id="field-category" className={`tag ${fieldHighlightClass('category')}`}>{categoryEmoji[displayRecipe.category]} {tx.categories[displayRecipe.category]}</span>
             {displayRecipe.cuisine && <span id="field-cuisine" className={`tag ${fieldHighlightClass('cuisine')}`}>{displayRecipe.cuisine}</span>}
@@ -1416,7 +1415,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           <h1
             id="field-title"
-            className={`text-4xl roomy:text-6xl font-semibold text-ink leading-tight mb-2 ${fieldHighlightClass('title')}`}
+            className={`font-display text-6xl roomy:text-7xl font-bold text-ink leading-none mb-3 ${fieldHighlightClass('title')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
             {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded-sm animate-pulse" /> : displayTitle}
@@ -1480,7 +1479,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (recipe) cookSession.openWizard(recipe, multiplier, checkedSteps, checkedIngredients)
                 }}
                 disabled={cookSession.startingCook}
-                className="relative flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-cobalt px-6 text-base font-semibold text-bg shadow-lg transition-colors hover:bg-cobalt/90 disabled:cursor-not-allowed disabled:opacity-60 tablet:w-auto roomy:w-auto"
+                className="relative flex h-16 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-cobalt px-8 text-lg font-semibold text-on-cobalt shadow-lg transition-colors hover:bg-cobalt/90 disabled:cursor-not-allowed disabled:opacity-60 phone:fixed phone:inset-x-5 phone:bottom-tab-bar phone:z-30 phone:mb-3 phone:w-auto tablet:w-auto roomy:w-auto"
               >
                 <ChefHat aria-hidden className="size-5" />
                 {tx.startCooking}
@@ -1543,7 +1542,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           </div>
 
           {/* Meta grid */}
-          <dl className="grid grid-cols-4 divide-x divide-tint/10 rounded-2xl border border-tint/10 py-3 rtl:divide-x-reverse print:grid-cols-5 print:gap-2">
+          <dl className="grid grid-cols-4 divide-x divide-tint/10 rounded-3xl bg-card py-4 rtl:divide-x-reverse print:grid-cols-5 print:gap-2">
             {[
               { label: tx.prep, value: tx.duration(displayRecipe.prepTime), Icon: Timer, field: 'prepTime' },
               { label: tx.cook, value: tx.duration(displayRecipe.cookTime), Icon: Flame, field: 'cookTime' },
@@ -1556,7 +1555,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 className={`flex flex-col items-center gap-1 px-1 text-center ${field ? fieldHighlightClass(field) : ''}`}
               >
                 <Icon aria-hidden className="size-5 text-cobalt" />
-                <dd className="text-base font-semibold text-ink">{value}</dd>
+                <dd className="text-lg font-semibold text-ink">{value}</dd>
                 <dt className="text-xs text-ink/60">{label}</dt>
               </div>
             ))}
@@ -1599,15 +1598,15 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         <div className="print:hidden mb-6 flex flex-col gap-3">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-base font-medium text-ink">{tx.portions}</span>
-            <div className="flex flex-wrap gap-1 rounded-2xl border border-tint/10 bg-card p-1">
+            <div className="flex flex-wrap gap-1 rounded-full bg-card p-1 shadow-sm">
               {presetMultipliers.map(m => (
                 <button type="button"
                   key={m}
                   onClick={() => handlePresetClick(m)}
                   aria-pressed={multiplier === m && !customInput}
-                  className={`h-10 min-w-11 rounded-xl px-2 text-sm font-semibold transition-colors ${
+                  className={`h-10 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors ${
                     multiplier === m && !customInput
-                      ? 'bg-cobalt text-bg'
+                      ? 'bg-ink text-bg'
                       : 'text-ink/70 hover:bg-tint/5 hover:text-ink'
                   }`}
                 >
@@ -1615,7 +1614,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 </button>
               ))}
               {/* Custom portion input */}
-              <div className="flex h-10 items-center rounded-xl bg-tint/5 px-2">
+              <div className="flex h-10 items-center rounded-full bg-tint/5 px-2">
                 <input
                   type="number"
                   min="1"
@@ -1645,7 +1644,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <div className="grid grid-cols-1 tablet:grid-cols-5 roomy:grid-cols-5 print:grid-cols-5 gap-8 print:gap-0">
           {/* Ingredients */}
-          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl border border-cobalt/15 bg-cobalt/5 p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
+          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl bg-card p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 id="ingredients-heading" className="text-2xl font-semibold text-ink scroll-mt-20">{tx.ingredients}</h2>
               <button type="button"
@@ -1665,7 +1664,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 return (
                   <div key={gi}>
                     {hasGroupLabel && (
-                      <h3 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-2">
+                      <h3 className="text-ink/60 text-base font-semibold mb-2">
                         <TranslatedText
                           primary={lang === 'he' ? group.group : group.groupEn}
                           secondary={lang === 'he' ? group.groupEn : group.group}
@@ -1690,18 +1689,18 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                             role="checkbox"
                             aria-checked={checked}
                             tabIndex={0}
-                            className={`flex gap-2 text-sm cursor-pointer rounded-sm ${fieldHighlightClass(`ingredients.${gi}.${ii}`)}`}
+                            className={`flex gap-3 py-1 text-lg cursor-pointer rounded-sm ${fieldHighlightClass(`ingredients.${gi}.${ii}`)}`}
                             dir={lang === 'he' ? 'rtl' : 'ltr'}
                           >
                             <span
-                              className={`print:hidden shrink-0 w-4 h-4 mt-0.5 rounded border flex items-center justify-center transition-colors ${
-                                checked ? 'bg-herb border-herb text-white' : 'border-tint/20 text-transparent'
+                              className={`print:hidden shrink-0 size-6 mt-0.5 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${
+                                checked ? 'bg-herb border-herb text-white' : 'border-tint/25 text-transparent'
                               }`}
                             >
                               {checked && '✓'}
                             </span>
                             <span className="hidden print:inline shrink-0 mt-0.5">•</span>
-                            <span className={`font-semibold shrink-0 w-14 text-right transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/90'}`} dir={lang === 'he' ? 'rtl' : 'ltr'}>
+                            <span className={`font-semibold shrink-0 w-20 text-end tabular-nums transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/90'}`} dir={lang === 'he' ? 'rtl' : 'ltr'}>
                               {(() => {
                                 if (!item.amount) return null
                                 const scaled = item.amount * multiplier
@@ -1712,7 +1711,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 return `${amt} ${unit}`
                               })()}
                             </span>
-                            <span className={`transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/70'}`}>
+                            <span className={`transition-colors ${checked ? 'text-ink/30 line-through' : 'text-ink/85'}`}>
                               {item.linkedRecipeId ? (
                                 <LinkedIngredientName recipeId={item.linkedRecipeId} lang={lang} />
                               ) : (
@@ -1756,7 +1755,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 return (
                   <div key={gi}>
                     {hasGroupTitle && (
-                      <h3 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-3">
+                      <h3 className="text-ink/60 text-base font-semibold mb-3">
                         <TranslatedText
                           primary={lang === 'he' ? group.title : group.titleEn}
                           secondary={lang === 'he' ? group.titleEn : group.title}
@@ -1776,10 +1775,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                             key={si}
                             id={`field-steps.${gi}.${si}`}
                             layout
-                            className={`relative rounded-xl border p-4 transition-colors cursor-pointer print:rounded-none print:border-0 print:bg-transparent print:p-0 print:pb-3 print:break-inside-avoid ${
+                            className={`relative rounded-3xl p-5 transition-colors cursor-pointer print:rounded-none print:border-0 print:bg-transparent print:p-0 print:pb-3 print:break-inside-avoid ${
                               checked
-                                ? 'border-herb/30 bg-herb/5'
-                                : 'border-tint/5 bg-tint/2 hover:border-tint/10'
+                                ? 'bg-herb/10'
+                                : 'bg-card hover:bg-cobalt/5'
                             } ${fieldHighlightClass(`steps.${gi}.${si}`)}`}
                             onClick={() => toggleStep(stepKey)}
                             onKeyDown={e => {
@@ -1794,14 +1793,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                           >
                             <div className="flex gap-3">
                               <div className={`shrink-0 w-9 h-9 print:w-7 print:h-7 rounded-full flex items-center justify-center text-base print:text-sm font-bold transition-colors ${
-                                checked ? 'bg-herb text-white' : 'bg-cobalt text-bg'
+                                checked ? 'bg-herb text-white' : 'bg-cobalt/12 text-cobalt'
                               }`}>
                                 {checked ? '✓' : stepNum}
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p
-                                  className={`leading-relaxed text-sm transition-colors ${
-                                    checked ? 'text-ink/40 line-through' : 'text-ink/80'
+                                  className={`leading-relaxed text-lg transition-colors ${
+                                    checked ? 'text-ink/40 line-through' : 'text-ink/90'
                                   }`}
                                   dir={lang === 'he' ? 'rtl' : 'ltr'}
                                 >
@@ -1825,7 +1824,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 )}
 
                                 {hasTip && !checked && (
-                                  <p className="mt-2 text-xs text-cobalt/70 flex items-start gap-1.5">
+                                  <p className="mt-3 rounded-2xl bg-saffron/15 px-3 py-2 text-sm text-ink/80 flex items-start gap-1.5">
                                     <span className="mt-0.5">💡</span>
                                     <TranslatedText
                                       as="span"
