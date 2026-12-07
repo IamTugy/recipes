@@ -35,11 +35,11 @@ jobs:
             platforms: linux/arm64
             runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Gate the API image on its test suite. A failure here fails the job,
       # which blocks both the image push and the downstream deploy.
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         if: matrix.app == 'recipes-api'
 
       - name: Run API tests
@@ -53,7 +53,7 @@ jobs:
       # (not the full lint suite, which has a large backlog of pre-existing
       # issues unrelated to correctness) - this class of bug throws at
       # runtime in production but tsc alone doesn't catch it.
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         if: matrix.app == 'recipes'
 
       - name: Check for React Hooks rule violations
@@ -63,11 +63,11 @@ jobs:
           pnpm lint:hooks
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Docker meta
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.DOCKERHUB_USER }}/${{ matrix.app }}
           tags: |
@@ -78,13 +78,13 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
 
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKER_USER }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -113,7 +113,7 @@ jobs:
           echo "$TAG" > "image-tags/${{ matrix.app }}.tag"
 
       - name: Upload image tag
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-tag-${{ matrix.app }}
           path: image-tags/${{ matrix.app }}.tag
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download image tags
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: image-tag-*
           merge-multiple: true
@@ -143,7 +143,7 @@ jobs:
 
       - name: Generate a token
         id: generate-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
