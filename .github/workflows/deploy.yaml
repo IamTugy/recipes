@@ -27,11 +27,11 @@ jobs:
             platforms: linux/arm64
             runs-on: ubuntu-24.04-arm
           - app: recipes-api
-            dockerfile: api/Dockerfile
+            dockerfile: apps/api/Dockerfile
             platforms: linux/arm64
             runs-on: ubuntu-24.04-arm
           - app: recipes-mcp
-            dockerfile: mcp/Dockerfile
+            dockerfile: apps/mcp/Dockerfile
             platforms: linux/arm64
             runs-on: ubuntu-24.04-arm
     steps:
@@ -39,21 +39,15 @@ jobs:
 
       # Gate the API image on its test suite. A failure here fails the job,
       # which blocks both the image push and the downstream deploy.
-      - name: Set up Node
+      - uses: jdx/mise-action@v2
         if: matrix.app == 'recipes-api'
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: api/package-lock.json
 
       - name: Run API tests
         if: matrix.app == 'recipes-api'
-        working-directory: api
         run: |
-          npm ci
-          npm test
-          npm run test:e2e
+          pnpm install --frozen-lockfile --filter @recipes/api
+          pnpm --filter @recipes/api test
+          pnpm --filter @recipes/api test:e2e
 
       # Gate the frontend image on the react-hooks lint rules specifically
       # (not the full lint suite, which has a large backlog of pre-existing
