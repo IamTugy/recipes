@@ -28,7 +28,16 @@ const reads: Route[] = [
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
   { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
   { pattern: /^\/recipes\/(submissions|pending|disputes)$/, reply: () => [] },
-  { pattern: /^\/recipes\/chef\/([^/]+)$/, reply: ([, owner]) => previewRecipes.filter(r => r.ownerId === owner) },
+  {
+    pattern: /^\/recipes\/chef\/([^/]+)$/,
+    reply: ([, owner]) => ({
+      userId: owner,
+      name: owner === 'user_preview' ? 'Noa Cohen' : 'Dana Levi',
+      imageUrl: null,
+      recipes: previewRecipes.filter(r => r.ownerId === owner),
+      followerCount: 12,
+    }),
+  },
   { pattern: /^\/recipes\/([^/]+)\/revisions$/, reply: () => [] },
   { pattern: /^\/recipes\/([^/]+)$/, reply: ([, id]) => recipe(id) },
   { pattern: /^\/favorites$/, reply: () => previewRecipes.slice(1, 3).map(r => r.id) },
@@ -37,6 +46,31 @@ const reads: Route[] = [
   { pattern: /^\/ratings\/([^/]+)\/reviews$/, reply: () => [] },
   { pattern: /^\/users\/me\/preferences$/, reply: () => ({}) },
   { pattern: /^\/notifications\/unread-count$/, reply: () => ({ count: 2 }) },
+  {
+    pattern: /^\/ranking\/leaderboard$/,
+    reply: () => [
+      { userId: 'user_dana', name: 'Dana Levi', points: 310, rank: 1 },
+      { userId: 'user_omer', name: 'Omer Katz', points: 245, rank: 2 },
+      { userId: 'user_yael', name: 'Yael Ben-David', points: 180, rank: 3 },
+      { userId: 'user_preview', name: 'Noa Cohen', points: 120, rank: 4 },
+      { userId: 'user_ido', name: 'Ido Shapira', points: 75, rank: 5 },
+    ],
+  },
+  {
+    pattern: /^\/users\/search$/,
+    reply: () => [
+      { userId: 'user_dana', name: 'Dana Levi', imageUrl: null },
+      { userId: 'user_omer', name: 'Omer Katz', imageUrl: null },
+    ],
+  },
+  { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false, followerCount: 12 }) },
+  {
+    pattern: /^\/feature-requests\/?$/,
+    reply: () => [
+      { number: 42, title: 'Scale a recipe by the eggs I have', body: 'Let me type how many eggs I have and scale everything else to match.', htmlUrl: 'https://github.com', state: 'open', labels: [], createdAt: '2026-12-05T09:00:00Z', submittedBy: 'user_preview', denialReason: null },
+      { number: 37, title: 'Hebrew voice for cook mode', body: 'Read each step aloud while I cook.', htmlUrl: 'https://github.com', state: 'open', labels: ['claude-pr-open'], createdAt: '2026-11-28T18:00:00Z', submittedBy: 'user_3', denialReason: null },
+    ],
+  },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
   {
     pattern: /^\/cook-history\/stats$/,
