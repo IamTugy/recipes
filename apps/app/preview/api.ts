@@ -14,6 +14,12 @@ const writes: Route[] = [
 
 const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
 
+const previewCollections = [
+  { _id: 'col-shabbat', name: 'ארוחת שישי', recipeIds: ['challah', 'schnitzel', 'fattoush', 'malabi'] },
+  { _id: 'col-weeknight', name: 'Weeknight dinners', recipeIds: ['shakshuka', 'lentil-soup', 'sabich'] },
+  { _id: 'col-baking', name: 'Baking', recipeIds: [] },
+]
+
 // Two meals this week, so the planner shows filled and empty days.
 const isoDay = (offset: number) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA')
 const previewMealPlan = () => [
@@ -23,6 +29,7 @@ const previewMealPlan = () => [
 ]
 
 const reads: Route[] = [
+  { pattern: /^\/collections\/?$/, reply: () => previewCollections },
   { pattern: /^\/meal-plan\/?$/, reply: () => previewMealPlan() },
   { pattern: /^\/recipes\/?$/, reply: () => previewRecipes },
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
@@ -78,7 +85,7 @@ const api: Connect.NextHandleFunction = (req, res) => {
   })
   if (hit.length > 0) return send({ res, status: 200, body: hit[0] })
   if (req.method !== 'GET') return send({ res, status: 200, body: {} })
-  // Any other list (collections, jobs, meal plan, history, notifications...) starts empty.
+  // Any other list (jobs, meal plan, history, notifications...) starts empty.
   console.info(`[preview api] no fixture for GET ${path}, answering []`)
   return send({ res, status: 200, body: [] })
 }
