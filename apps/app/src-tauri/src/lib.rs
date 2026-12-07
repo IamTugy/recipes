@@ -8,6 +8,7 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(app_update())
+        .plugin(auth_tab())
         .run(tauri::generate_context!())
         .expect("the app failed to start");
 }
@@ -19,6 +20,17 @@ fn app_update<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             _api.register_android_plugin("dev.tugy.recipes", "AppUpdatePlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
+// Opens sign-in in a Custom Tab over the app (AuthTabPlugin.kt). Android only.
+fn auth_tab<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("auth-tab")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin("dev.tugy.recipes", "AuthTabPlugin")?;
             Ok(())
         })
         .build()
