@@ -179,8 +179,12 @@ Key choices:
 3. **Native parts** (all official Tauri plugins): deep links (shared recipe URLs open in the app via Android App
    Links, reusing `assetlinks.json`), the share intent (replaces Web Share Target), notifications plus an ongoing cook
    notification (replaces PiP), keep-awake during cooking, haptics, and the camera through the file picker for photos.
-4. **Releases.** The web bundle ships OTA on every merge (signed, verified by the app before it swaps). The APK is
-   built and signed in CI only when `native-version` changes. Distribution is Play Store or sideload (decision 5).
+4. **Releases.** The app loads `https://recipes.tugy.dev` (Clerk's production keys only accept that domain, PR 18), so
+   the web layer ships over the air on every merge through the normal deploy, authenticated by TLS; there is no bundle
+   to swap. The APK is built and signed in CI only when `apps/app/src-tauri/native-version.json` changes
+   (`android-release.yml`, GitHub release with APK and AAB). The web build knows that version: an installed app older
+   than it shows an update banner and skips the native parts it lacks. Distribution is Play Store or sideload
+   (decision 5).
 5. **Cutover.** Run beta APKs side by side (a debug package id) until parity. Then publish under `dev.tugy.recipes`
    and archive `recipes-android`.
 

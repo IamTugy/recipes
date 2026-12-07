@@ -1,0 +1,109 @@
+name: Android release
+
+# The signed Android app. The web layer needs no release: the app loads https://recipes.tugy.dev, so every merge that
+# deploys the site reaches the app too. This builds the native shell, only when its version in
+# apps/app/src-tauri/native-version.json changes (or by hand), signs it with the Play upload key and publishes the APK
+# (sideload) and AAB (Play) as a GitHub release. This file is owned in .github/CODEOWNERS.
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/app/src-tauri/native-version.json]
+  workflow_dispatch: {}
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: android-release
+    env:
+      ANDROID_NDK_VERSION: "27.3.13750724"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: version
+        run: |
+          version=$(jq -r .version apps/app/src-tauri/native-version.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=android-v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "android-v$version" >/dev/null 2>&1; then
+            echo "::error::android-v$version is already released. Raise the version in native-version.json."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
+            if [ -z "${!name}" ]; then echo "::error::Secret ANDROID_$name is not set."; exit 1; fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+          # Read by gen/android/app/build.gradle.kts; git-ignored. The key password defaults to the store password.
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.keystore"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > apps/app/src-tauri/gen/android/keystore.properties
+      - uses: jdx/mise-action@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: NDK
+        run: sdkmanager "ndk;${{ env.ANDROID_NDK_VERSION }}"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/app/src-tauri
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Signed APK and AAB
+        working-directory: apps/app
+        env:
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/${{ env.ANDROID_NDK_VERSION }}
+        run: pnpm tauri android build --apk --aab --target aarch64 armv7
+      - name: Signed with a key the site trusts
+        run: |
+          apk=apps/app/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          cert=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr a-f A-F | sed 's/../&:/g; s/:$//')
+          echo "Signing certificate: \`$cert\`" >> "$GITHUB_STEP_SUMMARY"
+          # App Links only verify for a certificate listed in the site's assetlinks.json.
+          if ! jq -e --arg cert "$cert" '.[0].target.sha256_cert_fingerprints | index($cert)' apps/app/public/.well-known/assetlinks.json >/dev/null; then
+            echo "::error::The APK's certificate $cert is not in apps/app/public/.well-known/assetlinks.json. Wrong key?"
+            exit 1
+          fi
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          out=apps/app/src-tauri/gen/android/app/build/outputs
+          cp "$out/apk/universal/release/app-universal-release.apk" "recipes-$VERSION.apk"
+          cp "$out/bundle/universalRelease/app-universal-release.aab" "recipes-$VERSION.aab"
+          gh release create "$TAG" "recipes-$VERSION.apk" "recipes-$VERSION.aab" \
+            --target "$GITHUB_SHA" --title "Android app $VERSION" \
+            --notes "Signed Android app $VERSION. The APK installs directly; the AAB is for Google Play."
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore" apps/app/src-tauri/gen/android/keystore.properties

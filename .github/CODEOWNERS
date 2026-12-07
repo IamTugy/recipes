@@ -1,0 +1,6 @@
+# Paths that decide how the Android app is signed and released. Changes here need the owner's review.
+/.github/CODEOWNERS                                     @IamTugy
+/.github/workflows/android-release.yml                  @IamTugy
+/apps/app/src-tauri/native-version.json                 @IamTugy
+/apps/app/src-tauri/gen/android/app/build.gradle.kts    @IamTugy
+/apps/app/public/.well-known/assetlinks.json            @IamTugy
