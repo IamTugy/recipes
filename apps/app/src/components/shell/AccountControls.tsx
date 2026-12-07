@@ -1,5 +1,6 @@
 import { useAuth, useClerk, useUser } from '@clerk/react'
 import { Languages, LogOut, Moon, Settings, Sun } from 'lucide-react'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { match } from 'ts-pattern'
 import Avatar from '@/components/Avatar'
 import { useLanguage } from '@/hooks/useLanguage'
@@ -14,7 +15,7 @@ const row =
 // Who is signed in, and the settings that belong to the person rather than a screen: language, theme, account, sign
 // out. Shown at the foot of the side nav and at the top of the phone's "more" sheet.
 export function AccountControls({ className }: { className?: string }) {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
   const tx = t[lang]
   const { theme, setMode } = useTheme()
   const { getToken } = useAuth()
@@ -23,11 +24,6 @@ export function AccountControls({ className }: { className?: string }) {
   const name = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || tx.aCook
   const nextTheme = theme === 'light' ? 'dark' : 'light'
 
-  const switchLanguage = () => {
-    const next = lang === 'he' ? 'en' : 'he'
-    setLang(next)
-    void savePreferences({ lang: next }, getToken)
-  }
   const switchTheme = () => {
     setMode(nextTheme)
     void savePreferences({ theme: nextTheme }, getToken)
@@ -40,10 +36,11 @@ export function AccountControls({ className }: { className?: string }) {
         <span className="min-w-0 flex-1 truncate text-start font-medium text-cream">{name}</span>
         <Settings aria-hidden className="size-5 text-cream/50" />
       </button>
-      <button type="button" onClick={switchLanguage} className={row}>
-        <Languages aria-hidden className="size-5 text-cream/60" />
-        {lang === 'he' ? 'English' : 'עברית'}
-      </button>
+      <div className="flex min-h-12 items-center gap-3 px-3">
+        <Languages aria-hidden className="size-5 shrink-0 text-cream/60" />
+        <span className="flex-1 text-base text-cream/80">{tx.language}</span>
+        <LanguageSwitch onPick={({ lang: next }) => void savePreferences({ lang: next }, getToken)} />
+      </div>
       <button type="button" onClick={switchTheme} className={row}>
         {match(nextTheme)
           .with('dark', () => <Moon aria-hidden className="size-5 text-cream/60" />)
