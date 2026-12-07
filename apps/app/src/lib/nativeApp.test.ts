@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appAuthLink, appPathFromLink, appReturnLink, appSignInSearch, appSignInUrl, ticketFromLink } from './nativeApp'
+import { appAuthLink, appPathFromLink, appReturnLink, appSignInPath, appSignInSearch, appSignInUrl, ticketFromLink } from './nativeApp'
 
 describe('ticketFromLink', () => {
   it('reads the ticket from the link the website sends back', () => {
@@ -50,5 +50,18 @@ describe('appSignInSearch', () => {
   it('drops an unknown app or a malformed challenge instead of failing the page', () => {
     expect(appSignInSearch.parse({ challenge: 'short', app: 'com.evil.app' })).toEqual({ challenge: undefined, app: undefined })
     expect(appSignInSearch.parse({})).toEqual({})
+  })
+})
+
+describe('appSignInPath', () => {
+  const challenge = 'ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0'
+
+  it('keeps the challenge and app for Clerk to come back to', () => {
+    expect(appSignInPath({ challenge, app: 'dev.tugy.recipes' })).toBe(`/app-sign-in?challenge=${challenge}&app=dev.tugy.recipes`)
+  })
+
+  it('is the bare page for an app that sent neither (1.2.0)', () => {
+    expect(appSignInPath({})).toBe('/app-sign-in')
+    expect(appSignInPath({ challenge: undefined, app: 'dev.tugy.recipes' })).toBe('/app-sign-in?app=dev.tugy.recipes')
   })
 })
