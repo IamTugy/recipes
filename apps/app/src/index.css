@@ -80,6 +80,8 @@ layer(base);
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
   --spacing-safe-left: env(safe-area-inset-left, 0px);
   --spacing-safe-right: env(safe-area-inset-right, 0px);
+  /* The phone tab bar's measured height (TabBar.tsx), 0 where there is none: pb-tab-bar, bottom-tab-bar. */
+  --spacing-tab-bar: var(--tab-bar-height, 0px);
 }
 
 /* A bare `border` is a hairline in the tint token (Tailwind 4's default would be currentColor). */
