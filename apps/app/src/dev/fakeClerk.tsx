@@ -16,8 +16,11 @@ export function ClerkProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+// `localStorage.previewSignedOut = '1'` shows the signed-out screens, for checking the sign-in design.
+const signedIn = () => localStorage.getItem('previewSignedOut') !== '1'
+
 export function useAuth() {
-  return { isLoaded: true, isSignedIn: true, userId: previewUser.id, getToken }
+  return { isLoaded: true, isSignedIn: signedIn(), userId: previewUser.id, getToken }
 }
 
 export function useUser() {
@@ -28,6 +31,15 @@ export function useClerk() {
   return { signOut: async () => undefined, openUserProfile: () => undefined }
 }
 
+// A stand-in for Clerk's form with the same parts (Google, a divider, email, continue), so the screen around it can be
+// laid out and checked.
 export function SignIn() {
-  return null
+  return (
+    <div className="flex flex-col gap-4">
+      <button type="button" className="h-14 rounded-full border border-tint/10 bg-card text-base font-medium text-ink">Google</button>
+      <div className="flex items-center gap-3 text-sm text-ink/50"><span className="h-px flex-1 bg-tint/10" />or<span className="h-px flex-1 bg-tint/10" /></div>
+      <input aria-label="Email" placeholder="name@example.com" className="h-14 rounded-2xl border border-tint/10 bg-card px-4 text-base" />
+      <button type="button" className="h-14 rounded-full bg-cobalt text-base font-semibold text-on-cobalt">Continue</button>
+    </div>
+  )
 }
