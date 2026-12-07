@@ -10,6 +10,7 @@ import CookReminderBanner from './components/CookReminderBanner'
 import './index.css'
 import App from './App.tsx'
 import { watchDevice } from './lib/device'
+import { Toaster } from './components/ui/sonner'
 
 if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
   throw new Error('Add VITE_CLERK_PUBLISHABLE_KEY to the environment')
@@ -27,6 +28,7 @@ createRoot(document.getElementById('root')!).render(
               <JobsWatcher />
               <CookReminderBanner />
               <App />
+              <Toaster position="bottom-center" />
             </ToastProvider>
           </LocalizedClerkProvider>
         </LanguageProvider>

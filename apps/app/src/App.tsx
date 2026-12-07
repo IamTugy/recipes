@@ -21,6 +21,8 @@ import ChefProfilePage from './components/ChefProfilePage'
 import FollowingFeedPage from './components/FollowingFeedPage'
 import PeoplePage from './components/PeoplePage'
 import LeaderboardPage from './components/LeaderboardPage'
+// The component catalogue exists only in dev builds (`pnpm dev`, then /#/dev/catalogue); production never loads it.
+const Catalogue = import.meta.env.DEV ? lazy(() => import('./components/dev/Catalogue')) : null
 const CookHistoryPage = lazy(() => import('./components/CookHistoryPage'))
 const CookHistoryRecipePage = lazy(() => import('./components/CookHistoryRecipePage'))
 import TimerPanel from './components/TimerPanel'
@@ -192,6 +194,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleEscape)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cookSession is a new object every render from useCookSession(); lightboxUrl and setLightboxUrl are the only fields this effect reads/calls and are already listed, so excluding the parent object is intentional
   }, [cookSession.lightboxUrl, cookSession.setLightboxUrl])
+
+  if (Catalogue && window.location.hash.startsWith('#/dev/catalogue')) {
+    return <Suspense fallback={null}><Catalogue /></Suspense>
+  }
 
   if (!isLoaded) {
     return <div className="min-h-dvh bg-bg" />
