@@ -1,5 +1,3 @@
-import { apiUrl } from './apiOrigin'
-
 const R2_PUBLIC_URL = 'https://recipes-assets.tugy.dev'
 
 // Must match ALLOWED_WIDTHS in api/src/share/share-image.service.ts - the
@@ -16,5 +14,5 @@ export type ImageWidth = 160 | 320 | 640 | 1200
 // the backend can only resize images it's allowed to fetch.
 export function resizedImage(url: string | null | undefined, width: ImageWidth): string | undefined {
   if (!url || !url.startsWith(`${R2_PUBLIC_URL}/`)) return url ?? undefined
-  return apiUrl(`/api/share/image?src=${encodeURIComponent(url)}&w=${width}`)
+  return `/api/share/image?src=${encodeURIComponent(url)}&w=${width}`
 }

@@ -6,6 +6,7 @@ import { RedisModule } from './redis/redis.module'
 import { AuthModule } from './auth/auth.module'
 import { RecipesModule } from './recipes/recipes.module'
 import { FavoritesModule } from './favorites/favorites.module'
+import { AppSignInModule } from './app-sign-in/app-sign-in.module'
 import { RatingsModule } from './ratings/ratings.module'
 import { NotesModule } from './notes/notes.module'
 import { CollectionsModule } from './collections/collections.module'
@@ -33,6 +34,7 @@ import { CookTogetherModule } from './cook-together/cook-together.module'
     AuthModule,
     RecipesModule,
     FavoritesModule,
+    AppSignInModule,
     RatingsModule,
     NotesModule,
     CollectionsModule,

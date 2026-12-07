@@ -4,18 +4,41 @@
   "version": "0.1.0",
   "identifier": "dev.tugy.recipes.beta",
   "build": {
-    "beforeDevCommand": "pnpm dev --port 1420 --strictPort",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build:app",
-    "frontendDist": "../dist"
+    "frontendDist": "https://recipes.tugy.dev"
   },
   "app": {
-    "windows": [{ "label": "main", "title": "Recipes", "url": "index.html" }],
-    "security": { "csp": null }
+    "windows": [
+      {
+        "label": "main",
+        "title": "Recipes",
+        "url": "https://recipes.tugy.dev"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        {
+          "scheme": [
+            "dev.tugy.recipes"
+          ],
+          "appLink": false
+        }
+      ]
+    }
   }
 }
