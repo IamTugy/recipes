@@ -126,6 +126,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/app/src-tauri
+      # Gradle's downloads (Kotlin, AGP) cached between runs: a cold build fetches hundreds of POMs from Maven Central,
+      # which answers busy runners with 429 Too Many Requests. Written from main only, setup-gradle's default.
+      - if: steps.scope.outputs.build == 'true'
+        uses: gradle/actions/setup-gradle@v4
       - if: steps.scope.outputs.build == 'true'
         run: pnpm install --frozen-lockfile
       - name: Debug APK (arm64)
