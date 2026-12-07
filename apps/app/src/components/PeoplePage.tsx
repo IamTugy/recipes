@@ -15,7 +15,7 @@ function PersonRow({ user, chefLabel }: { user: UserSearchResult; chefLabel: str
     <li className="flex items-center gap-3 p-3">
       <Link to="/chef/$userId" params={{ userId: user.userId }} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar name={displayName} imageUrl={user.imageUrl ?? null} size="md" />
-        <span className="truncate text-base font-medium text-cream">{displayName}</span>
+        <span className="truncate text-base font-medium text-ink">{displayName}</span>
       </Link>
       <FollowButton userId={user.userId} />
     </li>
@@ -33,7 +33,7 @@ export default function PeoplePage() {
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
       <PageHeader title={tx.findPeople} subtitle={tx.findPeopleSubtitle}>
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
+          <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
           <input
             type="search"
             value={query}

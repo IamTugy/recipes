@@ -137,16 +137,16 @@ export default function RecipeImportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors'
-  const labelClass = 'block text-xs font-semibold text-cream/50 mb-1'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors'
+  const labelClass = 'block text-xs font-semibold text-ink/50 mb-1'
 
   return (
     <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-2xl font-bold text-cream">
+        <h1 className="text-2xl font-bold text-ink">
           {tx.importRecipeWithAI}
         </h1>
-        <p className="text-sm text-cream/50">
+        <p className="text-sm text-ink/50">
           {tx.pasteRecipeTextAWebsiteLink}
         </p>
 
@@ -178,8 +178,8 @@ export default function RecipeImportPage() {
               }}
               className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm transition-colors cursor-pointer ${
                 isDraggingDoc
-                  ? 'border-amber/50 bg-amber/6 text-cream/70'
-                  : 'border-tint/15 text-cream/40 hover:border-amber/30 hover:text-cream/60'
+                  ? 'border-cobalt/50 bg-cobalt/6 text-ink/70'
+                  : 'border-tint/15 text-ink/40 hover:border-cobalt/30 hover:text-ink/60'
               }`}
             >
               <input
@@ -189,11 +189,11 @@ export default function RecipeImportPage() {
                 className="hidden"
               />
               {docFile ? (
-                <span className="text-cream/70">{docFile.name}</span>
+                <span className="text-ink/70">{docFile.name}</span>
               ) : (
                 <>
                   <span>{tx.dragAFileHereOrClick}</span>
-                  <span className="text-xs text-cream/25">PDF / DOCX</span>
+                  <span className="text-xs text-ink/25">PDF / DOCX</span>
                 </>
               )}
             </label>
@@ -213,8 +213,8 @@ export default function RecipeImportPage() {
               }}
               className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm transition-colors cursor-pointer overflow-hidden ${
                 isDraggingPhoto
-                  ? 'border-amber/50 bg-amber/6 text-cream/70'
-                  : 'border-tint/15 text-cream/40 hover:border-amber/30 hover:text-cream/60'
+                  ? 'border-cobalt/50 bg-cobalt/6 text-ink/70'
+                  : 'border-tint/15 text-ink/40 hover:border-cobalt/30 hover:text-ink/60'
               }`}
             >
               <input
@@ -226,12 +226,12 @@ export default function RecipeImportPage() {
               {photoFile && photoPreview ? (
                 <div className="flex items-center gap-3">
                   <img src={photoPreview} alt="" className="w-16 h-16 object-cover rounded-md" />
-                  <span className="text-cream/70">{photoFile.name}</span>
+                  <span className="text-ink/70">{photoFile.name}</span>
                 </div>
               ) : (
                 <>
                   <span>{tx.dragAPhotoHereOrClick}</span>
-                  <span className="text-xs text-cream/25">{tx.aPhotoOfACookbookPage}</span>
+                  <span className="text-xs text-ink/25">{tx.aPhotoOfACookbookPage}</span>
                 </>
               )}
             </label>

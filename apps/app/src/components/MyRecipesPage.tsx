@@ -52,8 +52,8 @@ const statusLabel: Record<StatusFilter, { he: string; en: string }> = {
 }
 
 const statusClass: Record<StatusFilter, string> = {
-  draft: 'bg-tint/10 text-cream/40',
-  pending_review: 'bg-amber/10 text-amber',
+  draft: 'bg-tint/10 text-ink/40',
+  pending_review: 'bg-cobalt/10 text-cobalt',
   published: 'bg-herb/10 text-herb',
   rejected: 'bg-red-500/10 text-red-400',
 }
@@ -170,7 +170,7 @@ export default function MyRecipesPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.myRecipes}</h1>
+        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.myRecipes}</h1>
         <div role="tablist" className="flex gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           {tabs.map(tabDef => (
             <button type="button"
@@ -179,13 +179,13 @@ export default function MyRecipesPage() {
               aria-selected={activeTab === tabDef.key}
               onClick={() => setActiveTab(tabDef.key)}
               className={`flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors ${
-                activeTab === tabDef.key ? 'bg-amber text-bg' : 'text-cream/70 hover:text-cream'
+                activeTab === tabDef.key ? 'bg-cobalt text-bg' : 'text-ink/70 hover:text-ink'
               }`}
             >
               {tabDef.label}
               {!!tabDef.badge && (
                 <span className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold ${
-                  activeTab === tabDef.key ? 'bg-bg text-amber' : 'bg-amber text-bg'
+                  activeTab === tabDef.key ? 'bg-bg text-cobalt' : 'bg-cobalt text-bg'
                 }`}>
                   {tabDef.badge}
                 </span>
@@ -193,11 +193,11 @@ export default function MyRecipesPage() {
             </button>
           ))}
         </div>
-        {activeTab === 'submissions' && <p className="max-w-2xl text-base text-cream/70">{tx.recentAIQualityReviewOutcomesAcross}</p>}
-        {activeTab === 'jobs' && <p className="max-w-2xl text-base text-cream/70">{tx.jobsDescription}</p>}
+        {activeTab === 'submissions' && <p className="max-w-2xl text-base text-ink/70">{tx.recentAIQualityReviewOutcomesAcross}</p>}
+        {activeTab === 'jobs' && <p className="max-w-2xl text-base text-ink/70">{tx.jobsDescription}</p>}
         {activeTab === 'recipes' && (
           <div className="relative max-w-xl">
-            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
+            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
             <input
               type="search"
               value={search}
@@ -205,7 +205,7 @@ export default function MyRecipesPage() {
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
               enterKeyHint="search"
-              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-cream shadow-sm outline-none placeholder:text-cream/50 focus:border-amber"
+              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-ink shadow-sm outline-none placeholder:text-ink/50 focus:border-cobalt"
             />
           </div>
         )}
@@ -234,11 +234,11 @@ export default function MyRecipesPage() {
           onToggleGroup={() => {}}
           advancedExtra={(
             <section className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium text-cream/70">{tx.status}</h3>
+              <h3 className="text-sm font-medium text-ink/70">{tx.status}</h3>
               <AppSelect
                 value={activeStatus ?? 'all'}
                 onValueChange={value => setActiveStatus(value === 'all' ? null : value as StatusFilter)}
-                triggerClassName="h-11 rounded-xl border border-tint/10 bg-card px-3 text-base text-cream/80"
+                triggerClassName="h-11 rounded-xl border border-tint/10 bg-card px-3 text-base text-ink/80"
                 options={[
                   { value: 'all', label: tx.all },
                   ...STATUS_FILTERS.map(s => ({ value: s, label: statusLabel[s][lang] })),
@@ -284,13 +284,13 @@ export default function MyRecipesPage() {
                         <RecipePhoto recipe={r} width={160} />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="truncate text-lg font-semibold text-cream">
+                        <p className="truncate text-lg font-semibold text-ink">
                           <TranslatedText
                             primary={lang === 'he' ? r.titleHe : r.title}
                             secondary={lang === 'he' ? r.title : r.titleHe}
                           />
                         </p>
-                        <p className="flex items-center gap-2 text-sm text-cream/70">
+                        <p className="flex items-center gap-2 text-sm text-ink/70">
                           <span>{tx.categories[r.category]} · {tx.difficulty[r.difficulty]}</span>
                           {showBadge && (
                             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass[status]}`}>
@@ -305,7 +305,7 @@ export default function MyRecipesPage() {
                         to="/recipes/$id/edit"
                         params={{ id: r.id }}
                         aria-label={tx.editRecipe}
-                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-tint/5 hover:text-cream"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-tint/5 hover:text-ink"
                       >
                         <Pencil aria-hidden className="size-5" />
                       </Link>

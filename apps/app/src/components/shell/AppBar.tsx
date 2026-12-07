@@ -6,7 +6,7 @@ import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 const iconButton =
-  'relative flex size-11 items-center justify-center rounded-full text-cream/70 transition-colors hover:bg-tint/5 hover:text-cream focus-visible:outline-2 focus-visible:outline-amber'
+  'relative flex size-11 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-tint/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt'
 
 // The bar across the top of every signed-in screen: the cookbook's name, and the three things that follow you from
 // screen to screen (notifications, cooking together, the shopping list). Drawn under the status bar on a phone.
@@ -24,7 +24,7 @@ export function AppBar({ shoppingCount, onOpenShoppingList, onOpenCookTogether, 
         <Link
           to="/"
           aria-label={tx.goToHome}
-          className="min-w-0 flex-1 truncate text-2xl font-semibold text-cream"
+          className="min-w-0 flex-1 truncate text-2xl font-semibold text-ink"
         >
           {tx.siteTitle}
         </Link>
@@ -46,7 +46,7 @@ export function CountBadge({ count, className }: { count: number; className?: st
   return (
     <span
       className={cn(
-        'absolute top-1 end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-xs leading-none font-semibold text-bg',
+        'absolute top-1 end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-cobalt px-1 text-xs leading-none font-semibold text-bg',
         className,
       )}
     >

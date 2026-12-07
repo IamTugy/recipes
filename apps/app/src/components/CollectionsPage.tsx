@@ -78,7 +78,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="text-4xl leading-tight font-semibold text-cream">{tx.myCollections}</h1>
+        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.myCollections}</h1>
         <form
           className="flex max-w-xl gap-2"
           onSubmit={event => { event.preventDefault(); handleCreate() }}
@@ -140,15 +140,15 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
                       title={tx.clickToRename}
                       className="flex min-w-0 items-baseline gap-2 text-start"
                     >
-                      <h2 className="truncate text-2xl font-semibold text-cream">{col.name}</h2>
-                      <span className="shrink-0 text-base text-cream/60">{col.recipeIds.length}</span>
+                      <h2 className="truncate text-2xl font-semibold text-ink">{col.name}</h2>
+                      <span className="shrink-0 text-base text-ink/60">{col.recipeIds.length}</span>
                     </button>
                   )}
                   <span className="flex-1" />
                   <ActionsMenu lang={lang} triggerLabel={tx.moreActions} items={menuItems(col)} />
                 </div>
                 {colRecipes.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-tint/15 px-4 py-6 text-center text-base text-cream/60">
+                  <p className="rounded-2xl border border-dashed border-tint/15 px-4 py-6 text-center text-base text-ink/60">
                     {tx.noRecipesInThisCollectionYet}
                   </p>
                 ) : (
@@ -189,7 +189,7 @@ function CollectionTile({ recipe, lang, removeLabel, onRemove }: {
             className="motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
           />
         </div>
-        <p className="line-clamp-2 text-sm leading-snug font-medium text-cream transition-colors group-hover:text-amber">
+        <p className="line-clamp-2 text-sm leading-snug font-medium text-ink transition-colors group-hover:text-cobalt">
           <TranslatedText
             primary={lang === 'he' ? recipe.titleHe : recipe.title}
             secondary={lang === 'he' ? recipe.title : recipe.titleHe}

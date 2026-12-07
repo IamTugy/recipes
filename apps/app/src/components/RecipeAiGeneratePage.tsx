@@ -34,22 +34,22 @@ export default function RecipeAiGeneratePage() {
     }
   }
 
-  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors'
 
   return (
     <div className="min-h-dvh bg-bg pt-20 pb-16 px-4">
       <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-2xl font-bold text-cream">
+        <h1 className="text-2xl font-bold text-ink">
           {tx.researchARecipeWithAI}
         </h1>
-        <p className="text-sm text-cream/50">
+        <p className="text-sm text-ink/50">
           {tx.theAIWillSearchTheWeb}
         </p>
 
         {error && <div className="card p-3 text-sm text-red-400 border border-red-400/20">{error}</div>}
 
         <div className="card p-5 space-y-3">
-          <label className="block text-xs font-semibold text-cream/50">
+          <label className="block text-xs font-semibold text-ink/50">
             {tx.whatRecipeDoYouWant}
           </label>
           <textarea

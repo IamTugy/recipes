@@ -43,12 +43,12 @@ const STATUS_ORDER: Record<RequestStatus, number> = {
 }
 
 // A text action on a request (approve, deny, edit...): a 44px target that reads as a link.
-const action = (tone: 'amber' | 'muted' | 'danger') => cn(
+const action = (tone: 'cobalt' | 'muted' | 'danger') => cn(
   'flex h-11 items-center rounded-xl px-3 text-base font-medium transition-colors disabled:opacity-40',
   match(tone)
-    .with('amber', () => 'text-amber hover:bg-amber/10')
-    .with('muted', () => 'text-cream/70 hover:bg-tint/5 hover:text-cream')
-    .with('danger', () => 'text-terra hover:bg-terra/10')
+    .with('cobalt', () => 'text-cobalt hover:bg-cobalt/10')
+    .with('muted', () => 'text-ink/70 hover:bg-tint/5 hover:text-ink')
+    .with('danger', () => 'text-tomato hover:bg-tomato/10')
     .exhaustive(),
 )
 
@@ -236,7 +236,7 @@ export default function FeatureRequestsPage() {
             </div>
           )}
           <div className="flex items-center gap-2">
-            <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-cream/80 transition-colors hover:text-cream">
+            <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-ink/80 transition-colors hover:text-ink">
               <Camera aria-hidden className="size-5" />
               {photoUploading
                 ? (tx.uploading)
@@ -269,11 +269,11 @@ export default function FeatureRequestsPage() {
         ) : (
           <>
             <div className="flex items-center justify-end gap-2">
-              <span className="text-sm text-cream/60">{tx.sortBy}</span>
+              <span className="text-sm text-ink/60">{tx.sortBy}</span>
               <AppSelect
                 value={sortMode}
                 onValueChange={setSortMode}
-                triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-cream/80"
+                triggerClassName="h-10 rounded-xl border border-tint/10 bg-card px-3 text-sm text-ink/80"
                 aria-label={tx.sortBy}
                 options={[
                   { value: 'status', label: tx.sortByStatus },
@@ -294,13 +294,13 @@ export default function FeatureRequestsPage() {
                 closed: tx.closed,
               }
               const statusClass: Record<RequestStatus, string> = {
-                pending: 'bg-amber/10 text-amber',
+                pending: 'bg-cobalt/10 text-cobalt',
                 approved: 'bg-herb/10 text-herb',
-                denied: 'bg-terra/12 text-terra',
-                'in-progress': 'bg-amber/10 text-amber',
-                'needs-input': 'bg-terra/12 text-terra',
+                denied: 'bg-tomato/12 text-tomato',
+                'in-progress': 'bg-cobalt/10 text-cobalt',
+                'needs-input': 'bg-tomato/12 text-tomato',
                 'pr-open': 'bg-herb/10 text-herb',
-                closed: 'bg-tint/10 text-cream/60',
+                closed: 'bg-tint/10 text-ink/60',
               }
               const canApprove = status === 'pending' || status === 'needs-input'
               const canEdit = status === 'pending' && r.submittedBy === userId
@@ -343,7 +343,7 @@ export default function FeatureRequestsPage() {
                         </div>
                       )}
                       <div className="flex items-center gap-3">
-                        <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-cream/80 transition-colors hover:text-cream">
+                        <label className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-tint/15 px-3 text-base font-medium text-ink/80 transition-colors hover:text-ink">
                           {editPhotoUploading
                             ? (tx.uploading)
                             : editPhotoUrl
@@ -377,12 +377,12 @@ export default function FeatureRequestsPage() {
                   ) : (
                     <>
                       <div className="flex items-start justify-between gap-3">
-                        <h2 className="text-xl font-semibold text-cream">{r.title}</h2>
+                        <h2 className="text-xl font-semibold text-ink">{r.title}</h2>
                         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[status]}`}>
                           {statusLabel[status]}
                         </span>
                       </div>
-                      <p className="whitespace-pre-wrap text-base text-cream/80">
+                      <p className="whitespace-pre-wrap text-base text-ink/80">
                         {bodyText}
                       </p>
                       {bodyImageUrl && (
@@ -395,7 +395,7 @@ export default function FeatureRequestsPage() {
                         </a>
                       )}
                       {status === 'denied' && r.denialReason && (
-                        <p className="whitespace-pre-wrap text-base text-terra">
+                        <p className="whitespace-pre-wrap text-base text-tomato">
                           {tx.denialReason}{r.denialReason}
                         </p>
                       )}
@@ -429,7 +429,7 @@ export default function FeatureRequestsPage() {
                           {isOwner && canApprove && (
                             <button type="button"
                               onClick={() => handleApprove(r.number)}
-                              className={action("amber")}
+                              className={action("cobalt")}
                             >
                               {status === 'needs-input'
                                 ? (tx.retry)

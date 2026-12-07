@@ -15,7 +15,7 @@ export default function EditRecipePage() {
   const { recipe, loading } = useRecipe(id)
 
   if (loading) {
-    return <div className="min-h-dvh bg-bg pt-20 px-4 text-center text-cream/30 text-sm">{tx.loading}</div>
+    return <div className="min-h-dvh bg-bg pt-20 px-4 text-center text-ink/30 text-sm">{tx.loading}</div>
   }
 
   if (!recipe) {
@@ -23,7 +23,7 @@ export default function EditRecipePage() {
       <div className="min-h-dvh bg-bg flex items-center justify-center pt-14">
         <div className="text-center">
           <p className="text-6xl mb-4">🍳</p>
-          <p className="text-cream/60 text-lg">{tx.notFound}</p>
+          <p className="text-ink/60 text-lg">{tx.notFound}</p>
           <button type="button" onClick={() => navigate({ to: '/' })} className="btn-primary mt-6">
             {tx.backToRecipes}
           </button>
@@ -62,13 +62,13 @@ export default function EditRecipePage() {
   // is shared with the blank-draft flow that has nothing to show here.
   const duplicateBanner = recipe.status === 'rejected' && recipe.duplicateReview?.isDuplicate ? (
     <div className="card p-4 mb-4 border border-red-400/20">
-      <p className="text-sm font-semibold text-cream mb-1">{tx.duplicateBlockedTitle}</p>
-      <p className="text-xs text-cream/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
+      <p className="text-sm font-semibold text-ink mb-1">{tx.duplicateBlockedTitle}</p>
+      <p className="text-xs text-ink/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
       <div className="flex items-center gap-3">
-        <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors">
+        <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
-        <Link to="/recipes/$id" params={{ id: recipe.id }} className="text-xs text-cream/40 hover:text-cream/70 transition-colors">
+        <Link to="/recipes/$id" params={{ id: recipe.id }} className="text-xs text-ink/40 hover:text-ink/70 transition-colors">
           {tx.manageDisputeOnRecipePage}
         </Link>
       </div>
@@ -76,7 +76,7 @@ export default function EditRecipePage() {
   ) : recipe.duplicateReview?.isDuplicate && recipe.disputeStatus === 'approved' ? (
     <div className="card p-4 mb-4 border border-herb/30">
       <p className="text-sm font-semibold text-herb mb-1">{tx.disputeApprovedTitle}</p>
-      <p className="text-xs text-cream/60">{tx.disputeApprovedIntro}</p>
+      <p className="text-xs text-ink/60">{tx.disputeApprovedIntro}</p>
     </div>
   ) : null
 

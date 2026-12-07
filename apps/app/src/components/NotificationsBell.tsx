@@ -46,12 +46,12 @@ export default function NotificationsBell() {
       <button
         type="button"
         onClick={() => handleOpenChange(true)}
-        className="relative flex size-11 items-center justify-center rounded-full text-cream/70 transition-colors hover:bg-tint/5 hover:text-cream"
+        className="relative flex size-11 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-tint/5 hover:text-ink"
         aria-label={tx.notifications}
       >
         <Bell aria-hidden className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 text-xs leading-none font-semibold text-bg">
+          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-cobalt px-1 text-xs leading-none font-semibold text-bg">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -62,7 +62,7 @@ export default function NotificationsBell() {
           dir={lang === 'he' ? 'rtl' : 'ltr'}
           className="max-h-dvh gap-4 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
         >
-          <SheetTitle className="text-2xl font-semibold text-cream">{tx.notifications}</SheetTitle>
+          <SheetTitle className="text-2xl font-semibold text-ink">{tx.notifications}</SheetTitle>
           {loading ? (
             <div className="flex flex-col gap-2">
               {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-tint/5" />)}
@@ -82,17 +82,17 @@ export default function NotificationsBell() {
                     >
                       <Avatar name={actor} imageUrl={n.actorImageUrl} size="md" />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-base text-cream">
+                        <span className="text-base text-ink">
                           {match(n.type)
                             .with('new_follower', () => tx.startedFollowingYou(actor))
                             .with('new_rating', () => tx.ratedYourRecipe(actor))
                             .exhaustive()}
                         </span>
-                        <span className="text-sm text-cream/60">
+                        <span className="text-sm text-ink/60">
                           {formatDistanceToNowStrict(new Date(n.createdAt), { addSuffix: true, locale: lang === 'he' ? he : enUS })}
                         </span>
                       </span>
-                      {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-amber" />}
+                      {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-cobalt" />}
                     </button>
                   </li>
                 )

@@ -119,7 +119,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
 
   return (
     <Modal open onOpenChange={next => { if (!next && !enhancing) onCancel() }} zIndexClassName="z-50" panelClassName="max-w-lg p-5 space-y-4">
-      <Dialog.Title className="text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-ink">
         {resultUrl
           ? (tx.doesThisLookRight)
           : (tx.enhancePhotoWithAI)}
@@ -129,7 +129,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
         <img src={resultUrl ?? imageUrl} alt="" className="w-full h-full object-contain" />
         {enhancing && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <svg className="w-8 h-8 animate-spin text-amber" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-8 h-8 animate-spin text-cobalt" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </div>
@@ -138,7 +138,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
 
       {resultUrl ? (
         <>
-          <p className="text-xs text-cream/40">
+          <p className="text-xs text-ink/40">
             {tx.theOriginalPhotoIsnTReplaced}
           </p>
           <div className="flex items-center justify-end gap-3">
@@ -167,8 +167,8 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
                   aria-pressed={picked}
                   className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors disabled:opacity-40 ${
                     picked
-                      ? 'bg-amber/15 border-amber/40 text-amber'
-                      : 'border-tint/10 text-cream/60 hover:text-cream/90 hover:border-amber/30'
+                      ? 'bg-cobalt/15 border-cobalt/40 text-cobalt'
+                      : 'border-tint/10 text-ink/60 hover:text-ink/90 hover:border-cobalt/30'
                   }`}
                 >
                   {lang === 'he' ? preset.label.he : preset.label.en}
@@ -185,7 +185,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
             rows={3}
             maxLength={600}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none disabled:opacity-50"
           />
 
           {error && <p className="text-xs text-red-400">{error}</p>}

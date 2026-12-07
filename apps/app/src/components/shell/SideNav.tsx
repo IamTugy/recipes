@@ -24,7 +24,7 @@ export function SideNav() {
       <div className="p-3">
         <Link
           to="/recipes/new"
-          className="flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-amber text-xs font-medium text-bg transition-opacity hover:opacity-90 roomy:flex-row roomy:gap-2 roomy:text-base"
+          className="flex h-12 w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cobalt text-xs font-medium text-bg transition-opacity hover:opacity-90 roomy:flex-row roomy:gap-2 roomy:text-base"
         >
           <Plus aria-hidden className="size-5" strokeWidth={2.5} />
           <span className="sr-only roomy:not-sr-only">{tx.newRecipe2}</span>
@@ -45,7 +45,7 @@ export function SideNav() {
       </div>
       <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
         <SheetContent side={sheetSide({ edge: 'start', lang })} dir={lang === 'he' ? 'rtl' : 'ltr'} className="w-80 border-tint/10 bg-bg p-4 pt-safe-top">
-          <SheetTitle className="px-3 pt-4 text-2xl text-cream">{tx.settings}</SheetTitle>
+          <SheetTitle className="px-3 pt-4 text-2xl text-ink">{tx.settings}</SheetTitle>
           <AccountControls />
         </SheetContent>
       </Sheet>
@@ -54,7 +54,7 @@ export function SideNav() {
 }
 
 const item =
-  'relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-xs text-cream/60 transition-colors hover:bg-tint/5 hover:text-cream focus-visible:outline-2 focus-visible:outline-amber data-[status=active]:bg-amber/10 data-[status=active]:text-amber roomy:h-11 roomy:flex-row roomy:justify-start roomy:gap-3 roomy:px-3 roomy:text-start roomy:text-base'
+  'relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-xs text-ink/60 transition-colors hover:bg-tint/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt data-[status=active]:bg-cobalt/10 data-[status=active]:text-cobalt roomy:h-11 roomy:flex-row roomy:justify-start roomy:gap-3 roomy:px-3 roomy:text-start roomy:text-base'
 
 function Item({ link }: { link: NavLink }) {
   const { Icon } = link
