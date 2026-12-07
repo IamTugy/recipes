@@ -1,53 +1,60 @@
-import { useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRight, Link2, PenLine, Sparkles } from 'lucide-react'
 import { useLanguage } from '../hooks/useLanguage'
-import { t } from "../i18n";
+import { t } from '../i18n'
 
 function bookmarkletHref(origin: string) {
-  // The app is a HashRouter - everything after "#" is what the router
-  // actually sees, so the target must be a hash URL, not a plain path
-  // (which would just load the app fresh at Home with the url= silently
-  // ignored, same bug the share_target manifest action had).
   const script = `(function(){location.href=${JSON.stringify(`${origin}/recipes/import?url=`)}+encodeURIComponent(location.href);})();`
   return `javascript:${script}`
 }
 
+// The "+" screen: three ways to add a recipe as large cards (AI research first, it does the most), then, on a computer,
+// the bookmarklet that imports the page you're on (phone browsers can't run bookmarklets).
 export default function NewRecipePage() {
-  const navigate = useNavigate()
   const { lang } = useLanguage()
   const tx = t[lang]
 
   return (
-    <div className="min-h-dvh bg-bg pt-20 px-4">
-      <div className="max-w-md mx-auto space-y-4 text-center">
-        <h1 className="font-serif text-2xl font-bold text-cream mb-6">
-          {tx.howWouldYouLikeToAdd}
-        </h1>
-        <button type="button" onClick={() => navigate({ to: '/recipes/generate' })} className="btn-primary w-full">
-          {tx.researchARecipeWithAI}
-        </button>
-        <button type="button" onClick={() => navigate({ to: '/recipes/import' })} className="btn-ghost w-full">
-          {tx.importWithAI}
-        </button>
-        <button type="button" onClick={() => navigate({ to: '/recipes/new/blank' })} className="btn-ghost w-full">
-          {tx.startFromScratch}
-        </button>
+    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
+      <h1 className="font-serif text-4xl leading-tight font-semibold text-cream">{tx.howWouldYouLikeToAdd}</h1>
+      <nav className="flex flex-col gap-3">
+        <AddOption to="/recipes/generate" icon={<Sparkles aria-hidden />} title={tx.addOptionResearch} hint={tx.addOptionResearchHint} primary />
+        <AddOption to="/recipes/import" icon={<Link2 aria-hidden />} title={tx.addOptionImport} hint={tx.addOptionImportHint} />
+        <AddOption to="/recipes/new/blank" icon={<PenLine aria-hidden />} title={tx.addOptionBlank} hint={tx.addOptionBlankHint} />
+      </nav>
 
-        <div className="card p-4 space-y-2 text-start">
-          <p className="text-xs font-semibold text-cream/50">
-            {tx.quickImport}
-          </p>
-          <p className="text-sm text-cream/50">
-            {tx.dragThisButtonToYourBrowser}
-          </p>
-          <a
-            href={bookmarkletHref(window.location.origin)}
-            className="btn-ghost inline-block text-sm"
-            draggable
-          >
-            {tx.importToCookbook}
-          </a>
-        </div>
-      </div>
+      <section className="flex flex-col items-start gap-3 rounded-3xl border border-dashed border-tint/15 p-5 phone:hidden tablet:hidden roomy:flex">
+        <h2 className="font-serif text-xl font-semibold text-cream">{tx.quickImport}</h2>
+        <p className="text-base text-cream/70">{tx.dragThisButtonToYourBrowser}</p>
+        <a href={bookmarkletHref(window.location.origin)} className="btn-ghost" draggable>{tx.importToCookbook}</a>
+      </section>
     </div>
+  )
+}
+
+function AddOption({ to, icon, title, hint, primary }: {
+  to: '/recipes/generate' | '/recipes/import' | '/recipes/new/blank'
+  icon: ReactNode
+  title: string
+  hint: string
+  primary?: boolean
+}) {
+  return (
+    <Link
+      to={to}
+      className={`group flex items-center gap-4 rounded-3xl border p-5 transition-colors ${
+        primary ? 'border-amber bg-amber text-bg hover:opacity-90' : 'border-tint/10 bg-card text-cream hover:border-amber/40'
+      }`}
+    >
+      <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl [&_svg]:size-6 ${primary ? 'bg-bg/15' : 'bg-amber/12 text-amber'}`}>
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="font-serif text-xl leading-tight font-semibold">{title}</span>
+        <span className={`text-sm ${primary ? 'text-bg/80' : 'text-cream/70'}`}>{hint}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 opacity-60 rtl:rotate-180" />
+    </Link>
   )
 }
