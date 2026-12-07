@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { ChevronRight, CloudOff, Dices, Heart, Search, SearchX, Sparkles } from 'lucide-react'
 import { EmptyState } from './EmptyState'
+import { recipeGridClass } from './recipeGrid'
 import { Button } from './ui/button'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
@@ -379,7 +380,7 @@ export default function Home() {
         })()}
 
         {loading ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 tablet:grid-cols-3 tablet:gap-x-4 roomy:grid-cols-4 roomy:gap-x-5">
+          <div className={recipeGridClass}>
             {Array.from({ length: 8 }, (_, i) => <RecipeCardSkeleton key={i} />)}
           </div>
         ) : error ? (

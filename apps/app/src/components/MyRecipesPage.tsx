@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
+import { BookOpen, Pencil, Plus, Search, SearchX } from 'lucide-react'
+import { EmptyState } from './EmptyState'
+import { Button } from './ui/button'
+import RecipePhoto from './RecipePhoto'
+import { recipeGridClass } from './recipeGrid'
 import type { MY_RECIPES_TABS } from '../router/routes'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
@@ -7,11 +12,10 @@ import { useMyRecipes, useDuplicateDisputes } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
 import { useJobs } from '../hooks/useJobs'
 import { OWNER_USER_ID } from '../lib/admin'
-import { t, categoryEmoji } from '../i18n'
+import { t } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import RecipeCard from './RecipeCard'
 import RecipeCardSkeleton from './RecipeCardSkeleton'
-import RecipePlaceholder from './RecipePlaceholder'
 import SubmissionsPage from './SubmissionsPage'
 import JobsPage from './JobsPage'
 import RecipeFilterBar, { type SortOption, type ViewMode } from './RecipeFilterBar'
@@ -27,9 +31,7 @@ import {
   getSharedSort, setSharedSort,
 } from '../lib/sharedRecipeFilters'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
-import { resizedImage } from '../lib/image'
 import TranslatedText from './TranslatedText'
-import SkeletonImage from './SkeletonImage'
 
 type PageTab = (typeof MY_RECIPES_TABS)[number]
 
@@ -166,76 +168,55 @@ export default function MyRecipesPage() {
   ]
 
   return (
-    <div className="min-h-dvh bg-bg pt-14">
-      <div className="max-w-6xl mx-auto px-6 pt-10 pb-3">
-        <h1 className="font-serif text-2xl font-bold text-cream mb-4">
-          {tx.myRecipes}
-        </h1>
-
-        <div className="flex gap-1.5 mb-3">
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24">
+      <header className="flex flex-col gap-4">
+        <h1 className="font-serif text-4xl leading-tight font-semibold text-cream">{tx.myRecipes}</h1>
+        <div role="tablist" className="flex gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           {tabs.map(tabDef => (
             <button type="button"
               key={tabDef.key}
+              role="tab"
+              aria-selected={activeTab === tabDef.key}
               onClick={() => setActiveTab(tabDef.key)}
-              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold tracking-wide rounded-full border transition-colors ${
-                activeTab === tabDef.key
-                  ? 'text-amber bg-amber/10 border-amber/20'
-                  : 'text-cream/50 hover:text-cream/80 border-tint/10'
+              className={`flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors ${
+                activeTab === tabDef.key ? 'bg-amber text-bg' : 'text-cream/70 hover:text-cream'
               }`}
             >
               {tabDef.label}
               {!!tabDef.badge && (
-                <span className="min-w-[16px] h-4 px-1 rounded-full bg-amber text-bg text-[9px] font-bold flex items-center justify-center">
+                <span className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold ${
+                  activeTab === tabDef.key ? 'bg-bg text-amber' : 'bg-amber text-bg'
+                }`}>
                   {tabDef.badge}
                 </span>
               )}
             </button>
           ))}
         </div>
-
-        {activeTab === 'submissions' && (
-          <p className="text-sm text-cream/40 mb-3 max-w-2xl mx-auto">
-            {tx.recentAIQualityReviewOutcomesAcross}
-          </p>
-        )}
-        {activeTab === 'jobs' && (
-          <p className="text-sm text-cream/40 mb-3 max-w-2xl mx-auto">
-            {tx.jobsDescription}
-          </p>
-        )}
-
+        {activeTab === 'submissions' && <p className="max-w-2xl text-base text-cream/70">{tx.recentAIQualityReviewOutcomesAcross}</p>}
+        {activeTab === 'jobs' && <p className="max-w-2xl text-base text-cream/70">{tx.jobsDescription}</p>}
         {activeTab === 'recipes' && (
-          <div className="relative max-w-md">
-            <svg
-              className={`absolute ${lang === 'he' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 w-4 h-4 text-cream/25`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+          <div className="relative max-w-xl">
+            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-cream/50" />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
-              className={`input-field ${lang === 'he' ? 'pr-11 text-right' : 'pl-11'} w-full`}
-              dir={lang === 'he' ? 'rtl' : 'ltr'}
+              enterKeyHint="search"
+              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-cream shadow-sm outline-none placeholder:text-cream/50 focus:border-amber"
             />
           </div>
         )}
-      </div>
+      </header>
 
       {activeTab === 'submissions' ? (
-        <div className="px-4 pb-16">
-          <SubmissionsPage />
-        </div>
+        <SubmissionsPage />
       ) : activeTab === 'jobs' ? (
-        <div className="px-4 pb-16">
-          <JobsPage />
-        </div>
+        <JobsPage />
       ) : (
       <>
-      <div className="max-w-6xl mx-auto px-6">
         <RecipeFilterBar
           lang={lang}
           categories={categories}
@@ -252,20 +233,18 @@ export default function MyRecipesPage() {
           groupByDish={false}
           onToggleGroup={() => {}}
           advancedExtra={(
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-cream/25 mb-1.5">
-                {tx.status}
-              </p>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-medium text-cream/70">{tx.status}</h3>
               <AppSelect
                 value={activeStatus ?? 'all'}
                 onValueChange={value => setActiveStatus(value === 'all' ? null : value as StatusFilter)}
-                triggerClassName="bg-tint/3 border border-tint/10 rounded-lg text-xs text-cream/70 px-2.5 py-1.5 outline-hidden hover:bg-tint/6 transition-colors"
+                triggerClassName="h-11 rounded-xl border border-tint/10 bg-card px-3 text-base text-cream/80"
                 options={[
                   { value: 'all', label: tx.all },
                   ...STATUS_FILTERS.map(s => ({ value: s, label: statusLabel[s][lang] })),
                 ]}
               />
-            </div>
+            </section>
           )}
           sortBy={sortBy}
           onSortChange={setSortBy}
@@ -276,123 +255,93 @@ export default function MyRecipesPage() {
           hasActiveFilters={hasActiveFilters}
           onClearAll={clearAllFilters}
         />
-      </div>
 
-      {/* Recipe grid */}
-      <div className="max-w-6xl mx-auto px-6 pb-24">
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => <RecipeCardSkeleton key={i} />)}
-          </div>
-        ) : recipes.length === 0 ? (
-          <div className="text-center py-24 text-cream/30">
-            <p className="text-sm tracking-widest uppercase mb-2">
-              {tx.youHavenTCreatedAnyRecipes}
-            </p>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-24 text-cream/30">
-            <p className="text-sm tracking-widest uppercase mb-2">{tx.noResultsTitle}</p>
-            <p className="text-xs">{tx.noResultsHint}</p>
-          </div>
-        ) : viewMode === 'tiles' ? (
-          <RecipeTiles recipes={paged} lang={lang} />
-        ) : viewMode === 'list' ? (
-          <ul className="space-y-1.5">
-            {paged.map(r => {
-              const status = (r.status ?? 'published') as StatusFilter
-              const showBadge = !(status === 'published' && r.currentRevision === r.publishedRevision)
-              return (
-                <li key={r.id}>
-                  <button type="button"
-                    onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
-                    className="card w-full flex items-center gap-3 p-2 text-start"
-                  >
-                    <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0">
-                      {r.image?.includes('assets.tugy.dev') ? (
-                        <SkeletonImage src={resizedImage(r.image, 160)} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <RecipePlaceholder recipe={r} />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-cream truncate" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                        <TranslatedText
-                          primary={lang === 'he' ? r.titleHe : r.title}
-                          secondary={lang === 'he' ? r.title : r.titleHe}
-                        />
-                      </p>
-                      <p className="text-[11px] text-cream/30 flex items-center gap-1.5">
-                        <span>{categoryEmoji[r.category]} {tx.categories[r.category]}</span>
-                        <span>·</span>
-                        <span>{tx.difficulty[r.difficulty]}</span>
-                      </p>
-                    </div>
-                    {showBadge && (
-                      <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusClass[status]}`}>
-                        {statusLabel[status][lang]}
-                      </span>
-                    )}
+        <section className="flex flex-col gap-4">
+          {loading ? (
+            <div className={recipeGridClass}>
+              {Array.from({ length: 8 }, (_, i) => <RecipeCardSkeleton key={i} />)}
+            </div>
+          ) : recipes.length === 0 ? (
+            <EmptyState
+              icon={<BookOpen aria-hidden />}
+              title={tx.youHavenTCreatedAnyRecipes}
+              description={tx.myRecipesEmptyHint}
+              action={<Button size="touch" onClick={() => navigate({ to: '/recipes/new' })}><Plus aria-hidden />{tx.newRecipe2}</Button>}
+            />
+          ) : filtered.length === 0 ? (
+            <EmptyState icon={<SearchX aria-hidden />} title={tx.noResultsTitle} description={tx.noResultsHint} />
+          ) : viewMode === 'tiles' ? (
+            <RecipeTiles recipes={paged} lang={lang} />
+          ) : viewMode === 'list' ? (
+            <ul className="flex flex-col divide-y divide-tint/10 overflow-hidden rounded-3xl border border-tint/10 bg-card">
+              {paged.map(r => {
+                const status = (r.status ?? 'published') as StatusFilter
+                const showBadge = !(status === 'published' && r.currentRevision === r.publishedRevision)
+                return (
+                  <li key={r.id} className="flex items-center gap-2 pe-2 transition-colors hover:bg-tint/5">
+                    <Link to="/recipes/$id" params={{ id: r.id }} className="flex min-w-0 flex-1 items-center gap-4 p-3">
+                      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface">
+                        <RecipePhoto recipe={r} width={160} />
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <p className="truncate font-serif text-lg font-semibold text-cream">
+                          <TranslatedText
+                            primary={lang === 'he' ? r.titleHe : r.title}
+                            secondary={lang === 'he' ? r.title : r.titleHe}
+                          />
+                        </p>
+                        <p className="flex items-center gap-2 text-sm text-cream/70">
+                          <span>{tx.categories[r.category]} · {tx.difficulty[r.difficulty]}</span>
+                          {showBadge && (
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass[status]}`}>
+                              {statusLabel[status][lang]}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </Link>
                     {status !== 'pending_review' && (
-                      <button type="button"
-                        onClick={e => { e.preventDefault(); e.stopPropagation(); navigate({ to: '/recipes/$id/edit', params: { id: r.id } }) }}
+                      <Link
+                        to="/recipes/$id/edit"
+                        params={{ id: r.id }}
                         aria-label={tx.editRecipe}
-                        className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg text-cream/30 hover:text-cream/60 transition-colors"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-tint/5 hover:text-cream"
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                      </button>
+                        <Pencil aria-hidden className="size-5" />
+                      </Link>
                     )}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {paged.map((r, i) => {
-              const status = (r.status ?? 'published') as StatusFilter
-              return (
-                <RecipeCard
-                  key={r.id}
-                  recipe={r}
-                  index={i}
-                  searchQuery={search}
-                  isFavorite={favoriteSlugs.has(r.id)}
-                  onToggleFavorite={toggleFavorite}
-                  statusBadge={status === 'published' && r.currentRevision === r.publishedRevision
-                    ? undefined
-                    : { label: statusLabel[status][lang], className: statusClass[status] }}
-                  editable={status !== 'pending_review'}
-                />
-              )
-            })}
-          </div>
-        )}
-
-        {!loading && hasMore && (
-          <div ref={sentinelRef} className="py-4">
-            {viewMode === 'list' ? (
-              <ul className="space-y-1.5">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <li key={i} className="card w-full flex items-center gap-3 p-2 animate-pulse">
-                    <div className="w-12 h-12 rounded-lg bg-tint/6 shrink-0" />
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="h-3.5 bg-tint/6 rounded-md w-2/3" />
-                      <div className="h-2.5 bg-tint/4 rounded-md w-1/3" />
-                    </div>
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Array.from({ length: 3 }).map((_, i) => <RecipeCardSkeleton key={i} />)}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+                )
+              })}
+            </ul>
+          ) : (
+            <div className={recipeGridClass}>
+              {paged.map((r, i) => {
+                const status = (r.status ?? 'published') as StatusFilter
+                return (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    index={i}
+                    searchQuery={search}
+                    isFavorite={favoriteSlugs.has(r.id)}
+                    onToggleFavorite={toggleFavorite}
+                    statusBadge={status === 'published' && r.currentRevision === r.publishedRevision
+                      ? undefined
+                      : { label: statusLabel[status][lang], className: statusClass[status] }}
+                    editable={status !== 'pending_review'}
+                  />
+                )
+              })}
+            </div>
+          )}
+
+          {!loading && hasMore && (
+            <div ref={sentinelRef} className={recipeGridClass}>
+              {Array.from({ length: 4 }, (_, i) => <RecipeCardSkeleton key={i} />)}
+            </div>
+          )}
+        </section>
       </>
       )}
     </div>
