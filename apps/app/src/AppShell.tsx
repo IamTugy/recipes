@@ -204,7 +204,7 @@ export function AppShell() {
         )}
       </AnimatePresence>
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
-        <div aria-hidden="true" className="h-[20dvh] sm:h-24" />
+        <div aria-hidden="true" className="h-28 pb-safe-bottom" />
       )}
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
         <CookDock
