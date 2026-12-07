@@ -21,7 +21,7 @@ export default function NotificationsBell() {
   return (
     <Popover.Root onOpenChange={handleOpenChange}>
       <Popover.Trigger
-        className="relative h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-full text-cream/40 hover:text-cream/70 hover:bg-tint/[0.05] transition-colors"
+        className="relative h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-full text-cream/40 hover:text-cream/70 hover:bg-tint/5 transition-colors"
         title={tx.notifications}
         aria-label={tx.notifications}
       >
@@ -29,7 +29,7 @@ export default function NotificationsBell() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-amber text-bg text-[9px] font-bold flex items-center justify-center">
+          <span className="absolute -top-1 -inset-e-1 min-w-[16px] h-4 px-1 rounded-full bg-amber text-bg text-[9px] font-bold flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -53,7 +53,7 @@ export default function NotificationsBell() {
                     <button
                       type="button"
                       onClick={() => navigate(n.type === 'new_rating' && n.recipeId ? `/recipes/${n.recipeId}` : `/chef/${n.actorId}`)}
-                      className="w-full flex items-center gap-3 text-start px-2 py-2 rounded-lg text-sm text-cream/80 hover:bg-tint/[0.06] transition-colors"
+                      className="w-full flex items-center gap-3 text-start px-2 py-2 rounded-lg text-sm text-cream/80 hover:bg-tint/6 transition-colors"
                     />
                   }
                 >

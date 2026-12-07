@@ -262,7 +262,7 @@ export default function MyRecipesPage() {
               <AppSelect
                 value={activeStatus ?? 'all'}
                 onValueChange={value => setActiveStatus(value === 'all' ? null : value as StatusFilter)}
-                triggerClassName="bg-tint/[0.03] border border-tint/10 rounded-lg text-xs text-cream/70 px-2.5 py-1.5 outline-none hover:bg-tint/[0.06] transition-colors"
+                triggerClassName="bg-tint/3 border border-tint/10 rounded-lg text-xs text-cream/70 px-2.5 py-1.5 outline-hidden hover:bg-tint/6 transition-colors"
                 options={[
                   { value: 'all', label: tx.all },
                   ...STATUS_FILTERS.map(s => ({ value: s, label: statusLabel[s][lang] })),
@@ -380,10 +380,10 @@ export default function MyRecipesPage() {
               <ul className="space-y-1.5">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <li key={i} className="card w-full flex items-center gap-3 p-2 animate-pulse">
-                    <div className="w-12 h-12 rounded-lg bg-tint/[0.06] shrink-0" />
+                    <div className="w-12 h-12 rounded-lg bg-tint/6 shrink-0" />
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="h-3.5 bg-tint/[0.06] rounded-md w-2/3" />
-                      <div className="h-2.5 bg-tint/[0.04] rounded-md w-1/3" />
+                      <div className="h-3.5 bg-tint/6 rounded-md w-2/3" />
+                      <div className="h-2.5 bg-tint/4 rounded-md w-1/3" />
                     </div>
                   </li>
                 ))}

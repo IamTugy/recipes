@@ -16,6 +16,7 @@ const MAX_HEADLINE_LENGTH = 60
 const MAX_FOR_USERS_LENGTH = 400
 const REQUIRED_SECTIONS = ['For users', 'Why', 'How', 'How it was tested', 'Heads-up'] as const
 const SMELL_SCAN = '.claude/skills/no-smell/scripts/check.sh'
+const TOKEN_CHECK = 'scripts/check-design-tokens.ts'
 
 const DRAFT = `## For users
 
@@ -140,6 +141,7 @@ function runChecks({ changedFiles, addedFiles }: { changedFiles: string[]; added
   step({ label: 'Typecheck', command: 'pnpm', args: ['--silent', 'typecheck'] })
   step({ label: 'React Hooks rules', command: 'pnpm', args: ['--silent', 'lint:hooks'] })
   step({ label: 'Build', command: 'pnpm', args: ['--silent', 'build'] })
+  step({ label: 'Tests', command: 'pnpm', args: ['--silent', 'test'] })
   if (changedFiles.some(file => file.startsWith('apps/api/'))) testPackage({ name: 'api', scripts: ['build', 'test', 'test:e2e'] })
   if (changedFiles.some(file => file.startsWith('apps/mcp/'))) testPackage({ name: 'mcp', scripts: ['test'] })
   scanForSmells({ changedFiles, addedFiles })
@@ -151,14 +153,19 @@ function testPackage({ name, scripts }: { name: string; scripts: string[] }) {
   }
 }
 
-// New files must be clean. Older files a branch touches still carry legacy smells until their area is rewritten
-// (docs/plans/app-stack.md), so those are listed, not failed.
+// New files must be clean. Older files a branch touches still carry legacy smells and raw design values until their
+// area is rewritten (docs/plans/app-stack.md), so those are listed, not failed.
 function scanForSmells({ changedFiles, addedFiles }: { changedFiles: string[]; addedFiles: string[] }) {
-  if (addedFiles.length > 0) step({ label: 'No-smell scan (new files)', command: 'bash', args: [SMELL_SCAN, '--', ...addedFiles] })
+  if (addedFiles.length > 0) {
+    step({ label: 'No-smell scan (new files)', command: 'bash', args: [SMELL_SCAN, '--', ...addedFiles] })
+    step({ label: 'Design tokens (new files)', command: 'node', args: [TOKEN_CHECK, '--', ...addedFiles] })
+  }
   const touched = changedFiles.filter(file => !addedFiles.includes(file))
   if (touched.length === 0) return
   const scan = spawnSync('bash', [SMELL_SCAN, '--', ...touched], { encoding: 'utf8' })
   if (scan.status !== 0) console.log(`\nSmells in files this branch touched (not blocking yet):${scan.stdout}`)
+  const tokens = spawnSync('node', [TOKEN_CHECK, '--warn', '--', ...touched], { encoding: 'utf8' })
+  if (tokens.stdout.trim()) console.log(`\nRaw design values in files this branch touched (not blocking yet):\n${tokens.stdout}`)
 }
 
 function createOrUpdatePullRequest({ title, bodyFile, base, draft }: Required<Options>) {

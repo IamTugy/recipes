@@ -535,7 +535,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
     }
   }
 
-  const inputClass = 'w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none'
   const labelClass = 'block text-xs font-semibold text-cream/50 mb-1'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
@@ -853,8 +853,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                   <DragHandle attributes={itemAttrs} listeners={itemListeners} className="mt-2.5" />
                                   <div className="flex flex-col gap-2 flex-1 min-w-0">
                                     <div className="flex gap-2">
-                                      <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} !w-16 shrink-0`} placeholder={tx.qty2} />
-                                      <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} !w-16 shrink-0`} placeholder={tx.unit} />
+                                      <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.qty2} />
+                                      <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.unit} />
                                       {!item.linkedRecipeId && (
                                         <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="shrink-0 text-cream/30 hover:text-amber text-xs px-1">
                                           🔗
@@ -954,7 +954,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                       <DndContext sensors={sensors} onDragEnd={event => reorderStepItems(gi, event)}>
                         <SortableContext items={group.items.map(item => item._key)} strategy={verticalListSortingStrategy}>
                           {group.items.map((step, si) => (
-                            <SortableRow key={step._key} id={step._key} className="border-t border-tint/[0.06] pt-3 first:border-t-0 first:pt-0">
+                            <SortableRow key={step._key} id={step._key} className="border-t border-tint/6 pt-3 first:border-t-0 first:pt-0">
                               {({ attributes: itemAttrs, listeners: itemListeners }) => (
                                 <div id={`field-steps.${gi}.${si}`} className={`flex gap-2 ${fieldHighlightClass(`steps.${gi}.${si}`)}`}>
                                   <DragHandle attributes={itemAttrs} listeners={itemListeners} className="mt-2" />
@@ -996,7 +996,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                         value={step.timerMinutes ?? ''}
                                         onChange={e => updateStepItem(gi, si, { timerMinutes: e.target.value ? Number(e.target.value) : undefined })}
                                         placeholder={tx.timerMin}
-                                        className={`${inputClass} !w-32 shrink-0`}
+                                        className={`${inputClass} w-32! shrink-0`}
                                       />
                                       <input
                                         value={step.tip ?? ''}

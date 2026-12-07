@@ -20,7 +20,7 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
   ]
 
   return (
-    <Modal open={open} onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-[60]" panelClassName="max-w-sm p-6">
+    <Modal open={open} onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-60" panelClassName="max-w-sm p-6">
       <div dir={lang === 'he' ? 'rtl' : 'ltr'}>
         <div className="flex items-center justify-between mb-4">
           <Dialog.Title className="font-serif text-lg font-bold text-cream">
@@ -29,7 +29,7 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
           <button type="button"
             onClick={onClose}
             aria-label={tx.close}
-            className="h-8 w-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/[0.06] transition-colors"
+            className="h-8 w-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors"
           >
             ✕
           </button>
@@ -38,7 +38,7 @@ export default function KeyboardShortcutsHelp({ open, onClose }: KeyboardShortcu
           {shortcuts.map(s => (
             <li key={s.keys} className="flex items-center justify-between gap-4 text-sm">
               <span className="text-cream/70">{s.label}</span>
-              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/[0.08] border border-tint/10 text-cream/60 text-xs font-mono">
+              <kbd className="shrink-0 px-2 py-1 rounded-md bg-tint/8 border border-tint/10 text-cream/60 text-xs font-mono">
                 {s.keys}
               </kbd>
             </li>

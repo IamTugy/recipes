@@ -30,7 +30,7 @@ export default function ChefProfilePage() {
               onClick={toggleFollow}
               className={`shrink-0 px-4 h-9 rounded-full text-sm font-medium transition-colors ${
                 following
-                  ? 'border border-tint/[0.12] text-cream/60 hover:border-amber/40 hover:text-amber bg-transparent'
+                  ? 'border border-tint/12 text-cream/60 hover:border-amber/40 hover:text-amber bg-transparent'
                   : 'bg-amber text-bg hover:bg-amber/90'
               }`}
             >

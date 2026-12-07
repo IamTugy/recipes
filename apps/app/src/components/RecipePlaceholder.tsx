@@ -11,7 +11,7 @@ export default function RecipePlaceholder({ recipe, className = '' }: Props) {
     <div
       className={`w-full h-full flex flex-col items-center justify-center gap-3 select-none ${className}`}
       style={{
-        background: 'linear-gradient(135deg, rgb(var(--color-surface)) 0%, rgb(var(--color-card)) 100%)',
+        background: 'linear-gradient(135deg, rgb(var(--surface)) 0%, rgb(var(--card)) 100%)',
       }}
     >
       <span className="text-5xl opacity-40">{categoryEmoji[recipe.category]}</span>

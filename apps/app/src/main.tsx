@@ -9,10 +9,13 @@ import JobsWatcher from './components/JobsWatcher'
 import CookReminderBanner from './components/CookReminderBanner'
 import './index.css'
 import App from './App.tsx'
+import { watchDevice } from './lib/device'
 
 if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
   throw new Error('Add VITE_CLERK_PUBLISHABLE_KEY to the environment')
 }
+
+watchDevice({ win: window })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

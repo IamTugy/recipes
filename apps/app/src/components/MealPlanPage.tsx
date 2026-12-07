@@ -165,11 +165,11 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
                   )}
 
                   {pickerOpenFor === iso && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-tint/[0.06] pt-3">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-tint/6 pt-3">
                       <AppSelect
                         value={pickerRecipeId}
                         onValueChange={setPickerSlug}
-                        triggerClassName="bg-tint/[0.03] border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-none focus:border-amber/30"
+                        triggerClassName="bg-tint/3 border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-hidden focus:border-amber/30"
                         popupClassName="max-h-56"
                         aria-label={tx.selectRecipe2}
                         options={[
@@ -180,7 +180,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
                       <AppSelect
                         value={pickerMealType}
                         onValueChange={value => setPickerMealType(value as MealType)}
-                        triggerClassName="bg-tint/[0.03] border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-none focus:border-amber/30"
+                        triggerClassName="bg-tint/3 border border-tint/10 rounded-lg px-2 py-1.5 text-xs text-cream/80 outline-hidden focus:border-amber/30"
                         options={MEAL_TYPES.map(mt => ({ value: mt, label: mealTypeLabel[mt] }))}
                       />
                       <button type="button" disabled={!pickerRecipeId} onClick={() => handleAdd(iso)} className="btn-primary text-xs disabled:opacity-40">

@@ -82,20 +82,20 @@ export default function ShoppingListPanel({
       )}
       <Dialog.Root open={open} onOpenChange={next => { if (!next) onClose() }}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="print:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+          <Dialog.Backdrop className="print:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
           <Dialog.Viewport className="print:hidden fixed inset-0 z-50">
             <Dialog.Popup
-              className={`fixed top-0 h-full w-full sm:w-96 bg-card shadow-2xl flex flex-col transition-transform duration-150 ${lang === 'he' ? 'left-0 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full' : 'right-0 data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full'}`}
+              className={`fixed top-0 h-full w-full sm:w-96 bg-card shadow-2xl flex flex-col transition-transform duration-150 ${lang === 'he' ? 'left-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full' : 'right-0 data-starting-style:translate-x-full data-ending-style:translate-x-full'}`}
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
-            <div className="flex items-center justify-between px-5 h-14 border-b border-tint/[0.06]">
+            <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6">
               <h2 className="font-serif text-lg font-medium text-cream">
                 {title}
               </h2>
               <button type="button"
                 onClick={onClose}
                 aria-label={tx.close}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/[0.06] transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -126,7 +126,7 @@ export default function ShoppingListPanel({
                   {items.map(item => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-3 group py-1.5 border-b border-tint/[0.04] last:border-0"
+                      className="flex items-center gap-3 group py-1.5 border-b border-tint/4 last:border-0"
                     >
                       <button type="button"
                         onClick={() => onToggle(item.id)}
@@ -148,7 +148,7 @@ export default function ShoppingListPanel({
                       <button type="button"
                         onClick={() => onRemove(item.id)}
                         aria-label={tx.removeItem}
-                        className="shrink-0 h-8 w-8 sm:h-6 sm:w-6 flex items-center justify-center rounded text-cream/30 sm:text-cream/20 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                        className="shrink-0 h-8 w-8 sm:h-6 sm:w-6 flex items-center justify-center rounded-sm text-cream/30 sm:text-cream/20 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -161,7 +161,7 @@ export default function ShoppingListPanel({
             </div>
 
             {items.length > 0 && (
-              <div className="px-5 py-3 border-t border-tint/[0.06] space-y-2">
+              <div className="px-5 py-3 border-t border-tint/6 space-y-2">
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={shareList} className="btn-ghost text-xs flex-1">
                     {tx.share}

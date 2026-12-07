@@ -112,8 +112,8 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
   }
 
   const thumbClass = size === 'large'
-    ? 'relative block w-full h-48 rounded-xl overflow-hidden border border-tint/10 bg-tint/[0.03] cursor-pointer group'
-    : 'relative w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-tint/10 bg-tint/[0.03] cursor-pointer group'
+    ? 'relative block w-full h-48 rounded-xl overflow-hidden border border-tint/10 bg-tint/3 cursor-pointer group'
+    : 'relative w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-tint/10 bg-tint/3 cursor-pointer group'
 
   return (
     <>

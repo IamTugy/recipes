@@ -121,7 +121,7 @@ export default function RecipeFilterBar({
           <AppSelect
             value={sortBy}
             onValueChange={value => onSortChange(value as SortOption)}
-            triggerClassName="h-8 min-w-[108px] bg-tint/[0.03] border border-tint/10 rounded-lg text-xs text-cream/60 px-2.5 outline-none hover:bg-tint/[0.06] transition-colors"
+            triggerClassName="h-8 min-w-[108px] bg-tint/3 border border-tint/10 rounded-lg text-xs text-cream/60 px-2.5 outline-hidden hover:bg-tint/6 transition-colors"
             options={[
               { value: 'rating', label: tx.topRated },
               { value: 'quickest', label: tx.quickest },

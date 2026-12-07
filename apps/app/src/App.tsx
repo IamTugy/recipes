@@ -334,7 +334,7 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          className="print:hidden fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-4"
+          className="print:hidden fixed inset-0 z-70 bg-black/90 flex items-center justify-center p-4"
           onClick={() => cookSession.setLightboxUrl(null)}
         >
           <button type="button"

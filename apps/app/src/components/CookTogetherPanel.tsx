@@ -48,20 +48,20 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
     <>
       <Dialog.Root open={panelOpen} onOpenChange={next => { if (!next) closePanel() }}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="print:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-150 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+          <Dialog.Backdrop className="print:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
           <Dialog.Viewport className="print:hidden fixed inset-0 z-50">
             <Dialog.Popup
-              className={`fixed top-0 h-full w-full sm:w-[26rem] bg-card shadow-2xl flex flex-col transition-transform duration-150 ${lang === 'he' ? 'left-0 data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full' : 'right-0 data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full'}`}
+              className={`fixed top-0 h-full w-full sm:w-104 bg-card shadow-2xl flex flex-col transition-transform duration-150 ${lang === 'he' ? 'left-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full' : 'right-0 data-starting-style:translate-x-full data-ending-style:translate-x-full'}`}
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
-              <div className="flex items-center justify-between px-5 h-14 border-b border-tint/[0.06] shrink-0">
+              <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6 shrink-0">
                 <Dialog.Title className="font-serif text-lg font-medium text-cream truncate">
                   👥 {room ? (lang === 'he' ? (room.recipeTitleHe ?? room.recipeTitle) : room.recipeTitle) : tx.ctTitle}
                 </Dialog.Title>
                 <button type="button"
                   onClick={closePanel}
                   aria-label={tx.close}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/[0.06] transition-colors shrink-0"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-cream/50 hover:text-cream hover:bg-tint/6 transition-colors shrink-0"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -124,7 +124,7 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
         autoCapitalize="characters"
         autoComplete="off"
         dir="ltr"
-        className="w-full rounded-xl bg-tint/[0.05] border border-tint/10 px-4 py-3 text-center text-2xl font-mono tracking-[0.4em] text-cream placeholder:text-cream/20 placeholder:tracking-normal placeholder:text-base focus:outline-none focus:border-amber/50"
+        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl font-mono tracking-[0.4em] text-cream placeholder:text-cream/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-amber/50"
       />
       <button type="submit" disabled={!valid || cookTogether.busy} className="btn-primary w-full disabled:opacity-50">
         {tx.ctJoin}
@@ -188,7 +188,7 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
 
         <div>
           <h3 className="text-xs uppercase tracking-wide text-cream/40 mb-1">{tx.ctPeople(room.participants.length)}</h3>
-          <ul className="divide-y divide-tint/[0.05]">
+          <ul className="divide-y divide-tint/5">
             {room.participants.map(p => <PersonRow key={p.userId} p={p} room={room} tx={tx} />)}
           </ul>
         </div>
@@ -196,7 +196,7 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
         <p className="text-sm text-cream/50">{tx.ctIntro}</p>
       </div>
 
-      <div className="px-5 py-3 border-t border-tint/[0.06] space-y-2 shrink-0">
+      <div className="px-5 py-3 border-t border-tint/6 space-y-2 shrink-0">
         {isHost ? (
           <>
             {room.participants.length === 1 && <p className="text-xs text-cream/40 text-center">{tx.ctWaitingForPeople}</p>}
@@ -246,7 +246,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
   return (
     <>
       <div className="flex-1 overflow-y-auto">
-        <div className="px-5 py-4 border-b border-tint/[0.06] space-y-2">
+        <div className="px-5 py-4 border-b border-tint/6 space-y-2">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-lg font-serif text-cream">{tx.ctRemaining(remainingRounded)}</p>
             <p className="text-xs text-cream/40">{tx.ctFinishAround(finishAt)}</p>
@@ -292,7 +292,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
         </div>
       </div>
 
-      <div className="px-5 py-3 border-t border-tint/[0.06] space-y-2 shrink-0">
+      <div className="px-5 py-3 border-t border-tint/6 space-y-2 shrink-0">
         {isHost && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void cookTogether.resplit()} disabled={cookTogether.busy} className="btn-ghost text-xs flex-1">
@@ -367,7 +367,7 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
 
   return (
     <li className={`rounded-xl border px-3 py-2.5 space-y-1.5 ${
-      task.status === 'in_progress' ? 'border-amber/40 bg-amber/[0.06]' : 'border-tint/[0.08] bg-tint/[0.02]'
+      task.status === 'in_progress' ? 'border-amber/40 bg-amber/6' : 'border-tint/8 bg-tint/2'
     } ${task.status === 'done' ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-2">
         <span className="shrink-0 mt-0.5 text-[11px] font-semibold text-cream/40">{tx.ctStepN(task.stepNum)}</span>
@@ -391,7 +391,7 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
             </button>
           )}
           {(mine || isHost) && (
-            <button type="button" disabled={disabled} onClick={() => void cookTogether.completeTask(task.id)} className="btn-primary text-xs !py-1.5">
+            <button type="button" disabled={disabled} onClick={() => void cookTogether.completeTask(task.id)} className="btn-primary text-xs py-1.5!">
               {tx.ctDone}
             </button>
           )}
@@ -422,14 +422,14 @@ function Finished({ room, cookTogether, tx }: { room: CookTogetherRoom; cookToge
           <p className="font-serif text-2xl text-cream">{tx.ctAllDone}</p>
           {minutes !== null && <p className="text-sm text-cream/50">{tx.ctTookMinutes(minutes)}</p>}
         </div>
-        <ul className="divide-y divide-tint/[0.05]">
+        <ul className="divide-y divide-tint/5">
           {room.participants.map(p => {
             const done = room.tasks.filter(task => task.status === 'done' && (task.completedBy ?? task.assigneeId) === p.userId).length
             return <PersonRow key={p.userId} p={p} room={room} tx={tx} extra={tx.ctStepsDone(done, room.tasks.length)} />
           })}
         </ul>
       </div>
-      <div className="px-5 py-3 border-t border-tint/[0.06] shrink-0">
+      <div className="px-5 py-3 border-t border-tint/6 shrink-0">
         <button type="button" onClick={() => void cookTogether.leave()} disabled={cookTogether.busy} className="btn-primary w-full">
           {tx.ctClose}
         </button>

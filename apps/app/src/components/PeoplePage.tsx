@@ -12,7 +12,7 @@ function PersonRow({ user, tx }: { user: UserSearchResult; tx: typeof t.en }) {
   const displayName = user.name ?? tx.chef
 
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-tint/[0.08] last:border-b-0">
+    <div className="flex items-center gap-3 py-3 border-b border-tint/8 last:border-b-0">
       <Link to={`/chef/${user.userId}`} className="flex items-center gap-3 flex-1 min-w-0">
         <Avatar name={displayName} imageUrl={user.imageUrl ?? null} size="md" />
         <span className="font-medium text-cream truncate">{displayName}</span>
@@ -23,7 +23,7 @@ function PersonRow({ user, tx }: { user: UserSearchResult; tx: typeof t.en }) {
           disabled={loading}
           className={`shrink-0 px-4 h-9 rounded-full text-sm font-medium transition-colors ${
             following
-              ? 'border border-tint/[0.12] text-cream/60 hover:border-amber/40 hover:text-amber bg-transparent'
+              ? 'border border-tint/12 text-cream/60 hover:border-amber/40 hover:text-amber bg-transparent'
               : 'bg-amber text-bg hover:bg-amber/90'
           }`}
         >
@@ -55,7 +55,7 @@ export default function PeoplePage() {
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder={tx.searchPeoplePlaceholder}
-          className="w-full h-11 px-4 rounded-full bg-tint/[0.05] border border-tint/[0.12] text-cream placeholder:text-cream/30 text-sm focus:outline-none focus:border-amber/40 mb-6"
+          className="w-full h-11 px-4 rounded-full bg-tint/5 border border-tint/12 text-cream placeholder:text-cream/30 text-sm focus:outline-hidden focus:border-amber/40 mb-6"
         />
 
         {loading ? (

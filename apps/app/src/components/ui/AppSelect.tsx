@@ -51,13 +51,13 @@ export default function AppSelect<T extends string>({
       <Select.Portal>
         <Select.Positioner sideOffset={4} className="z-50">
           <Select.Popup
-            className={`bg-card border border-tint/10 rounded-lg shadow-xl py-1 outline-none max-h-72 overflow-auto ${popupClassName}`}
+            className={`bg-card border border-tint/10 rounded-lg shadow-xl py-1 outline-hidden max-h-72 overflow-auto ${popupClassName}`}
           >
             {options.map(opt => (
               <Select.Item
                 key={opt.value}
                 value={opt.value}
-                className="px-3 py-1.5 text-xs text-cream/80 rounded-md mx-1 cursor-pointer outline-none data-[highlighted]:bg-amber/10 data-[selected]:text-amber"
+                className="px-3 py-1.5 text-xs text-cream/80 rounded-md mx-1 cursor-pointer outline-hidden data-highlighted:bg-amber/10 data-selected:text-amber"
               >
                 <Select.ItemText>{opt.label}</Select.ItemText>
               </Select.Item>

@@ -30,6 +30,8 @@ jobs:
         run: pnpm lint:hooks
       - name: Build
         run: pnpm build
+      - name: Tests (app helpers and repo scripts)
+        run: pnpm test
       - name: Agent hooks and the no-smell scanner
         run: |
           bash .claude/hooks/merge-guard.test.sh

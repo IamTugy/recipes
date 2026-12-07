@@ -68,7 +68,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
             <ul className="mt-2 space-y-1.5">
               {review.findings.map((f, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-cream/60">
-                  <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${SEVERITY_CLASS[f.severity]}`}>
+                  <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-sm ${SEVERITY_CLASS[f.severity]}`}>
                     {f.severity}
                   </span>
                   <span>{f.message}</span>
@@ -113,7 +113,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
       {r.duplicateReview && (
         <div className="grid grid-cols-2 gap-3 mb-3">
           <Link to={`/recipes/${r.id}`} className="block">
-            <div className="relative h-24 rounded-lg overflow-hidden bg-tint/[0.04] mb-1">
+            <div className="relative h-24 rounded-lg overflow-hidden bg-tint/4 mb-1">
               {r.image?.includes('assets.tugy.dev') && (
                 <SkeletonImage src={resizedImage(r.image, 320)} alt={r.title} className="w-full h-full object-cover" loading="lazy" />
               )}
@@ -121,7 +121,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
             <p className="text-[10px] text-cream/40 truncate">{tx.newSubmission}: {r.title}</p>
           </Link>
           <Link to={`/recipes/${r.duplicateReview.matchedRecipeId}`} className="block">
-            <div className="relative h-24 rounded-lg overflow-hidden bg-tint/[0.04] mb-1">
+            <div className="relative h-24 rounded-lg overflow-hidden bg-tint/4 mb-1">
               {matchedRecipe?.image?.includes('assets.tugy.dev') && (
                 <SkeletonImage src={resizedImage(matchedRecipe.image, 320)} alt={r.duplicateReview.matchedRecipeTitle} className="w-full h-full object-cover" loading="lazy" />
               )}

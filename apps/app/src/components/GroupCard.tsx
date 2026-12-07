@@ -50,11 +50,11 @@ export default function GroupCard({ group, index, onSelect, imageLoading }: Grou
                   loading={imageLoading ?? 'lazy'}
                 />
               ) : (
-                <div key={recipe.id} className="w-full h-full bg-tint/[0.06]" />
+                <div key={recipe.id} className="w-full h-full bg-tint/6" />
               )
             ))}
             <div className="absolute top-3 left-3 flex items-center gap-1.5">
-              <span className="flex items-center gap-1 h-7 px-2.5 rounded-full backdrop-blur-sm border bg-black/30 border-white/20 text-white/80 text-xs font-medium">
+              <span className="flex items-center gap-1 h-7 px-2.5 rounded-full backdrop-blur-xs border bg-black/30 border-white/20 text-white/80 text-xs font-medium">
                 {tx.dishGroupCount(group.count)}
               </span>
             </div>

@@ -17,7 +17,7 @@ export default function LinkedIngredientDisplay({ recipeId, onUnlink }: LinkedIn
   const { recipe, loading } = useRecipe(recipeId)
 
   return (
-    <div className="flex items-center gap-2 bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm">
+    <div className="flex items-center gap-2 bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm">
       <svg className="w-3.5 h-3.5 text-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-4 4a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l4-4a4 4 0 015.656 5.656l-1.5 1.5" />
       </svg>

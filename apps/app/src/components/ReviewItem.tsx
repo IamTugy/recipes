@@ -163,7 +163,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
   }
 
   return (
-    <li className="border-t border-tint/[0.06] pt-3 first:border-t-0 first:pt-0">
+    <li className="border-t border-tint/6 pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-2 mb-1">
         <Avatar name={displayName(review.userName, lang)} imageUrl={review.userImageUrl} />
         <span className="text-xs font-semibold text-cream/60">{displayName(review.userName, lang)}</span>
@@ -228,7 +228,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
       </div>
 
       {repliesOpen && replies && replies.length > 0 && (
-        <ul className={`mt-3 space-y-3 ${lang === 'he' ? 'pr-5 border-r' : 'pl-5 border-l'} border-tint/[0.08]`}>
+        <ul className={`mt-3 space-y-3 ${lang === 'he' ? 'pr-5 border-r' : 'pl-5 border-l'} border-tint/8`}>
           {replies.map(reply => (
             <li key={reply.id}>
               <div className="flex items-center gap-2 mb-1">
@@ -271,7 +271,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
             placeholder={tx.writeAReply}
             rows={2}
             maxLength={500}
-            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg p-2.5 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-2.5 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
           <div className="flex items-center gap-2">

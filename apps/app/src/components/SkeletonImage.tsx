@@ -35,7 +35,7 @@ export default function SkeletonImage({ src, alt, className, onClick, loading, f
     <>
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-tint/[0.06] animate-pulse transition-opacity duration-300 ${loaded ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`absolute inset-0 bg-tint/6 animate-pulse transition-opacity duration-300 ${loaded ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       />
       <img
         src={src}

@@ -42,7 +42,7 @@ const PRESETS: Preset[] = [
     label: { he: 'רקע נקי', en: 'Clean background' },
     instructions: {
       he: 'פשטו וטשטשו את הרקע כך שהמנה תהיה במוקד הברור.',
-      en: 'Simplify and blur the background so the dish is the clear focus.',
+      en: 'Simplify and blur-sm the background so the dish is the clear focus.',
     },
   },
   {
@@ -185,7 +185,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
             rows={3}
             maxLength={600}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
-            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
           />
 
           {error && <p className="text-xs text-red-400">{error}</p>}

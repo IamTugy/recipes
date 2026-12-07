@@ -28,7 +28,7 @@ export default function PostCookReviewModal({
 }: PostCookReviewModalProps) {
   const tx = t[lang]
   return (
-    <Modal open={open} onOpenChange={next => { if (!next) onDismiss() }} zIndexClassName="z-[80]" panelClassName="max-w-sm p-6 space-y-4">
+    <Modal open={open} onOpenChange={next => { if (!next) onDismiss() }} zIndexClassName="z-80" panelClassName="max-w-sm p-6 space-y-4">
       <Dialog.Title className="font-serif text-lg font-bold text-cream">{tx.howWasIt}</Dialog.Title>
       <p className="text-sm text-cream/60">{tx.tellUsAboutYourCook}</p>
       <div className="flex items-center gap-1.5" onMouseLeave={() => onHoverRating(null)}>
@@ -52,7 +52,7 @@ export default function PostCookReviewModal({
         rows={2}
         maxLength={500}
         disabled={!userRating}
-        className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
+        className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
         dir={lang === 'he' ? 'rtl' : 'ltr'}
       />
       {reviewPhotoUrl && (

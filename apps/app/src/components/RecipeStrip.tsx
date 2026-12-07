@@ -24,8 +24,8 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
         <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="shrink-0 w-32">
-              <div className="h-20 w-32 rounded-lg bg-tint/[0.06] animate-pulse mb-1.5" />
-              <div className="h-3 w-24 rounded bg-tint/[0.06] animate-pulse" />
+              <div className="h-20 w-32 rounded-lg bg-tint/6 animate-pulse mb-1.5" />
+              <div className="h-3 w-24 rounded-sm bg-tint/6 animate-pulse" />
             </div>
           ))}
         </div>
@@ -46,7 +46,7 @@ export default function RecipeStrip({ title, recipes, loading }: RecipeStripProp
                     loading="lazy"
                   />
                 ) : (
-                  <div className="w-full h-full bg-tint/[0.05] flex items-center justify-center text-2xl">
+                  <div className="w-full h-full bg-tint/5 flex items-center justify-center text-2xl">
                     {categoryEmoji[r.category]}
                   </div>
                 )}

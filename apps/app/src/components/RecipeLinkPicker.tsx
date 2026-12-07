@@ -50,7 +50,7 @@ export default function RecipeLinkPicker({ excludeId, onSelect, onClose }: Recip
         value={query}
         onChange={e => setQuery(e.target.value)}
         placeholder={tx.searchRecipes}
-        className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors"
+        className="w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
       />
       <div className="max-h-72 overflow-y-auto space-y-1">
         {options.length === 0 && (

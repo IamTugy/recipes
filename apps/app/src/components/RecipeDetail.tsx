@@ -848,7 +848,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               const inCollection = id ? col.recipeIds.includes(id) : false
               return (
                 <li key={col._id}>
-                  <label className="flex items-center gap-2.5 text-sm text-cream/80 cursor-pointer px-2 py-[13.5px] rounded-lg hover:bg-tint/[0.06] transition-colors">
+                  <label className="flex items-center gap-2.5 text-sm text-cream/80 cursor-pointer px-2 py-[13.5px] rounded-lg hover:bg-tint/6 transition-colors">
                     <input
                       type="checkbox"
                       checked={inCollection}
@@ -873,7 +873,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             placeholder={tx.newCollection}
             maxLength={60}
             aria-label={tx.newCollectionName}
-            className="flex-1 bg-tint/[0.03] border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors"
+            className="flex-1 bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors"
           />
           <button type="button"
             onClick={createAndAddCollection}
@@ -892,7 +892,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               onClick={() => { closeActionsMenu(); navigate(`/recipes/${id}/edit`) }}
               disabled={recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.lockedWhilePendingAIReview) : undefined}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors disabled:opacity-40"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors disabled:opacity-40"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -918,7 +918,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <button type="button"
           onClick={() => setActionsMenuView('collections')}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
@@ -929,7 +929,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {displayRecipe.ingredients.length > 0 && (
           <button type="button"
             onClick={() => { closeActionsMenu(); addAllToShoppingList() }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m-10 0a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4z" />
@@ -941,7 +941,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {displayRecipe.ingredients.length > 0 && (
           <button type="button"
             onClick={() => { closeActionsMenu(); void copyIngredientsToClipboard() }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <rect x="9" y="3" width="12" height="14" rx="1.5" />
@@ -954,7 +954,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         <button type="button"
           onClick={() => void handleDownloadPdf()}
           disabled={pdfGenerating}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors disabled:opacity-50"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors disabled:opacity-50"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
@@ -964,7 +964,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <button type="button"
           onClick={() => { closeActionsMenu(); window.print() }}
-          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+          className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <rect x="6" y="3" width="12" height="6" rx="1" />
@@ -977,7 +977,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {recipe.publishedRevision != null && !isOwner && (
           <button type="button"
             onClick={() => { closeActionsMenu(); setReportModalOpen(true) }}
-            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+            className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="12" r="9" />
@@ -995,7 +995,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           <>
             <button type="button"
               onClick={() => { closeActionsMenu(); void shareNative() }}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342a3 3 0 100-2.684l-6.44 3.22a3 3 0 100 2.684l6.44-3.22zM8.684 13.342l6.632 3.316m0-11.317l-6.632 3.316" />
@@ -1004,7 +1004,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             </button>
             <button type="button"
               onClick={() => { closeActionsMenu(); void copyShareLink() }}
-              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/[0.06] transition-colors"
+              className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-cream/80 hover:bg-tint/6 transition-colors"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 010 5.656l-3 3a4 4 0 01-5.656-5.656l1.5-1.5M10.172 13.828a4 4 0 010-5.656l3-3a4 4 0 015.656 5.656l-1.5 1.5" />
@@ -1032,10 +1032,10 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         ) : (
           <RecipePlaceholder recipe={displayRecipe} />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/40 to-transparent pointer-events-none" />
         <button type="button"
           onClick={() => navigate(-1)}
-          className={`print:hidden absolute top-4 ${lang === 'he' ? 'right-4' : 'left-4'} flex items-center gap-2 px-3 py-2 bg-black/40 backdrop-blur-sm text-white/80 hover:text-white rounded-xl text-sm transition-colors border border-white/10`}
+          className={`print:hidden absolute top-4 ${lang === 'he' ? 'right-4' : 'left-4'} flex items-center gap-2 px-3 py-2 bg-black/40 backdrop-blur-xs text-white/80 hover:text-white rounded-xl text-sm transition-colors border border-white/10`}
         >
           <svg
             className={`w-4 h-4 ${lang === 'he' ? 'rotate-180' : ''}`}
@@ -1066,7 +1066,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               onClick={() => toggleFavorite(recipe.id)}
               aria-label={tx.favorite}
               title={tx.favorite}
-              className={`flex items-center justify-center h-9 w-9 rounded-xl bg-black/40 backdrop-blur-sm border border-white/10 transition-colors ${
+              className={`flex items-center justify-center h-9 w-9 rounded-xl bg-black/40 backdrop-blur-xs border border-white/10 transition-colors ${
                 favoriteSlugs.has(recipe.id) ? 'text-amber' : 'text-white/80 hover:text-white'
               }`}
             >
@@ -1083,7 +1083,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               aria-label={tx.moreActions}
               aria-haspopup="menu"
               aria-expanded={actionsMenuOpen}
-              className="flex items-center justify-center p-2 bg-black/40 backdrop-blur-sm text-white/80 hover:text-white rounded-xl transition-colors border border-white/10"
+              className="flex items-center justify-center p-2 bg-black/40 backdrop-blur-xs text-white/80 hover:text-white rounded-xl transition-colors border border-white/10"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <circle cx="12" cy="5" r="1.75" />
@@ -1099,12 +1099,12 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 swipeDirection="down"
               >
                 <Drawer.Portal>
-                  <Drawer.Backdrop className="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+                  <Drawer.Backdrop className="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0" />
                   <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
                     <Drawer.Popup
                       role="menu"
                       dir={lang === 'he' ? 'rtl' : 'ltr'}
-                      className="w-full max-h-[75vh] mb-[var(--cook-dock-bar-height,0px)] rounded-t-2xl border-t border-tint/10 bg-bg shadow-2xl p-2 overflow-y-auto outline-none transition-transform duration-200 [transform:translateY(var(--drawer-swipe-movement-y))] data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full"
+                      className="w-full max-h-[75vh] mb-(--cook-dock-bar-height,0px) rounded-t-2xl border-t border-tint/10 bg-bg shadow-2xl p-2 overflow-y-auto outline-hidden transition-transform duration-200 transform-[translateY(var(--drawer-swipe-movement-y))] data-starting-style:translate-y-full data-ending-style:translate-y-full"
                       style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
                     >
                       <div className="-mx-2 px-2 pt-1 pb-3 cursor-grab active:cursor-grabbing">
@@ -1251,7 +1251,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     placeholder={tx.disputeMessagePlaceholder}
                     rows={2}
                     maxLength={500}
-                    className="w-full bg-tint/[0.03] border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none"
+                    className="w-full bg-tint/3 border border-tint/10 rounded-md px-2 py-1.5 text-xs text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
                   />
                   <div className="flex items-center gap-2 mt-2">
                     <button type="button" onClick={handleDisputeDuplicate} disabled={disputing} className="btn-primary text-xs px-3 py-1.5">
@@ -1350,7 +1350,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                       className={`shrink-0 ${!f.suggestedFix || resolved ? 'opacity-30' : ''}`}
                     />
                     {resolved ? (
-                      <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-herb/10 text-herb">
+                      <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-herb/10 text-herb">
                         {tx.autoFixed}
                       </span>
                     ) : findingBadge(f)}
@@ -1436,7 +1436,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             className={`font-serif text-3xl sm:text-4xl font-bold text-cream leading-tight mb-1 ${fieldHighlightClass('title')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
-            {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded animate-pulse" /> : displayTitle}
+            {titleLoading ? <span className="inline-block h-8 w-2/3 bg-tint/10 rounded-sm animate-pulse" /> : displayTitle}
           </h1>
           {recipe.status === 'published' && recipe.ownerName && (
             <p className="text-cream/30 text-xs mb-3">
@@ -1451,7 +1451,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             className={`text-cream/70 text-base leading-relaxed mb-5 ${fieldHighlightClass('description')}`}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           >
-            {descriptionLoading ? <span className="inline-block h-4 w-full bg-tint/10 rounded animate-pulse" /> : displayDescription}
+            {descriptionLoading ? <span className="inline-block h-4 w-full bg-tint/10 rounded-sm animate-pulse" /> : displayDescription}
           </p>
 
           {recipe.source && (
@@ -1572,7 +1572,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               <div
                 key={item.label}
                 id={item.field ? `field-${item.field}` : undefined}
-                className={`bg-tint/[0.03] print:bg-transparent print:border print:border-tint/15 rounded-xl print:rounded-lg p-3 print:p-2 text-center border border-tint/5 ${item.field ? fieldHighlightClass(item.field) : ''}`}
+                className={`bg-tint/3 print:bg-transparent print:border print:border-tint/15 rounded-xl print:rounded-lg p-3 print:p-2 text-center border border-tint/5 ${item.field ? fieldHighlightClass(item.field) : ''}`}
               >
                 <p className="text-xl mb-1">{item.icon}</p>
                 <p className="font-bold text-cream text-lg">{item.value}</p>
@@ -1626,14 +1626,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all ${
                     multiplier === m && !customInput
                       ? 'bg-amber text-bg scale-105'
-                      : 'bg-tint/[0.04] text-cream/60 hover:text-cream hover:bg-tint/[0.08] border border-tint/10'
+                      : 'bg-tint/4 text-cream/60 hover:text-cream hover:bg-tint/8 border border-tint/10'
                   }`}
                 >
                   {presetLabels[m]}
                 </button>
               ))}
               {/* Custom portion input */}
-              <div className="flex items-center gap-1.5 bg-tint/[0.04] border border-tint/10 rounded-lg px-2 py-1">
+              <div className="flex items-center gap-1.5 bg-tint/4 border border-tint/10 rounded-lg px-2 py-1">
                 <input
                   type="number"
                   min="1"
@@ -1642,7 +1642,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   onChange={e => handleCustomInput(e.target.value)}
                   placeholder={tx.qty}
                   aria-label={tx.customNumberOfServings}
-                  className="w-14 bg-transparent text-cream text-sm text-center outline-none placeholder-cream/30"
+                  className="w-14 bg-transparent text-cream text-sm text-center outline-hidden placeholder-cream/30"
                   dir="ltr"
                 />
               </div>
@@ -1663,7 +1663,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <div className="grid grid-cols-1 sm:grid-cols-5 print:grid-cols-5 gap-6 print:gap-0">
           {/* Ingredients */}
-          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`sm:col-span-2 print:col-span-2 card p-5 bg-amber/[0.04] border-amber/10 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
+          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`sm:col-span-2 print:col-span-2 card p-5 bg-amber/4 border-amber/10 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 id="ingredients-heading" className="font-serif text-xl font-bold text-cream scroll-mt-20">{tx.ingredients}</h2>
               <button type="button"
@@ -1708,7 +1708,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                             role="checkbox"
                             aria-checked={checked}
                             tabIndex={0}
-                            className={`flex gap-2 text-sm cursor-pointer rounded ${fieldHighlightClass(`ingredients.${gi}.${ii}`)}`}
+                            className={`flex gap-2 text-sm cursor-pointer rounded-sm ${fieldHighlightClass(`ingredients.${gi}.${ii}`)}`}
                             dir={lang === 'he' ? 'rtl' : 'ltr'}
                           >
                             <span
@@ -1797,7 +1797,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                             className={`relative rounded-xl border p-4 transition-colors cursor-pointer print:rounded-none print:border-0 print:bg-transparent print:p-0 print:pb-3 print:break-inside-avoid ${
                               checked
                                 ? 'border-herb/30 bg-herb/5'
-                                : 'border-tint/5 bg-tint/[0.02] hover:border-tint/10'
+                                : 'border-tint/5 bg-tint/2 hover:border-tint/10'
                             } ${fieldHighlightClass(`steps.${gi}.${si}`)}`}
                             onClick={() => toggleStep(stepKey)}
                             onKeyDown={e => {
@@ -1987,7 +1987,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             onBlur={() => saveNote(noteInput)}
             placeholder={tx.addAPrivateNoteForThis}
             rows={3}
-            className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
         </div>
@@ -2027,7 +2027,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 return (
                   <div key={star} className="flex items-center gap-2 text-xs">
                     <span className="w-8 text-cream/40 shrink-0">{star} ★</span>
-                    <div className="flex-1 h-1.5 rounded-full bg-tint/[0.06] overflow-hidden">
+                    <div className="flex-1 h-1.5 rounded-full bg-tint/6 overflow-hidden">
                       <div className="h-full bg-amber/70 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="w-6 text-cream/30 text-right shrink-0">{count}</span>
@@ -2091,7 +2091,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               rows={2}
               maxLength={500}
               disabled={!userRating}
-              className="w-full bg-tint/[0.03] border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-none focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
+              className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-cream/80 placeholder-cream/25 outline-hidden focus:border-amber/30 transition-colors resize-none disabled:opacity-50"
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             />
             {reviewPhotoUrl && (
@@ -2277,7 +2277,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full bg-tint/[0.05] flex items-center justify-center text-2xl">
+                        <div className="w-full h-full bg-tint/5 flex items-center justify-center text-2xl">
                           {categoryEmoji[r.category]}
                         </div>
                       )}
@@ -2302,7 +2302,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           ref={lightboxRef}
           role="dialog"
           aria-modal="true"
-          className="print:hidden fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-4"
+          className="print:hidden fixed inset-0 z-70 bg-black/90 flex items-center justify-center p-4"
           onClick={() => setLightboxUrl(null)}
         >
           <button type="button"

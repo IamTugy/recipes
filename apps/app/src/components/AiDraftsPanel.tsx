@@ -54,7 +54,7 @@ export default function AiDraftsPanel() {
                 r.id === currentId ? 'bg-amber/10 text-amber' : 'text-cream/70 hover:bg-tint/5'
               }`}
             >
-              <span className="max-w-[10rem] truncate">{r.title || (tx.untitled)}</span>
+              <span className="max-w-40 truncate">{r.title || (tx.untitled)}</span>
               <span
                 role="button"
                 tabIndex={0}
