@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { Download, RotateCw } from 'lucide-react'
 import { match } from 'ts-pattern'
-import { useAppUpdate } from '@/hooks/useAppUpdate'
+import { useAppUpdate, type AppUpdate } from '@/hooks/useAppUpdate'
 import { useLanguage } from '@/hooks/useLanguage'
 import { installAppUpdate, type UpdateProgress } from '@/lib/installAppUpdate'
+import { startPlayUpdate } from '@/lib/appUpdateChannel'
 import { t } from '../i18n'
 
 type UpdateState = { phase: 'idle' } | UpdateProgress | { phase: 'failed' }
 
-// A strip above the app bar when a newer Android build exists. Update downloads it with progress, Android asks once to
-// install it, and the app reopens as the new version. Never on the website.
+// A strip above the app bar when a newer Android build exists for this install. A Google Play install opens Play's
+// update screen; a release-APK install downloads the next APK with progress, Android asks once to install it, and the
+// app reopens as the new version. Never on the website, and never an APK the installed app's key can't take.
 export default function AppUpdateBanner() {
   const release = useAppUpdate()
   const { lang } = useLanguage()
@@ -17,11 +19,17 @@ export default function AppUpdateBanner() {
   const [state, setState] = useState<UpdateState>({ phase: 'idle' })
   if (!release) return null
 
-  async function update(apkUrl: string) {
-    setState({ phase: 'downloading', received: 0, total: 0 })
+  async function update(available: AppUpdate) {
     try {
-      await installAppUpdate({ apkUrl, onProgress: setState })
-    } catch {
+      await match(available)
+        .with({ channel: 'play' }, () => startPlayUpdate())
+        .with({ channel: 'release-apk' }, ({ apkUrl }) => {
+          setState({ phase: 'downloading', received: 0, total: 0 })
+          return installAppUpdate({ apkUrl, onProgress: setState })
+        })
+        .exhaustive()
+    } catch (error) {
+      console.error('App update failed', error)
       setState({ phase: 'failed' })
     }
   }
@@ -42,13 +50,13 @@ export default function AppUpdateBanner() {
         </p>
         {match(state.phase)
           .with('idle', () => (
-            <button type="button" onClick={() => void update(release.apkUrl)} className={button}>
+            <button type="button" onClick={() => void update(release)} className={button}>
               <Download aria-hidden className="size-4" />
               {tx.updateApp}
             </button>
           ))
           .with('failed', () => (
-            <button type="button" onClick={() => void update(release.apkUrl)} className={button}>
+            <button type="button" onClick={() => void update(release)} className={button}>
               <RotateCw aria-hidden className="size-4" />
               {tx.appSignInTryAgain}
             </button>

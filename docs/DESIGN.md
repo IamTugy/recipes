@@ -172,3 +172,37 @@ has an entry in the dev catalogue route.
 - physical direction utilities (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`,
   `rounded-l-`, `rounded-r-`, `border-l-`, `border-r-`), except the safe-area ones
 
+
+## 10. Android updates and signing
+
+**Decision (2026-12-08): two update channels, never mixed.** Each install updates only through the channel it came
+from, and the app never offers an update that Android would refuse.
+
+Android replaces an app only with an APK signed by the same key. The app ships two ways, signed by two keys:
+
+| Channel | Signed by | Installed by | Updates through |
+|---|---|---|---|
+| **Google Play** (AAB) | Google's Play App Signing key (`F0:52:B7:51…`), held by Google | `com.android.vending` | Play: the Update button opens Play's in-app update screen |
+| **Release APK** (GitHub release) | the upload key (`8F:FD:AB:5C…`), held in CI | the package installer, adb, or the app itself | the next release APK, installed in place by the app |
+
+Why not one key for both: Play re-signs every build with a key Google keeps, so a sideloaded APK can only match it
+if Play builds that APK too (a universal APK through the Play Developer API, which needs a new Play service-account
+credential in CI) or if Play App Signing used our own key (only possible for a new listing). Two channels need no new
+credential and no Play console change.
+
+How the app holds to it (`src/lib/appUpdateChannel.ts`, `AppUpdatePlugin.kt`):
+
+- **Detect.** `source` reports the installer package and the SHA-256 of the installed signing certificate. Installed
+  by Play: channel `play`. Signed with the upload key: channel `release-apk`. Anything else (a debug build, a
+  Play-signed copy moved by hand): `none`, and no update is offered.
+- **Play installs** ask Play (`playUpdateInfo`) whether it has a newer version, and Update starts Play's immediate
+  update. They never see the GitHub APK.
+- **Release-APK installs** compare with the latest GitHub release. Before asking Android to install, the app checks
+  the downloaded APK is the same package signed by the same key as the installed app, and stops with
+  `signature-mismatch` otherwise.
+- **Apps from before the check** (1.2.0 and older) were only published as the release APK, so they stay on that
+  channel.
+
+Moving between channels is a reinstall: uninstall, then install from the other one (the app's data lives on the
+server, so nothing is lost but the sign-in). Recipe links open in the app from both channels when
+`public/.well-known/assetlinks.json` lists both certificates.
