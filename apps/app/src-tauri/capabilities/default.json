@@ -1,14 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The cookbook's window, on the website only: open links in the system browser and receive sign-in links.",
+  "description": "The cookbook's window, on the website only: open links in the system browser, receive sign-in links and schedule timer alarms.",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
     "opener:default",
-    "deep-link:default"
+    "deep-link:default",
+    "notification:default"
   ],
   "remote": {
     "urls": [
