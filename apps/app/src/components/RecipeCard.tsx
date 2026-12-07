@@ -60,7 +60,7 @@ export default function RecipeCard({
           fetchPriority={imageFetchPriority ?? (index === 0 ? 'high' : 'auto')}
         />
         <div className="absolute inset-x-2 top-2 flex items-start gap-2">
-          {isNew && <span className="rounded-full bg-cobalt px-2.5 py-1 text-xs font-semibold text-bg">{tx.newRecipe}</span>}
+          {isNew && <span className="rounded-full bg-cobalt px-2.5 py-1 text-xs font-semibold text-on-cobalt">{tx.newRecipe}</span>}
           {statusBadge && <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', statusBadge.className)}>{statusBadge.label}</span>}
           <span className="flex-1" />
           {editable && (
@@ -76,7 +76,7 @@ export default function RecipeCard({
           <button
             type="button"
             onClick={event => { event.preventDefault(); onToggleFavorite(recipe.id) }}
-            className={cn(photoButton, isFavorite && 'bg-cobalt text-bg hover:bg-cobalt')}
+            className={cn(photoButton, isFavorite && 'bg-tomato text-white hover:bg-tomato')}
             aria-label={isFavorite ? tx.removeFromFavorites : tx.addToFavorites}
             aria-pressed={isFavorite}
           >
@@ -86,7 +86,7 @@ export default function RecipeCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1 px-1">
-        <h3 className="line-clamp-2 text-xl leading-tight font-semibold text-ink transition-colors group-hover:text-cobalt phone:text-lg">
+        <h3 className="line-clamp-2 text-lg leading-tight font-semibold text-ink transition-colors group-hover:text-cobalt tablet:text-xl">
           {titleLoading
             ? <span className="inline-block h-5 w-2/3 animate-pulse rounded-sm bg-tint/10" />
             : <Highlight text={displayTitle} query={searchQuery} />}
@@ -104,7 +104,7 @@ export default function RecipeCard({
           <span className={cn('font-medium', difficultyColor[recipe.difficulty])}>{tx.difficulty[recipe.difficulty]}</span>
           {!!recipe.averageRating && (
             <span className="flex items-center gap-1 font-medium text-ink">
-              <Star aria-hidden className="size-4 fill-cobalt text-cobalt" />
+              <Star aria-hidden className="size-4 fill-saffron text-saffron" />
               {recipe.averageRating.toFixed(1)}
             </span>
           )}

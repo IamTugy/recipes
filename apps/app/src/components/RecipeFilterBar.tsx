@@ -50,8 +50,8 @@ interface RecipeFilterBarProps {
 }
 
 const chip = (active: boolean) => cn(
-  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
-  active ? 'border-cobalt/40 bg-cobalt/15 text-cobalt' : 'border-tint/10 bg-card text-ink/80 hover:border-tint/20 hover:text-ink',
+  'flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
+  active ? 'bg-ink text-bg' : 'bg-card text-ink/80 shadow-sm hover:text-ink',
 )
 
 // Browse controls shared by Home and My Cookbook: a row of quick chips (categories, favourites), then the count, sort
@@ -76,7 +76,7 @@ export default function RecipeFilterBar({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none tablet:-mx-6 tablet:px-6 roomy:mx-0 roomy:flex-wrap roomy:px-0">
+      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar tablet:-mx-8 tablet:px-8 roomy:mx-0 roomy:flex-wrap roomy:px-0">
         <button type="button" onClick={() => setSheetOpen(true)} className={chip(sheetActiveCount > 0)}>
           <SlidersHorizontal aria-hidden className="size-4" />
           {tx.filters}
@@ -119,7 +119,7 @@ export default function RecipeFilterBar({
             { value: 'newest', label: tx.newest },
           ]}
         />
-        <div role="group" className="flex h-10 items-center gap-0.5 rounded-xl border border-tint/10 bg-card p-1">
+        <div role="group" className="flex h-11 items-center gap-0.5 rounded-full bg-card p-1 shadow-sm">
           {views.map(({ mode, label, Icon }) => (
             <button
               key={mode}
@@ -128,7 +128,7 @@ export default function RecipeFilterBar({
               aria-label={label}
               aria-pressed={viewMode === mode}
               className={cn(
-                'flex h-full w-9 items-center justify-center rounded-lg transition-colors',
+                'flex h-full w-10 items-center justify-center rounded-full transition-colors',
                 viewMode === mode ? 'bg-cobalt/15 text-cobalt' : 'text-ink/50 hover:text-ink',
               )}
             >
