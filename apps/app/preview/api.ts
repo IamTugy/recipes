@@ -28,6 +28,7 @@ const reads: Route[] = [
   { pattern: /^\/follows\/([^/]+)\/status$/, reply: () => ({ following: false }) },
   { pattern: /^\/notes\/([^/]+)$/, reply: () => null },
   { pattern: /^\/push\/vapid-public-key$/, reply: () => ({ key: '' }) },
+  { pattern: /^\/cook-together\/current$/, reply: () => null },
 ]
 
 const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunction>[1]; status: number; body: unknown }) => {

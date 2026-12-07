@@ -3,8 +3,9 @@ import { Outlet, useNavigate } from '@tanstack/react-router'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@clerk/react'
 import { SignInScreen } from './components/auth/SignInScreen'
-import Nav from './components/Nav'
-import Sidebar from './components/Sidebar'
+import { AppBar } from './components/shell/AppBar'
+import { SideNav } from './components/shell/SideNav'
+import { TabBar } from './components/shell/TabBar'
 import TimerPanel from './components/TimerPanel'
 import ShoppingListPanel from './components/ShoppingListPanel'
 import ScrollToTopButton from './components/ScrollToTopButton'
@@ -16,8 +17,6 @@ import { useCookSession } from './hooks/useCookSession'
 import { useCookTogether } from './hooks/useCookTogether'
 import { useTimers } from './hooks/useTimers'
 import { useShoppingList } from './hooks/useShoppingList'
-import { useSidebar } from './hooks/useSidebar'
-import { useEdgeSwipeToOpenSidebar } from './hooks/useEdgeSwipeToOpenSidebar'
 import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
 import { fetchPreferences } from './lib/preferences'
@@ -68,7 +67,6 @@ export function AppShell() {
   // not just the ones it renders - see the <TimerPanel> call below.
   const visibleTimers = timers.filter(t => t.id !== cookSession.dockDisplayedTimerId)
   const shoppingList = useShoppingList()
-  const sidebar = useSidebar()
   const [shoppingListOpen, setShoppingListOpen] = useState(false)
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false)
   const { isLoaded, isSignedIn, getToken } = useAuth()
@@ -77,7 +75,6 @@ export function AppShell() {
   const { setMode } = useTheme()
   const tx = t[lang]
 
-  useEdgeSwipeToOpenSidebar(lang, sidebar.mobileOpen, sidebar.setMobileOpen)
 
   // A signed-in user's explicit lang/theme choice (if they've ever set one)
   // follows them across devices - overrides whatever this device fell back
@@ -183,19 +180,18 @@ export function AppShell() {
   return (
     <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, cookSession, cookTogether }}>
     <div className="min-h-dvh bg-bg">
-      <Nav
-        shoppingListCount={shoppingList.items.length}
+      <AppBar
+        shoppingCount={shoppingList.items.length}
         onOpenShoppingList={() => setShoppingListOpen(true)}
         onOpenCookTogether={cookTogether.openPanel}
-        cookTogetherActive={!!cookTogether.room}
-        onToggleMobileSidebar={() => sidebar.setMobileOpen(o => !o)}
+        cookingTogether={!!cookTogether.room}
       />
-      <Sidebar sidebar={sidebar} />
-      <div className={`app-routes transition-[padding] duration-200 print:pl-0 ${lang === 'he'
-        ? (sidebar.collapsed ? 'sm:pr-16' : 'sm:pr-60')
-        : (sidebar.collapsed ? 'sm:pl-16' : 'sm:pl-60')}`}>
+      <SideNav />
+      {/* Screens keep their own top padding for the bar; the safe area and the side nav or tab bar are added here. */}
+      <div className="pt-safe-top ps-24 roomy:ps-64 phone:ps-0 phone:pb-tab-bar print:ps-0">
         <Outlet />
       </div>
+      {!(cookSession.cookSessionActive && cookSession.flatSteps.length > 0) && <TabBar />}
       <AnimatePresence>
         {timers.length > 0 && (
           <TimerPanel
