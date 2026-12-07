@@ -4,6 +4,8 @@
     <!-- Cooking timers ring on time with the app in the background (src/hooks/useTimerAlarms.ts). Android 14 denies
          SCHEDULE_EXACT_ALARM by default; USE_EXACT_ALARM is granted to timer apps. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- The app updates itself from its signed APK (AppUpdatePlugin.kt). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -54,6 +56,12 @@
             </intent-filter>
             <!-- DEEP LINK PLUGIN. AUTO-GENERATED. DO NOT REMOVE. -->
         </activity>
+
+        <receiver android:name=".UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
           android:name="androidx.core.content.FileProvider"

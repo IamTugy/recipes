@@ -1,0 +1,5 @@
+<resources>
+    <string name="update_channel">"עדכוני האפליקציה"</string>
+    <string name="update_done_title">"האפליקציה עודכנה"</string>
+    <string name="update_done_text">"הקישו כדי לפתוח את הגרסה החדשה."</string>
+</resources>
