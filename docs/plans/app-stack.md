@@ -173,9 +173,13 @@ Key choices:
    installs as an update over the TWA on phones and in Play, with no uninstall and no new listing. `versionCode`
    continues from 2.
 2. **Sign-in.** Google blocks OAuth inside embedded webviews, and Clerk has no Tauri SDK. The app opens Clerk sign-in
-   in the system browser (Custom Tab) at `recipes.tugy.dev/app-sign-in`. That page mints a short-lived Clerk sign-in
-   token through the API and returns to `dev.tugy.recipes://auth?ticket=…` (Tauri deep-link plugin). The app signs in
-   with Clerk's `ticket` strategy. This needs a spike PR first (decision 2).
+   in a Custom Tab over the app (`AuthTabPlugin.kt`, in the app's own task) at
+   `recipes.tugy.dev/app-sign-in?challenge=…&app=<package>`. That page mints a short-lived Clerk sign-in token through
+   the API and returns with an Android intent link aimed at that package, read by the Tauri deep-link plugin as
+   `dev.tugy.recipes://auth?ticket=…`; Android brings the app's singleTask activity back and closes the tab. The app
+   signs in with Clerk's `ticket` strategy and shows home. The API also parks the ticket for two minutes under the
+   app's PKCE challenge (RFC 7636, S256), so if a browser refuses to open the app, the app claims it with its verifier
+   (`POST /auth/app-ticket/claim`) as soon as it is back in front (decision 2).
 3. **Native parts** (all official Tauri plugins): deep links (shared recipe URLs open in the app via Android App
    Links, reusing `assetlinks.json`), the share intent (replaces Web Share Target), notifications plus an ongoing cook
    notification (replaces PiP), keep-awake during cooking, haptics, and the camera through the file picker for photos.
@@ -235,7 +239,7 @@ PRs 8 to 16 can run in parallel once 7 lands. 17 to 20 can start after 7 as well
 ## 7. Decisions (owner, 2026-12-06)
 
 1. **Backend:** keep NestJS + Mongo and add the zod contract (`packages/contract`).
-2. **Auth:** keep Clerk. Android signs in through the system browser and a deep link (PR 18).
+2. **Auth:** keep Clerk. Android signs in through a Custom Tab and a deep link, with a PKCE claim as fallback (PR 18).
 3. **puter.js:** remove it (PR 1).
 4. **Repos:** one monorepo in `recipes`. Archive `recipes-android` once the new app replaces it (PR 21).
 5. **Android distribution:** Play Store under the existing `dev.tugy.recipes` listing, signed with the same key so it

@@ -1,13 +1,28 @@
 import { isTauri } from '@tauri-apps/api/core'
+import { appSignInChallengeSchema } from '@recipes/contract'
 import { z } from 'zod'
 
 // True inside the Android app (Tauri), false on the website.
 export const isNativeApp: boolean = isTauri()
 
-// Sign-in for the app happens in the system browser (Google refuses OAuth inside an app's webview): the app opens this
-// page on the website, which signs the user in with Clerk and sends a one-time ticket back on APP_AUTH_URL.
+// Sign-in for the app happens in a Custom Tab (Google refuses OAuth inside an app's webview): the app opens this page
+// on the website, which signs the user in with Clerk and sends a one-time ticket back on APP_AUTH_URL.
 export const APP_SIGN_IN_PATH = '/app-sign-in'
-export const APP_AUTH_URL = 'dev.tugy.recipes://auth'
+const APP_AUTH_SCHEME = 'dev.tugy.recipes'
+export const APP_AUTH_URL = `${APP_AUTH_SCHEME}://auth`
+
+// The apps that may ask the website to sign them in: the Play and release build, and the debug build beside it.
+const appIdSchema = z.enum(['dev.tugy.recipes', 'dev.tugy.recipes.beta'])
+export type AppId = z.infer<typeof appIdSchema>
+
+// The search of /app-sign-in: the app's PKCE challenge (the API parks the ticket under it for the app to claim) and
+// the app's package, so the ticket goes back to that app. A malformed value is dropped, not an error: the page still
+// signs in and hands back through the plain link.
+export const appSignInSearch = z.object({
+  challenge: appSignInChallengeSchema.optional().catch(undefined),
+  app: appIdSchema.optional().catch(undefined),
+})
+export type AppSignInSearch = z.infer<typeof appSignInSearch>
 
 const authLinkSearch = z.object({ ticket: z.string().min(1) })
 
@@ -32,3 +47,17 @@ export function appPathFromLink({ link }: { link: string }): string | null {
 export function appAuthLink({ ticket }: { ticket: string }): string {
   return `${APP_AUTH_URL}?${new URLSearchParams({ ticket })}`
 }
+
+// The link that hands the ticket back to the app. Naming the package (an Android intent link) opens that app
+// straight away, with no "open with" chooser when the debug build shares the scheme; the result is the same link.
+export function appReturnLink({ ticket, app }: { ticket: string; app?: AppId }): string {
+  if (!app) return appAuthLink({ ticket })
+  return `intent://auth?${new URLSearchParams({ ticket })}#Intent;scheme=${APP_AUTH_SCHEME};package=${app};end`
+}
+
+// /app-sign-in with the app's challenge and package.
+export function appSignInUrl({ origin, challenge, app }: { origin: string; challenge: string; app: AppId }): string {
+  return `${origin}${APP_SIGN_IN_PATH}?${new URLSearchParams({ challenge, app })}`
+}
+
+export const parseAppId = (value: unknown): AppId | undefined => appIdSchema.safeParse(value).data
