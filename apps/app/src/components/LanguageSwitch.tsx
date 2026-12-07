@@ -15,7 +15,7 @@ export function LanguageSwitch({ onPick, className }: { onPick?: (pick: { lang: 
   const { lang, setLang } = useLanguage()
 
   return (
-    <div role="radiogroup" aria-label={t[lang].language} className={cn('flex gap-1 rounded-2xl border border-tint/10 bg-card p-1', className)}>
+    <div role="radiogroup" aria-label={t[lang].language} className={cn('flex gap-1 rounded-full bg-surface p-1', className)}>
       {LANGUAGES.map(option => (
         <button
           key={option.lang}
@@ -28,8 +28,8 @@ export function LanguageSwitch({ onPick, className }: { onPick?: (pick: { lang: 
             onPick?.({ lang: option.lang })
           }}
           className={cn(
-            'h-10 flex-1 rounded-xl px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
-            lang === option.lang ? 'bg-cobalt text-bg' : 'text-ink/70 hover:text-ink',
+            'h-10 flex-1 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
+            lang === option.lang ? 'bg-ink text-bg' : 'text-ink/70 hover:text-ink',
           )}
         >
           {option.name}
