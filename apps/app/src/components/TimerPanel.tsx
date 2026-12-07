@@ -163,7 +163,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
                 <div key={timer.id} className="flex items-center gap-2.5 shrink-0 bg-tint/3 border border-tint/[0.07] rounded-xl px-3 py-1.5 min-w-[200px]">
                   <MiniRing timer={timer} size={32} />
                   <div className="flex-1 min-w-0">
-                    <p className={`font-mono text-sm font-semibold leading-none ${timer.done ? 'text-herb' : 'text-cream'}`}>
+                    <p className={`text-sm font-semibold leading-none ${timer.done ? 'text-herb' : 'text-cream'}`}>
                       {timer.done ? 'Done!' : formatSeconds(timer.remainingSeconds)}
                     </p>
                     <p className="text-[11px] text-cream/40 truncate mt-0.5 max-w-[130px]">{timer.label}</p>
@@ -194,11 +194,11 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <p className={`font-mono text-base font-semibold leading-none ${mobileTimer.done ? 'text-herb' : 'text-cream'}`}>
+                <p className={`text-base font-semibold leading-none ${mobileTimer.done ? 'text-herb' : 'text-cream'}`}>
                   {mobileTimer.done ? 'Done!' : formatSeconds(mobileTimer.remainingSeconds)}
                 </p>
                 {sorted.length > 1 && (
-                  <span className="text-[10px] text-cream/30 font-mono">{safeIdx + 1}/{sorted.length}</span>
+                  <span className="text-[10px] text-cream/30">{safeIdx + 1}/{sorted.length}</span>
                 )}
               </div>
               <p className="text-xs text-cream/40 truncate mt-0.5 max-w-[160px]">{mobileTimer.label}</p>

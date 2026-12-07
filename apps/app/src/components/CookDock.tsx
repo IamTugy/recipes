@@ -131,7 +131,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
             <ul className="space-y-1">
               {sorted.map(timer => (
                 <li key={timer.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-tint/5">
-                  <span className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${timer.running ? 'text-amber' : 'text-cream/50'}`}>
+                  <span className={`text-sm font-semibold tabular-nums shrink-0 ${timer.running ? 'text-amber' : 'text-cream/50'}`}>
                     {formatDockDuration(timer.remainingSeconds)}
                   </span>
                   <span className="flex-1 min-w-0 text-sm text-cream/80 truncate">{timer.label}</span>
@@ -359,7 +359,7 @@ export default function CookDock({
             >
               <ChevronDown aria-hidden className="size-6" />
             </button>
-            <span className="min-w-0 flex-1 truncate font-mono text-2xl font-semibold tabular-nums text-cream">{formatDockDuration(elapsedSeconds)}</span>
+            <span className="min-w-0 flex-1 truncate text-2xl font-semibold tabular-nums text-cream">{formatDockDuration(elapsedSeconds)}</span>
             <div className="flex items-center gap-1 shrink-0">
               <ActiveTimersButton timers={timers} lang={lang} tx={tx} onToggle={onToggleTimer} onRemove={onRemoveTimer} />
               {onEnterPip && typeof document !== 'undefined' && document.pictureInPictureEnabled && (
@@ -410,7 +410,7 @@ export default function CookDock({
                   return (
                     <div key={gi}>
                       {hasGroupLabel && (
-                        <h3 className="mb-2 font-serif text-xl font-semibold text-amber">
+                        <h3 className="mb-2 text-xl font-semibold text-amber">
                           <TranslatedText
                             primary={lang === 'he' ? group.group : group.groupEn}
                             secondary={lang === 'he' ? group.groupEn : group.group}
@@ -618,7 +618,7 @@ export default function CookDock({
           <div className="flex-1 flex items-center px-5 gap-4">
             <div className="min-w-0 flex-1">
               <p className="mb-1 text-sm text-cream/60">
-                {tx.currentCookTime} <span className="font-mono tabular-nums text-cream">{formatDockDuration(elapsedSeconds)}</span>
+                {tx.currentCookTime} <span className="tabular-nums text-cream">{formatDockDuration(elapsedSeconds)}</span>
               </p>
               <p className="line-clamp-2 text-lg leading-snug text-cream">{collapsedStepLabel}</p>
             </div>

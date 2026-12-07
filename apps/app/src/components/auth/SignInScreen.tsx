@@ -28,10 +28,7 @@ export function SignInScreen({ afterSignInUrl }: { afterSignInUrl?: string } = {
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-6 pb-8 sm:justify-center sm:gap-12">
         <header className="flex flex-1 flex-col items-center justify-center gap-5 text-center sm:flex-none">
           <img src={logoTile} alt="" className="size-20 drop-shadow-lg" />
-          <div className="flex flex-col gap-2">
-            <h1 className="font-serif text-4xl font-semibold leading-tight text-cream">{tx.siteTitle}</h1>
-            <p className="text-base text-cream/60">{tx.signInTagline}</p>
-          </div>
+          <h1 className="text-4xl font-semibold leading-tight text-cream">{tx.siteTitle}</h1>
         </header>
 
         {isNativeApp

@@ -25,7 +25,7 @@ export default function LeaderboardPage() {
         <div className="flex items-center gap-4 rounded-3xl bg-amber p-5 text-bg">
           <Trophy aria-hidden className="size-8 shrink-0" />
           <span className="flex-1 text-lg font-medium">{tx.myPoints}</span>
-          <span className="font-serif text-4xl leading-none font-semibold lining-nums tabular-nums">{myPoints}</span>
+          <span className="text-4xl leading-none font-semibold lining-nums tabular-nums">{myPoints}</span>
         </div>
       )}
 
@@ -41,11 +41,11 @@ export default function LeaderboardPage() {
               aria-current={entry.userId === userId ? 'true' : undefined}
               className={cn('flex min-h-14 items-center gap-3 px-4 py-2', entry.userId === userId && 'bg-amber/10')}
             >
-              <span className={cn('w-8 shrink-0 text-center', entry.rank <= 3 ? 'text-2xl' : 'font-serif text-lg text-cream/60 lining-nums')}>
+              <span className={cn('w-8 shrink-0 text-center', entry.rank <= 3 ? 'text-2xl' : 'text-lg text-cream/60 lining-nums')}>
                 {RANK_MEDAL[entry.rank] ?? entry.rank}
               </span>
               <span className="flex-1 truncate text-base text-cream">{entry.name ?? tx.aCook}</span>
-              <span className="font-serif text-xl font-semibold text-amber lining-nums tabular-nums">{entry.points}</span>
+              <span className="text-xl font-semibold text-amber lining-nums tabular-nums">{entry.points}</span>
             </li>
           ))}
         </ol>

@@ -169,7 +169,7 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
 
       {modalOpen && image && (
         <Modal open onOpenChange={next => { if (!next) setModalOpen(false) }} zIndexClassName="z-40" panelClassName="max-w-sm p-5 space-y-4">
-          <Dialog.Title className="font-serif text-lg font-bold text-cream">
+          <Dialog.Title className="text-lg font-bold text-cream">
             {tx.photo}
           </Dialog.Title>
           <div className="relative w-full h-40 rounded-lg overflow-hidden bg-black/40">

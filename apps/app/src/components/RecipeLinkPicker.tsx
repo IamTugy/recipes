@@ -42,7 +42,7 @@ export default function RecipeLinkPicker({ excludeId, onSelect, onClose }: Recip
 
   return (
     <Modal open onOpenChange={next => { if (!next) onClose() }} zIndexClassName="z-50" panelClassName="max-w-md p-5 space-y-3">
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-cream">
         {tx.linkToARecipe}
       </Dialog.Title>
       <input

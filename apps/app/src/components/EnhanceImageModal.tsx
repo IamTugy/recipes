@@ -119,7 +119,7 @@ export default function EnhanceImageModal({ imageUrl, uploadRecipeId, lang, onCa
 
   return (
     <Modal open onOpenChange={next => { if (!next && !enhancing) onCancel() }} zIndexClassName="z-50" panelClassName="max-w-lg p-5 space-y-4">
-      <Dialog.Title className="font-serif text-lg font-bold text-cream">
+      <Dialog.Title className="text-lg font-bold text-cream">
         {resultUrl
           ? (tx.doesThisLookRight)
           : (tx.enhancePhotoWithAI)}

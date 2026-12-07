@@ -62,7 +62,7 @@ export default function NotificationsBell() {
           dir={lang === 'he' ? 'rtl' : 'ltr'}
           className="max-h-dvh gap-4 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
         >
-          <SheetTitle className="font-serif text-2xl font-semibold text-cream">{tx.notifications}</SheetTitle>
+          <SheetTitle className="text-2xl font-semibold text-cream">{tx.notifications}</SheetTitle>
           {loading ? (
             <div className="flex flex-col gap-2">
               {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-tint/5" />)}

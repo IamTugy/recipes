@@ -39,7 +39,7 @@ export default function CookHistoryRecipePage() {
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h1 className="font-serif text-2xl font-bold text-cream">{history.recipeTitle}</h1>
+              <h1 className="text-2xl font-bold text-cream">{history.recipeTitle}</h1>
               {recipeId && (
                 <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-amber hover:text-amber/80 transition-colors shrink-0">
                   {tx.backToRecipe}
