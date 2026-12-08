@@ -7,6 +7,7 @@ import { formatDockDuration, scaleAmount } from '../utils/format'
 import { heUnit, canonicalUnit, t } from '../i18n'
 import { resizedImage } from '../lib/image'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { CookMiniPlayer } from './cooking/CookMiniPlayer'
 import TranslatedText from './TranslatedText'
 import LinkedIngredientName from './LinkedIngredientName'
 import { ingredientsForStep } from '@/lib/stepIngredients'
@@ -26,6 +27,9 @@ export interface CookDockFlatStep {
 
 interface CookDockProps {
   lang: 'he' | 'en'
+  recipeTitle: string
+  recipeImage: string | undefined
+  stepLabel: string
   ingredients: IngredientGroup[]
   checkedIngredients: Set<string>
   onToggleIngredient: (key: string) => void
@@ -171,7 +175,7 @@ const dockIconButton =
   'flex size-11 items-center justify-center rounded-full text-ink/80 transition-colors hover:bg-tint/5 hover:text-wine focus-visible:outline-2 focus-visible:outline-wine'
 
 export default function CookDock({
-  lang, ingredients, checkedIngredients, onToggleIngredient, multiplier,
+  lang, recipeTitle, recipeImage, stepLabel, ingredients, checkedIngredients, onToggleIngredient, multiplier,
   steps, wizardIndex, onPrev, onAdvance, onMarkDone, onStop, onStepEntered, onExpand,
   checkedSteps, nearestTimer, onToggleNearestTimer, onToggleTimer, onRemoveTimer, timers, getTimerForStep, onStartTimer,
   onOpenLightbox, onCollapsedHeightChange, lightboxOpen, elapsedBaselineMs, startExpanded, onExpandConsumed,
@@ -235,9 +239,8 @@ export default function CookDock({
     }
     const el = dockRef.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => {
-      onCollapsedHeightChange(entry.contentRect.height)
-    })
+    // The floating card plus the gap above it: what sits over the bottom of the screen.
+    const observer = new ResizeObserver(() => onCollapsedHeightChange(el.offsetHeight + 8))
     observer.observe(el)
     return () => observer.disconnect()
   }, [expanded, onCollapsedHeightChange])
@@ -378,7 +381,9 @@ export default function CookDock({
   }
 
   const currentStepText = screen === 'steps' ? steps[wizardIndex]?.instruction ?? '' : ''
-  const collapsedStepLabel = screen === 'checklist' ? tx.ingredients : currentStepText
+  const collapsedStepLabel = screen === 'checklist'
+    ? `${allIngredientKeys.filter(k => checkedIngredients.has(k)).length}/${allIngredientKeys.length}`
+    : currentStepText
 
   return (
     <div
@@ -388,11 +393,12 @@ export default function CookDock({
       aria-label={expanded ? tx.instructions : undefined}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onClick={() => { if (!expanded) setExpandedState(true) }}
       // Cooking mode is always the dark set (docs/DESIGN.md §3): it reads from across the room and doesn't glare.
       className={`cook-dark print:hidden fixed inset-x-0 bottom-0 bg-bg text-ink transition-[height] duration-200 flex flex-col ${
-        expanded ? 'top-0 z-70 pt-device-top pb-safe-bottom' : 'h-28 z-66 rounded-t-4xl pb-safe-bottom shadow-lg cursor-pointer'
+        expanded ? 'top-0 z-70 pt-device-top pb-safe-bottom' : 'inset-x-2 z-66 rounded-2xl border border-tint/10 bg-card shadow-xl'
       }`}
+      // Shrunk, it floats just above the tab bar (or the navigation bar where there is no tab bar).
+      style={expanded ? undefined : { bottom: 'calc(max(var(--tab-bar-height, 0px), env(safe-area-inset-bottom, 0px)) + 0.5rem)' }}
       dir={lang === 'he' ? 'rtl' : 'ltr'}
     >
       {expanded ? (
@@ -664,28 +670,20 @@ export default function CookDock({
           )}
         </>
       ) : (
-        <>
-          <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-tint/20" />
-          <div className="flex-1 flex items-center px-5 gap-4">
-            <div className="min-w-0 flex-1">
-              <p className="mb-1 text-sm text-ink/60">
-                {tx.currentCookTime} <span className="tabular-nums font-semibold text-saffron">{formatDockDuration(elapsedSeconds)}</span>
-              </p>
-              <p className="line-clamp-2 text-lg leading-snug text-ink">{collapsedStepLabel}</p>
-            </div>
-            {displayedTimer && (
-              <button type="button"
-                onClick={e => { e.stopPropagation(); onToggleNearestTimer() }}
-                aria-label={displayedTimer.running ? tx.pauseTimer : tx.resumeTimer}
-                className="shrink-0"
-              >
-                <TimerRing fraction={displayedTimer.totalSeconds > 0 ? displayedTimer.remainingSeconds / displayedTimer.totalSeconds : 0} size={72}>
-                  {formatDockDuration(displayedTimer.remainingSeconds)}
-                </TimerRing>
-              </button>
-            )}
-          </div>
-        </>
+        <CookMiniPlayer
+          lang={lang}
+          recipeTitle={recipeTitle}
+          recipeImage={recipeImage}
+          stepLabel={screen === 'checklist' ? tx.ingredients : stepLabel}
+          detail={collapsedStepLabel}
+          progress={steps.length > 0 ? checkedSteps.size / steps.length : 0}
+          elapsedSeconds={elapsedSeconds}
+          timer={displayedTimer}
+          cookingPaused={cookingPaused}
+          onToggleTimer={onToggleNearestTimer}
+          onTogglePause={togglePauseCooking}
+          onOpen={() => setExpandedState(true)}
+        />
       )}
     </div>
   )

@@ -226,7 +226,7 @@ export function AppShell() {
       <div className="pt-safe-top ps-24 roomy:ps-64 phone:ps-0 phone:pb-tab-bar print:ps-0">
         {guestGate ? <GuestGatePage reason={guestGate} /> : <Outlet />}
       </div>
-      {!(cookSession.cookSessionActive && cookSession.flatSteps.length > 0) && <TabBar />}
+      <TabBar />
       <AnimatePresence>
         {timers.length > 0 && (
           <TimerPanel
@@ -239,11 +239,14 @@ export function AppShell() {
         )}
       </AnimatePresence>
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
-        <div aria-hidden="true" className="h-28 pb-safe-bottom" />
+        <div aria-hidden="true" className="h-24" />
       )}
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
         <CookDock
           lang={lang}
+          recipeTitle={lang === 'he' ? (cookSession.recipe?.titleHe ?? cookSession.recipe?.title ?? '') : (cookSession.recipe?.title ?? '')}
+          recipeImage={cookSession.recipe?.image || undefined}
+          stepLabel={cookSession.wizardStepLabel}
           ingredients={cookSession.recipe?.ingredients ?? []}
           checkedIngredients={cookSession.checkedIngredients}
           onToggleIngredient={cookSession.toggleIngredient}
