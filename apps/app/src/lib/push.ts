@@ -57,6 +57,8 @@ export async function syncTimerStart(
 ): Promise<void> {
   try {
     const token = await getToken()
+    // A guest's timers ring on this device only: no account, no background push.
+    if (!token) return
     await fetch('/api/timers', {
       method: 'POST',
       headers: {
@@ -74,6 +76,7 @@ export async function syncTimerStart(
 export async function syncTimerRemoved(getToken: () => Promise<string | null>, clientId: string): Promise<void> {
   try {
     const token = await getToken()
+    if (!token) return
     await fetch(`/api/timers/${clientId}`, {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},

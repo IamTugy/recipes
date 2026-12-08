@@ -72,5 +72,5 @@ test('a guest reads the recipe and its counts, never its owner or review trail',
       status: 'published', userCookCount: 2, somethingNew: 'secret',
     },
   })
-  assert.deepEqual(guest, { id: 'r1', title: 'Shakshuka', steps: [], averageRating: 4.5 })
+  assert.deepEqual(guest, { id: 'r1', title: 'Shakshuka', steps: [], averageRating: 4.5, status: 'published' })
 })

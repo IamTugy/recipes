@@ -34,7 +34,7 @@ export function useAuth() {
 }
 
 export function useUser() {
-  return { isLoaded: true, isSignedIn: true, user: previewUser }
+  return { isLoaded: true, isSignedIn: signedIn(), user: signedIn() ? previewUser : null }
 }
 
 export function useClerk() {

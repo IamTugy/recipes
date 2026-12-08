@@ -196,6 +196,9 @@ export const GUEST_RECIPE_FIELDS = [
   'prepTime', 'cookTime', 'servings', 'difficulty', 'kosherType', 'nutrition', 'ingredients', 'steps', 'source',
   'aiGenerated', 'sources', 'tips', 'tipsEn', 'averageRating', 'ratingCount', 'viewCount', 'cookCount', 'createdAt',
   'dishGroupId', 'dishGroupName', 'dishGroupNameHe',
+  // Always 'published' and its revision number for a guest (drafts are never served); the recipe page reads them to
+  // show the published view.
+  'status', 'publishedRevision',
 ] as const satisfies readonly (keyof Recipe)[]
 export type GuestRecipeField = (typeof GUEST_RECIPE_FIELDS)[number]
 

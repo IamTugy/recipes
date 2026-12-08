@@ -12,6 +12,7 @@ import { TonightHero } from './kitchen/TonightHero'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
+import { useAccountGate } from '../hooks/useAccountGate'
 import { t } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import RecipeCardSkeleton from './RecipeCardSkeleton'
@@ -78,6 +79,8 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const { recipes, loading, error } = useRecipes()
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
+  // A guest has no week plan, and a heart asks them to sign in.
+  const { isGuest, allowed } = useAccountGate()
   const { trending, loading: trendingLoading } = useTrending()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const { user } = useUser()
@@ -343,7 +346,7 @@ export default function Home() {
         </div>
       </header>
 
-      {!hasActiveFilters && <ThisWeek recipes={recipes} />}
+      {!hasActiveFilters && !isGuest && <ThisWeek recipes={recipes} />}
 
 
       {!loading && !hasActiveFilters && (
@@ -452,7 +455,7 @@ export default function Home() {
             items={gridItems}
             searchQuery={search}
             favoriteSlugs={favoriteSlugs}
-            onToggleFavorite={toggleFavorite}
+            onToggleFavorite={(id: string) => { if (allowed('favorite')) toggleFavorite(id) }}
             onSelectGroup={groupId => setActiveGroupId(groupId)}
           />
         )}

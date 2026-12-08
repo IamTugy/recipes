@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
-import { match, P } from 'ts-pattern'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@clerk/react'
 import { SignInScreen } from './components/auth/SignInScreen'
@@ -27,18 +26,8 @@ import { setGuestMode, useGuestMode } from './lib/guestMode'
 import { AccountGateContext, type AccountReason } from './hooks/useAccountGate'
 import { SignInSheet } from './components/guest/SignInSheet'
 import { GuestGatePage } from './components/guest/GuestGatePage'
+import { guestGateFor } from './lib/guestGate'
 
-// What a guest may open, by route: the kitchen, a recipe, the shopping list and Me. Every other screen is someone's
-// own (or makes something), so a guest gets the sign-in in its place, with the reason.
-function guestGateFor({ route }: { route: string | undefined }): AccountReason | null {
-  return match(route)
-    .with(P.nullish, '/', '/recipes/$id', '/shopping', '/me', '/dev/catalogue', () => null)
-    .with('/recipes/new', '/recipes/new/blank', '/recipes/import', () => 'add' as const)
-    .with('/recipes/generate', () => 'ai' as const)
-    .with('/recipes/$id/edit', () => 'edit' as const)
-    .with('/chef/$userId', '/following', '/people', '/leaderboard', () => 'social' as const)
-    .otherwise(() => 'personal' as const) // no-smell: every other route is a person's own screen; new ones start closed
-}
 
 // Minimal shape of the Launch Handler API's window.launchQueue - not yet in
 // TypeScript's DOM lib, so declared here rather than pulling in a
@@ -131,12 +120,13 @@ export function AppShell() {
   // The Web Share Target API (manifest's share_target, action: "/") sends
   // the OS share sheet's payload here the same way (?title=&text=&url=), and
   // it is turned into the import screen's own query.
+  // A guest who opened a shared recipe link lands on it too.
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) return
+    if (!isLoaded || !(isSignedIn || guestMode)) return
     const target = resolveShareTarget(window.location.search)
     if (!target) return
     void navigate({ to: '/', search: {}, replace: true }).then(() => navigate({ href: target }))
-  }, [isLoaded, isSignedIn, navigate])
+  }, [isLoaded, isSignedIn, guestMode, navigate])
 
   // Tapping a share link while the installed PWA is already open (even just
   // backgrounded) doesn't remount this app - manifest's launch_handler:

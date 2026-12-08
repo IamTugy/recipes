@@ -7,12 +7,14 @@ import { isNativeApp } from '@/lib/nativeApp'
 import { NativeSignIn } from './NativeSignIn'
 import { LanguageSwitch } from '../LanguageSwitch'
 import { rememberSignedOutLanguage } from '@/lib/signedOutLanguage'
+import { setGuestMode } from '@/lib/guestMode'
 
 // The cookbook's front door (docs/DESIGN.md §0): calm and compact. The language switch at the top, then the name and
 // the sign-in together in one column, centred on every screen, so there is no empty block to wonder about. Phone,
 // tablet, desktop and the Android app all draw this same column; wider screens only get more margin around it.
-// `afterSignInUrl`: where Clerk goes once signed in (the app hand-off page uses it to come back).
-export function SignInScreen({ afterSignInUrl }: { afterSignInUrl?: string } = {}) {
+// `afterSignInUrl`: where Clerk goes once signed in (the app hand-off page uses it to come back). `allowGuest` adds
+// "Continue without an account", which opens the app as a guest on this same address.
+export function SignInScreen({ afterSignInUrl, allowGuest = false }: { afterSignInUrl?: string; allowGuest?: boolean } = {}) {
   const { lang } = useLanguage()
   const tx = t[lang]
 
@@ -32,6 +34,15 @@ export function SignInScreen({ afterSignInUrl }: { afterSignInUrl?: string } = {
         {isNativeApp
           ? <NativeSignIn />
           : <SignIn appearance={signInAppearance} forceRedirectUrl={afterSignInUrl} />}
+        {allowGuest && (
+          <button
+            type="button"
+            onClick={() => setGuestMode({ on: true })}
+            className="-mt-4 h-12 rounded-full text-base font-medium text-ink/70 underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-wine"
+          >
+            {tx.continueAsGuest}
+          </button>
+        )}
       </section>
     </main>
   )

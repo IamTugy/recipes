@@ -1,4 +1,5 @@
 import type { Connect, Plugin } from 'vite'
+import { toGuestRecipe } from '@recipes/contract'
 import { placeholderPhoto, previewRecipes } from './recipes'
 
 // `pnpm dev:preview`: the web app with a fake signed-in person (src/dev/fakeClerk.tsx) and this in-memory API, so
@@ -133,7 +134,9 @@ const api: Connect.NextHandleFunction = (req, res) => {
     const match = path.match(route.pattern)
     return match ? [route.reply(match)] : []
   })
-  if (hit.length > 0) return send({ res, status: 200, body: hit[0] })
+  // A guest gets the API's guest view: public fields only.
+  const asGuest = (body: unknown) => Array.isArray(body) ? body.map(recipe => toGuestRecipe({ recipe })) : toGuestRecipe({ recipe: body as Record<string, unknown> })
+  if (hit.length > 0) return send({ res, status: 200, body: guest ? asGuest(hit[0]) : hit[0] })
   if (req.method !== 'GET') return send({ res, status: 200, body: {} })
   // Any other list (jobs, meal plan, history, notifications...) starts empty.
   console.info(`[preview api] no fixture for GET ${path}, answering []`)
