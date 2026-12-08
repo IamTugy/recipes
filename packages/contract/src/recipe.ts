@@ -187,3 +187,18 @@ export const recipeSchema = z.looseObject({
   dishGroupNameHe: optional(text),
 })
 export type Recipe = z.infer<typeof recipeSchema>
+
+// What someone without an account may read of a published recipe: what it is and how to cook it, and its public
+// counts. Never who wrote it (owner id and name), its review and dispute trail, or anything else internal; the API
+// copies only these fields for a guest, so a field added to recipes later stays private until it is listed here.
+export const GUEST_RECIPE_FIELDS = [
+  'id', 'title', 'titleHe', 'category', 'tags', 'tagsEn', 'cuisine', 'image', 'description', 'descriptionEn',
+  'prepTime', 'cookTime', 'servings', 'difficulty', 'kosherType', 'nutrition', 'ingredients', 'steps', 'source',
+  'aiGenerated', 'sources', 'tips', 'tipsEn', 'averageRating', 'ratingCount', 'viewCount', 'cookCount', 'createdAt',
+  'dishGroupId', 'dishGroupName', 'dishGroupNameHe',
+] as const satisfies readonly (keyof Recipe)[]
+export type GuestRecipeField = (typeof GUEST_RECIPE_FIELDS)[number]
+
+export function toGuestRecipe({ recipe }: { recipe: Record<string, unknown> }): Partial<Record<GuestRecipeField, unknown>> {
+  return Object.fromEntries(GUEST_RECIPE_FIELDS.filter(field => field in recipe).map(field => [field, recipe[field]]))
+}

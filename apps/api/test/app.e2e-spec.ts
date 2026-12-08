@@ -39,8 +39,35 @@ describe('Recipes flow (e2e)', () => {
     await mongod.stop()
   })
 
-  it('rejects unauthenticated requests to /recipes', async () => {
-    await request(app.getHttpServer()).get('/recipes').expect(401)
+  it('lets a guest read the published cookbook, and nothing else', async () => {
+    const recipeModel = app.get('RecipeModel')
+    const published = await recipeModel.create({
+      slug: 'guest-visible', title: 'Guest Visible', tags: [], ingredients: [], steps: [], ownerId: 'user_9',
+      status: 'published', currentRevision: 1, publishedRevision: 1, reviewComment: 'internal note',
+    })
+    const draft = await recipeModel.create({
+      slug: 'guest-draft', title: 'Private Draft', tags: [], ingredients: [], steps: [], ownerId: 'user_9',
+      status: 'draft', currentRevision: 1,
+    })
+    const server = app.getHttpServer()
+
+    const list = await request(server).get('/recipes').expect(200)
+    expect(list.body.map((r: { title: string }) => r.title)).toEqual(['Guest Visible'])
+    expect(list.body[0]).not.toHaveProperty('ownerId')
+    expect(list.body[0]).not.toHaveProperty('ownerName')
+    expect(list.body[0]).not.toHaveProperty('reviewComment')
+
+    const one = await request(server).get(`/recipes/${published.id}`).expect(200)
+    expect(one.body.title).toBe('Guest Visible')
+    expect(one.body).not.toHaveProperty('ownerId')
+    await request(server).get(`/recipes/${draft.id}`).expect(404)
+
+    await request(server).get('/recipes/mine').expect(401)
+    await request(server).get('/favorites').expect(401)
+    await request(server).post('/recipes').send({ title: 'x' }).expect(401)
+    await request(server).put(`/recipes/${published.id}`).send({ title: 'x' }).expect(401)
+
+    await recipeModel.deleteMany({ _id: { $in: [published.id, draft.id] } })
   })
 
   it('serves recipes and logs a view for authenticated requests', async () => {

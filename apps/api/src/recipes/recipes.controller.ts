@@ -6,7 +6,8 @@ import { ActivityLogService } from '../activity-log/activity-log.service'
 import { UsersService } from '../users/users.service'
 import { FollowsService } from '../follows/follows.service'
 import { ReportsService } from '../reports/reports.service'
-import { recipeDraftInputSchema, type RecipeDraftInput } from '@recipes/contract'
+import { recipeDraftInputSchema, toGuestRecipe, type RecipeDraftInput } from '@recipes/contract'
+import { GuestReadable } from '../auth/public.decorator'
 import { ZodValidationPipe } from '../common/zod-validation.pipe'
 import { UpdateRecipeImageDto } from './dto/update-recipe-image.dto'
 import { DisputeDuplicateDto } from './dto/dispute-duplicate.dto'
@@ -28,16 +29,21 @@ export class RecipesController {
     return userId === this.config.get<string>('OWNER_USER_ID')
   }
 
+  // Guests (no account) read the published cookbook too, through toGuestRecipe: no owner, no review trail.
+  @GuestReadable()
   @Get()
-  async findAll() {
-    return this.recipesService.findAll()
+  async findAll(@Req() req: Request & { userId?: string }) {
+    const recipes = await this.recipesService.findAll()
+    return req.userId ? recipes : recipes.map(recipe => toGuestRecipe({ recipe }))
   }
 
+  @GuestReadable()
   @Get('trending')
-  async trending() {
+  async trending(@Req() req: Request & { userId?: string }) {
     const ids = await this.activityLog.trendingIds()
-    const recipes = await Promise.all(ids.map(id => this.recipesService.findById(id)))
-    return recipes.filter((r): r is NonNullable<typeof r> => !!r)
+    const found = await Promise.all(ids.map(id => this.recipesService.findById(id)))
+    const recipes = found.filter((r): r is NonNullable<typeof r> => !!r)
+    return req.userId ? recipes : recipes.map(recipe => toGuestRecipe({ recipe }))
   }
 
   @Get('mine')
@@ -93,8 +99,15 @@ export class RecipesController {
     return recipe
   }
 
+  // A guest gets only a published, visible recipe (never a draft, even by its id), as toGuestRecipe, and no view is logged.
+  @GuestReadable()
   @Get(':id')
-  async findOne(@Param('id') id: string, @Req() req: Request & { userId: string }) {
+  async findOne(@Param('id') id: string, @Req() req: Request & { userId?: string }) {
+    if (!req.userId) {
+      const published = await this.recipesService.findById(id)
+      if (!published) throw new NotFoundException(`Recipe '${id}' not found`)
+      return toGuestRecipe({ recipe: published })
+    }
     const recipe = await this.recipesService.findByIdForUser(id, req.userId, this.isAdmin(req.userId))
     if (!recipe) {
       throw new NotFoundException(`Recipe '${id}' not found`)
