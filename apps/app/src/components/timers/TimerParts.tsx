@@ -7,13 +7,17 @@ import { cn } from '@/lib/utils'
 import { formatSeconds } from '@/utils/format'
 
 type TimerStateName = 'running' | 'paused' | 'done'
-export const timerStateOf = (timer: TimerState): TimerStateName =>
-  timer.done ? 'done' : timer.running ? 'running' : 'paused'
+export function timerStateOf(timer: TimerState): TimerStateName {
+  if (timer.done) return 'done'
+  return timer.running ? 'running' : 'paused'
+}
 
 // How much of the time has passed, 0 to 1: the ring and the chip fill with it, so a fresh timer reads as "just
 // started", not as an empty circle.
-export const elapsedShare = (timer: TimerState) =>
-  timer.done ? 1 : timer.totalSeconds > 0 ? 1 - timer.remainingSeconds / timer.totalSeconds : 0
+export function elapsedShare(timer: TimerState) {
+  if (timer.done) return 1
+  return timer.totalSeconds > 0 ? 1 - timer.remainingSeconds / timer.totalSeconds : 0
+}
 
 // The timer's main button: play or pause in a filled circle, the time gone drawn as a ring around it.
 export function TimerButton({ timer, onToggle, size = 'md' }: {
