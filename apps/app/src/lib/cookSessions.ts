@@ -146,6 +146,7 @@ export async function getCurrentCookSession(
 export interface CookReminder {
   recipeId: string
   recipeTitle: string
+  recipeTitleHe?: string
   finishedAt: string
 }
 

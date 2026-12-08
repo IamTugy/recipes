@@ -1,9 +1,11 @@
 import { useCallback } from 'react'
-import { toastManager, TOAST_DURATION_MS, type ToastType } from '../context/toastContextObject'
+import { toast } from 'sonner'
+
+type ToastType = 'success' | 'error' | 'info'
 
 export function useToast() {
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
-    toastManager.add({ description: message, type, timeout: TOAST_DURATION_MS })
+    toast[type](message)
   }, [])
 
   return { showToast }
