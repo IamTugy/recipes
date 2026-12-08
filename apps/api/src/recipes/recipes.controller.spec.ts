@@ -37,7 +37,38 @@ describe('RecipesController', () => {
   it('GET /recipes returns all recipes', async () => {
     recipesService.findAll.mockResolvedValue([{ slug: 'a' }])
     const controller = makeController()
-    await expect(controller.findAll()).resolves.toEqual([{ slug: 'a' }])
+    await expect(controller.findAll({ userId: 'user_1' } as any)).resolves.toEqual([{ slug: 'a' }])
+  })
+
+  describe('a guest (no account)', () => {
+    const full = { id: 'r1', title: 'A', ownerId: 'user_9', ownerName: 'Dana', reviewComment: 'x', disputeMessage: 'y', averageRating: 4 }
+    const guestView = { id: 'r1', title: 'A', averageRating: 4 }
+
+    it('GET /recipes lists the published cookbook without owners or review trail', async () => {
+      recipesService.findAll.mockResolvedValue([full])
+      await expect(makeController().findAll({} as any)).resolves.toEqual([guestView])
+    })
+
+    it('GET /recipes/:id reads only a published recipe, without logging a view', async () => {
+      recipesService.findById.mockResolvedValue(full)
+      const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
+      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any)
+      await expect(controller.findOne('r1', {} as any)).resolves.toEqual(guestView)
+      expect(recipesService.findByIdForUser).not.toHaveBeenCalled()
+      expect(activityLog.record).not.toHaveBeenCalled()
+    })
+
+    it('GET /recipes/:id is 404 for a draft, even by its id', async () => {
+      recipesService.findById.mockResolvedValue(null)
+      await expect(makeController().findOne('draft', {} as any)).rejects.toThrow(NotFoundException)
+    })
+
+    it('GET /recipes/trending answers the guest view', async () => {
+      const activityLog = { record: jest.fn(), trendingIds: jest.fn().mockResolvedValue(['r1']) }
+      recipesService.findById.mockResolvedValue(full)
+      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any)
+      await expect(controller.trending({} as any)).resolves.toEqual([guestView])
+    })
   })
 
   it('GET /recipes/public/:slug returns the recipe when ever-published and not hidden', async () => {
@@ -90,7 +121,7 @@ describe('RecipesController', () => {
     )
     const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
 
-    const result = await controller.trending()
+    const result = await controller.trending({ userId: 'user_1' } as any)
 
     expect(activityLog.trendingIds).toHaveBeenCalled()
     expect(result).toEqual([{ slug: 'a' }, { slug: 'b' }])
