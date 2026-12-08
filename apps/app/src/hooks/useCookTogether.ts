@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@clerk/react'
+import { match } from 'ts-pattern'
 import { ApiError } from '../lib/api'
-import { cookTogetherApi, joinCodeFromSearch, type CookTogetherRoom } from '../lib/cookTogether'
+import { cookTogetherApi, isNewerRoom, joinCodeFromSearch, type CookTogetherRoom } from '../lib/cookTogether'
+import { startCookTogetherLive } from '../lib/cookTogetherLive'
+import { readCookTogetherStream } from '../lib/cookTogetherStream'
 import { useLanguage } from './useLanguage'
-import { usePolling } from './usePolling'
 import { useToast } from './useToast'
 import { t } from '../i18n'
 
-const POLL_INTERVAL_MS = 3000
+const isGone = (err: unknown) => err instanceof ApiError && (err.status === 404 || err.status === 403)
+
+const documentVisibility = {
+  isVisible: () => document.visibilityState === 'visible',
+  onVisibilityChange: (listener: () => void) => {
+    document.addEventListener('visibilitychange', listener)
+    return () => document.removeEventListener('visibilitychange', listener)
+  },
+}
 
 // Global, App.tsx-owned cook-together room - same idea as useCookSession: one
 // instance for the whole app so the Nav button, the recipe page and the
 // panel all see the same room. The server owns everything (plan, estimates,
-// who does what); this hook just keeps a fresh copy and sends actions.
+// who does what); this hook keeps a fresh copy, pushed by the server the
+// moment anything changes, and sends actions.
 export function useCookTogether() {
   const { getToken, userId, isSignedIn } = useAuth()
   const { lang } = useLanguage()
@@ -27,16 +38,26 @@ export function useCookTogether() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  // Bumped on every local action so a slow poll that started before it can't
-  // land afterwards and overwrite the newer state with an older snapshot.
-  const mutationVersionRef = useRef(0)
-  const roomCodeRef = useRef<string | null>(null)
+  const roomRef = useRef<CookTogetherRoom | null>(null)
 
   const adopt = useCallback((next: CookTogetherRoom | null) => {
-    roomCodeRef.current = next?.code ?? null
+    if (!isNewerRoom({ current: roomRef.current, next })) return
+    roomRef.current = next
     setRoom(next)
     setReceivedAt(Date.now())
   }, [])
+
+  // The live connection outlives renders; it reads these through refs.
+  const getTokenRef = useRef(getToken)
+  const onRoomEndedRef = useRef(() => {})
+  useEffect(() => {
+    getTokenRef.current = getToken
+    onRoomEndedRef.current = () => {
+      adopt(null)
+      setPanelOpen(false)
+      showToast(tx.ctRoomEnded, 'info')
+    }
+  })
 
   const reportError = useCallback((err: unknown) => {
     if (err instanceof ApiError) {
@@ -49,7 +70,6 @@ export function useCookTogether() {
 
   // Runs a room-returning action, adopting its result. Resolves to whether it worked.
   const run = useCallback(async (action: () => Promise<CookTogetherRoom>): Promise<boolean> => {
-    mutationVersionRef.current++
     setBusy(true)
     try {
       adopt(await action())
@@ -73,23 +93,31 @@ export function useCookTogether() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- getToken is a new function every render; this must only re-run when the signed-in user changes
   }, [isSignedIn, userId, adopt])
 
-  usePolling(() => {
-    const code = roomCodeRef.current
+  const code = room?.code
+
+  // While in a room: the server pushes every change (see cookTogetherLive for
+  // reconnects, the background and the fallback poll).
+  useEffect(() => {
     if (!code) return
-    const version = mutationVersionRef.current
-    cookTogetherApi.get(code, getToken).then(next => {
-      if (mutationVersionRef.current === version && roomCodeRef.current === code) adopt(next)
-    }).catch(err => {
-      if (mutationVersionRef.current !== version || roomCodeRef.current !== code) return
-      // The room is gone (host ended it) or we were removed from it.
-      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
-        adopt(null)
-        setPanelOpen(false)
-        showToast(tx.ctRoomEnded, 'info')
-      }
-      // Anything else is a transient network problem - try again next tick.
+    const getTokenLatest = () => getTokenRef.current()
+    const isThisRoom = () => roomRef.current?.code === code
+    return startCookTogetherLive({
+      stream: ({ onRoom, onEnded, signal }) => readCookTogetherStream({
+        code,
+        getToken: getTokenLatest,
+        signal,
+        onEvent: event => match(event)
+          .with({ type: 'room' }, ({ room: next }) => onRoom(next))
+          .with({ type: 'ended' }, () => onEnded())
+          .exhaustive(),
+      }),
+      poll: () => cookTogetherApi.get(code, getTokenLatest),
+      onRoom: next => { if (isThisRoom()) adopt(next) },
+      onEnded: () => { if (isThisRoom()) onRoomEndedRef.current() },
+      isGone,
+      ...documentVisibility,
     })
-  }, POLL_INTERVAL_MS, !!room)
+  }, [code, adopt])
 
   const join = useCallback(async (code: string): Promise<boolean> => {
     const ok = await run(() => cookTogetherApi.join(code.trim().toUpperCase(), getToken))
@@ -116,8 +144,6 @@ export function useCookTogether() {
     }
   }, [isSignedIn, joinFromSearch])
 
-  const code = room?.code
-
   return {
     room, receivedAt, panelOpen, busy,
     openPanel: () => setPanelOpen(true),
@@ -138,7 +164,6 @@ export function useCookTogether() {
     reopenTask: (taskId: string) => code ? run(() => cookTogetherApi.reopenTask(code, taskId, getToken)) : Promise.resolve(false),
     leave: async () => {
       if (!code) return
-      mutationVersionRef.current++
       setBusy(true)
       try {
         await cookTogetherApi.leave(code, getToken)
@@ -152,7 +177,6 @@ export function useCookTogether() {
     },
     cancel: async () => {
       if (!code) return
-      mutationVersionRef.current++
       setBusy(true)
       try {
         await cookTogetherApi.cancel(code, getToken)
