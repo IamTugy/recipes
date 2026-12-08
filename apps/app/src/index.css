@@ -102,6 +102,10 @@
   --spacing-tab-bar: var(--tab-bar-height, 0px);
   /* The tab bar plus the running timers bar above it (TimerPanel.tsx): bottom-above-bars keeps a fixed button in view. */
   --spacing-above-bars: calc(var(--tab-bar-height, 0px) + var(--timer-panel-height, 0px));
+  /* Room at the end of every screen for what floats over it: the running timers bar, and on a phone the screen's own
+     floating button (Start cooking) with its gap (--floating-action-height, published while it is shown). */
+  --spacing-floating-room: var(--timer-panel-height, 0px);
+  --spacing-floating-room-phone: calc(var(--timer-panel-height, 0px) + var(--floating-action-height, 0px) + 1.5rem);
 }
 
 /* A bare `border` is a hairline in the tint token (Tailwind 4's default would be currentColor). */

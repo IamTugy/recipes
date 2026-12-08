@@ -215,7 +215,7 @@ export function AppShell() {
 
   return (
     <AccountGateContext.Provider value={{ askToSignIn: setSignInReason }}>
-    <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, shoppingList, cookSession, cookTogether }}>
+    <ShellContext.Provider value={{ timers, addTimer, toggleTimer, addToShoppingList: shoppingList.addItems, shoppingList, cookSession, cookTogether }}>
     <div className="min-h-dvh bg-bg">
       <AppBar
         onOpenCookTogether={cookTogether.openPanel}
@@ -225,6 +225,8 @@ export function AppShell() {
       {/* Screens keep their own top padding for the bar; the safe area and the side nav or tab bar are added here. */}
       <div className="pt-safe-top ps-24 roomy:ps-64 phone:ps-0 phone:pb-tab-bar print:ps-0">
         {guestGate ? <GuestGatePage reason={guestGate} /> : <Outlet />}
+        {/* Nothing floating over the screen may hide its last lines: scrolling to the end clears them. */}
+        <div aria-hidden className="h-floating-room phone:h-floating-room-phone print:hidden" />
       </div>
       {!(cookSession.cookSessionActive && cookSession.flatSteps.length > 0) && <TabBar />}
       <AnimatePresence>
