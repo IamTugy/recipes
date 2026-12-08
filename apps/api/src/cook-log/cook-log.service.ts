@@ -6,6 +6,7 @@ import { Recipe, RecipeDocument } from '../recipes/schemas/recipe.schema'
 import { ActivityLogService } from '../activity-log/activity-log.service'
 
 interface CookCountAggregate { _id: string; count: number }
+export type RecentCook = { recipeId: string; cooks: { userId: string; cookedAt: Date }[] }
 
 const COOLDOWN_FLOOR_MINUTES = 10
 
@@ -75,5 +76,21 @@ export class CookLogService implements OnModuleInit {
     ])) as CookCountAggregate[]
 
     return new Map(aggregates.map(a => [a._id, a.count]))
+  }
+
+  // What a group of people cooked lately, newest first: each recipe once, with who cooked it and when (each person
+  // once, at their latest cook). Powers "What friends are cooking".
+  async recentByUsers({ userIds, sinceDays = 30, limit = 12 }: { userIds: string[]; sinceDays?: number; limit?: number }): Promise<RecentCook[]> {
+    if (userIds.length === 0) return []
+    const since = new Date(Date.now() - sinceDays * 86_400_000)
+    const rows = (await this.cookLogModel.aggregate([
+      { $match: { userId: { $in: userIds }, cookedAt: { $gte: since } } },
+      { $group: { _id: { recipeId: '$recipeId', userId: '$userId' }, cookedAt: { $max: '$cookedAt' } } },
+      { $sort: { cookedAt: -1 } },
+      { $group: { _id: '$_id.recipeId', lastCookedAt: { $max: '$cookedAt' }, cooks: { $push: { userId: '$_id.userId', cookedAt: '$cookedAt' } } } },
+      { $sort: { lastCookedAt: -1 } },
+      { $limit: limit },
+    ])) as { _id: string; cooks: { userId: string; cookedAt: Date }[] }[]
+    return rows.map(row => ({ recipeId: row._id, cooks: row.cooks }))
   }
 }

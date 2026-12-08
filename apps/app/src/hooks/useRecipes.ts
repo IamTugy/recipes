@@ -333,25 +333,3 @@ export function useChefProfile(userId: string | undefined) {
   return { name, imageUrl, recipes, followerCount, loading }
 }
 
-export function useTrending() {
-  const { getToken, isLoaded } = useAuth()
-  const canRead = useCanReadCookbook()
-  const [trending, setTrending] = useState<Recipe[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!isLoaded || !canRead) return
-    let cancelled = false
-
-    apiFetch<Recipe[]>('/recipes/trending', getToken)
-      .then(data => {
-        if (!cancelled) setTrending(data)
-      })
-      .catch(() => { /* trending is a nice-to-have, fail silently */ })
-      .finally(() => { if (!cancelled) setLoading(false) })
-
-    return () => { cancelled = true }
-  }, [isLoaded, canRead, getToken])
-
-  return { trending, loading }
-}

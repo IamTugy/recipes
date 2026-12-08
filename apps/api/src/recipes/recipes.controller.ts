@@ -6,6 +6,8 @@ import { ActivityLogService } from '../activity-log/activity-log.service'
 import { UsersService } from '../users/users.service'
 import { FollowsService } from '../follows/follows.service'
 import { ReportsService } from '../reports/reports.service'
+import { FriendsService } from '../friends/friends.service'
+import { CookLogService } from '../cook-log/cook-log.service'
 import { recipeDraftInputSchema, toGuestRecipe, type RecipeDraftInput } from '@recipes/contract'
 import { GuestReadable } from '../auth/public.decorator'
 import { ZodValidationPipe } from '../common/zod-validation.pipe'
@@ -23,6 +25,8 @@ export class RecipesController {
     private readonly usersService: UsersService,
     private readonly followsService: FollowsService,
     private readonly reportsService: ReportsService,
+    private readonly friendsService: FriendsService,
+    private readonly cookLog: CookLogService,
   ) {}
 
   private isAdmin(userId: string): boolean {
@@ -44,6 +48,34 @@ export class RecipesController {
     const found = await Promise.all(ids.map(id => this.recipesService.findById(id)))
     const recipes = found.filter((r): r is NonNullable<typeof r> => !!r)
     return req.userId ? recipes : recipes.map(recipe => toGuestRecipe({ recipe }))
+  }
+
+  // What the viewer and their friends cooked lately: each published recipe once, with who cooked it (the viewer first
+  // as "me"). hasFriends lets the app tell "add friends" apart from "nobody cooked yet".
+  @Get('friends-cooking')
+  async friendsCooking(@Req() req: Request & { userId: string }) {
+    const friendIds = await this.friendsService.friendIds({ userId: req.userId })
+    const recent = await this.cookLog.recentByUsers({ userIds: [req.userId, ...friendIds] })
+    const [recipes, profiles] = await Promise.all([
+      Promise.all(recent.map(({ recipeId }) => this.recipesService.findById(recipeId))),
+      this.usersService.profilesByIds(recent.flatMap(({ cooks }) => cooks.map(cook => cook.userId))),
+    ])
+    const items = recent.flatMap(({ cooks }, index) => {
+      const recipe = recipes[index]
+      if (!recipe) return []
+      const byMeFirst = [...cooks].sort((a, b) => Number(b.userId === req.userId) - Number(a.userId === req.userId))
+      return [{
+        recipe,
+        cooks: byMeFirst.map(({ userId, cookedAt }) => ({
+          userId,
+          name: profiles[userId]?.name ?? null,
+          imageUrl: profiles[userId]?.imageUrl ?? null,
+          isMe: userId === req.userId,
+          cookedAt,
+        })),
+      }]
+    })
+    return { hasFriends: friendIds.length > 0, items }
   }
 
   @Get('mine')

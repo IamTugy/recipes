@@ -6,13 +6,13 @@ import { recipeGridClass } from './recipeGrid'
 import { Button } from './ui/button'
 import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
-import { useRecipes, useTrending } from '../hooks/useRecipes'
+import { useRecipes } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
 import { useAccountGate } from '../hooks/useAccountGate'
 import { t } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import RecipeCardSkeleton from './RecipeCardSkeleton'
-import RecipeStrip from './RecipeStrip'
+import FriendsCooking from './FriendsCooking'
 import RecipePhoto from './RecipePhoto'
 import TranslatedText from './TranslatedText'
 import VirtualRecipeGrid, { type GridItem } from './VirtualRecipeGrid'
@@ -68,7 +68,6 @@ export default function Home() {
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
   // A heart asks a guest to sign in.
   const { allowed } = useAccountGate()
-  const { trending, loading: trendingLoading } = useTrending()
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   // Keep the URL in sync with every filter/search/sort change (replace, not
@@ -329,7 +328,7 @@ export default function Home() {
       </header>
 
       {!loading && !hasActiveFilters && (
-        <RecipeStrip title={tx.kitchenFamilyCooks} recipes={trending} loading={trendingLoading} />
+        <FriendsCooking />
       )}
 
       <section className="flex flex-col gap-4">

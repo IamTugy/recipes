@@ -21,6 +21,7 @@ import { RecipeSimilarityService } from './similarity/recipe-similarity.service'
 import { DishGroup, DishGroupSchema } from './schemas/dish-group.schema'
 import { RecipeGroupingService } from './grouping/recipe-grouping.service'
 import { FollowsModule } from '../follows/follows.module'
+import { FriendsModule } from '../friends/friends.module'
 import { ReportsModule } from '../reports/reports.module'
 
 @Module({
@@ -37,6 +38,7 @@ import { ReportsModule } from '../reports/reports.module'
     AiModule,
     JobsModule,
     FollowsModule,
+    FriendsModule,
     ReportsModule,
   ],
   providers: [RecipesService, RecipeImportService, NutritionService, RecipeAiGenerateService, RecipeQualityService, RecipeSimilarityService, RecipeGroupingService],
