@@ -370,11 +370,13 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   // recipe's photo/title after it's been shared once would leave every
   // future share stuck showing the old preview forever.
   function getShareUrl() {
-    const shareQuery = viewingRevision
-      ? `?rev=${viewingRevision.id}`
-      : recipe?.publishedRevision != null ? `?v=${recipe.publishedRevision}` : ''
+    const shareQuery = new URLSearchParams(viewingRevision
+      ? { rev: viewingRevision.id }
+      : recipe?.publishedRevision != null ? { v: String(recipe.publishedRevision) } : {})
+    // The link preview speaks the sharer's language (title and description from the same one).
+    shareQuery.set('lang', lang)
     return id
-      ? `${window.location.origin}/share/recipes/${id}${shareQuery}`
+      ? `${window.location.origin}/share/recipes/${id}?${shareQuery}`
       : window.location.href
   }
 
