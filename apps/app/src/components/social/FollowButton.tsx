@@ -18,7 +18,7 @@ export function FollowButton({ userId, className }: { userId: string; className?
       aria-pressed={following}
       className={cn(
         'flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-base font-medium transition-colors disabled:opacity-50',
-        following ? 'border border-tint/15 text-ink/80 hover:border-cobalt/40 hover:text-cobalt' : 'bg-cobalt text-bg hover:opacity-90',
+        following ? 'border border-tint/15 text-ink/80 hover:border-wine/40 hover:text-wine' : 'bg-wine-fill text-bg hover:opacity-90',
         className,
       )}
     >

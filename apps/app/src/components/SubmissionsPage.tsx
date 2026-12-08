@@ -13,7 +13,7 @@ import { OWNER_USER_ID } from '../lib/admin'
 
 const SEVERITY_CLASS: Record<QualityFinding['severity'], string> = {
   critical: 'bg-red-500/10 text-red-400',
-  major: 'bg-cobalt/10 text-cobalt',
+  major: 'bg-wine/10 text-wine',
   minor: 'bg-tint/10 text-ink/50',
 }
 
@@ -37,7 +37,7 @@ function SubmissionCard({ recipe: r, expanded: isExpanded, onToggle }: Submissio
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-cobalt transition-colors text-start">
+        <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-wine transition-colors text-start">
           {r.title}
         </button>
         <div className="shrink-0 flex items-center gap-2">
@@ -130,7 +130,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
           </Link>
         </div>
       )}
-      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-cobalt transition-colors text-start block mb-1">
+      <button type="button" onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })} className="text-base font-medium text-ink hover:text-wine transition-colors text-start block mb-1">
         {r.title}
       </button>
       {r.duplicateReview && (
@@ -147,7 +147,7 @@ function DisputeCard({ recipe: r, onResolved }: DisputeCardProps) {
         </p>
       )}
       {r.duplicateReview && (
-        <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
+        <Link to="/recipes/$id" params={{ id: r.duplicateReview.matchedRecipeId }} className="text-xs text-wine hover:text-wine/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
       )}

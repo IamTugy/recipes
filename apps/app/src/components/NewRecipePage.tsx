@@ -19,7 +19,7 @@ export default function NewRecipePage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-8 bg-bg px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24">
-      <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.howWouldYouLikeToAdd}</h1>
+      <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.howWouldYouLikeToAdd}</h1>
       <AddChoices />
 
       <section className="flex flex-col items-start gap-3 rounded-3xl bg-surface p-5 phone:hidden tablet:hidden roomy:flex">
@@ -58,18 +58,18 @@ function AddOption({ to, icon, title, hint, primary, onPick }: {
       onClick={onPick}
       className={cn(
         'group flex min-h-20 items-center gap-4 rounded-3xl p-4 transition-colors',
-        primary ? 'bg-cobalt text-on-cobalt hover:opacity-90' : 'bg-card text-ink hover:bg-cobalt/5',
+        primary ? 'bg-wine-fill text-on-wine hover:opacity-90' : 'bg-card text-ink hover:bg-wine/5',
       )}
     >
       <span className={cn(
         'flex size-12 shrink-0 items-center justify-center rounded-full [&_svg]:size-6',
-        primary ? 'bg-on-cobalt/15' : 'bg-cobalt/12 text-cobalt',
+        primary ? 'bg-on-wine/15' : 'bg-wine/12 text-wine',
       )}>
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-lg leading-tight font-semibold">{title}</span>
-        <span className={cn('text-sm', primary ? 'text-on-cobalt/80' : 'text-ink/70')}>{hint}</span>
+        <span className={cn('text-sm', primary ? 'text-on-wine/80' : 'text-ink/70')}>{hint}</span>
       </span>
       <ChevronRight aria-hidden className="size-5 shrink-0 opacity-60 rtl:rotate-180" />
     </Link>

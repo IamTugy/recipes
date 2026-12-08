@@ -41,7 +41,7 @@ export default function CollectionPrintPage() {
         </Link>
         <button type="button"
           onClick={() => window.print()}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors"
+          className="px-4 py-2 rounded-lg text-xs font-semibold bg-wine/90 text-bg hover:bg-wine-fill transition-colors"
         >
           {tx.printSaveAsPDF}
         </button>
@@ -50,10 +50,10 @@ export default function CollectionPrintPage() {
       <div className="print-booklet max-w-3xl mx-auto">
         {/* Cover page */}
         <div className="print-cover flex flex-col items-center justify-center text-center py-16 print:h-screen print:break-after-page">
-          <p className="text-cobalt text-xs font-semibold uppercase tracking-[0.3em] mb-4">
+          <p className="text-wine text-xs font-semibold uppercase tracking-[0.3em] mb-4">
             {tx.recipeCollection}
           </p>
-          <h1 className="font-display text-5xl sm:text-6xl leading-none font-bold text-ink mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+          <h1 className="font-display text-4xl sm:text-5xl leading-tight font-bold text-ink mb-4" dir={lang === 'he' ? 'rtl' : 'ltr'}>
             {collection.name}
           </h1>
           <p className="text-ink/40 text-sm">
@@ -111,7 +111,7 @@ export default function CollectionPrintPage() {
                           return (
                             <div key={gi}>
                               {groupLabel && (
-                                <h4 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-1.5">{groupLabel}</h4>
+                                <h4 className="text-wine text-xs font-semibold uppercase tracking-wider mb-1.5">{groupLabel}</h4>
                               )}
                               <ul className="space-y-1.5">
                                 {group.items.map((item, ii) => {
@@ -157,7 +157,7 @@ export default function CollectionPrintPage() {
                         return (
                           <div key={gi}>
                             {groupTitle && (
-                              <h4 className="text-cobalt text-xs font-semibold uppercase tracking-wider mb-2">{groupTitle}</h4>
+                              <h4 className="text-wine text-xs font-semibold uppercase tracking-wider mb-2">{groupTitle}</h4>
                             )}
                             <ol className="space-y-2.5">
                               {group.items.map((step, si) => {
@@ -165,7 +165,7 @@ export default function CollectionPrintPage() {
                                 const instruction = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
                                 return (
                                   <li key={si} className="flex gap-3 text-sm" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                                    <span className="shrink-0 w-6 h-6 rounded-full bg-cobalt/15 text-cobalt print:border print:border-cobalt/40 flex items-center justify-center text-xs font-bold">
+                                    <span className="shrink-0 w-6 h-6 rounded-full bg-wine/15 text-wine print:border print:border-wine/40 flex items-center justify-center text-xs font-bold">
                                       {stepNum}
                                     </span>
                                     <span className="text-ink/80 leading-relaxed">{instruction}</span>

@@ -60,7 +60,7 @@ export default function GroupCard({ group, index, onSelect, imageLoading }: Grou
             </div>
           </div>
           <div className="p-4 flex-1 flex flex-col">
-            <h3 className="text-lg font-medium text-ink group-hover:text-cobalt transition-colors">
+            <h3 className="text-lg font-medium text-ink group-hover:text-wine transition-colors">
               {name}
             </h3>
             <p className="text-xs text-ink/40 mt-1">{tx.dishGroupTapToSeeAll}</p>

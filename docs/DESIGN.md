@@ -111,16 +111,18 @@ modifiers (`text-ink/60`, `bg-wine/15`) for quieter steps instead of new colours
 | Token | Role | Light | Dark |
 |---|---|---|---|
 | `bg` | App background, the page | `rgb(255 255 255)` | `rgb(20 18 16)` |
-| `surface` | Quiet areas: chips, segmented controls, the continue-cooking card, the bottom bar at night | `rgb(244 242 239)` | `rgb(33 30 27)` |
-| `card` | Sheets, inputs, menus | `rgb(255 255 255)` | `rgb(33 30 27)` |
+| `surface` | Quiet areas: chips, segmented controls, the continue-cooking card | `rgb(241 239 235)` | `rgb(33 30 27)` |
+| `card` | Cards, sheets, inputs, menus: a step off the page | `rgb(248 246 243)` | `rgb(38 35 31)` |
 | `ink` | Text and icons | `rgb(31 27 24)` | `rgb(242 238 233)` |
-| `wine` | The accent: primary actions, focus, links, the active tab | `rgb(142 28 54)` | `rgb(229 138 158)` |
+| `wine` | The accent as text and icons: links, focus, the active tab | `rgb(142 28 54)` | `rgb(229 138 158)` |
+| `wine-fill` | The accent under text: primary buttons, the add button, badges (`bg-wine-fill`, shadcn `primary`) | `rgb(142 28 54)` | `rgb(168 44 76)` |
 | `saffron` | Cooking now: live step, running timers, the cook in progress | `rgb(224 162 30)` | `rgb(242 184 62)` |
 | `tomato` | Danger, errors, "meat" | `rgb(196 52 30)` | `rgb(255 128 104)` |
 | `herb` | Success, done, "parve" | `rgb(36 118 72)` | `rgb(110 205 150)` |
 | `tint` | Hairlines and overlays (`border-tint/10`, `bg-tint/5`) | `rgb(31 27 24)` | `rgb(255 255 255)` |
 
-`on-wine` and `on-saffron` are the text colours on those fills.
+`on-wine` (on `wine-fill`) and `on-saffron` are the text colours on those fills. At night `wine` is light enough to
+read as text on the charcoal, and `wine-fill` is deeper so a big button doesn't turn candy pink.
 
 Text steps: `text-ink` (primary), `text-ink/70` (secondary), `text-ink/50` (hints, never for anything you must read).
 Saffron is a fill, not a text colour: put `text-ink` on it in light and dark (`text-on-saffron`). Cooking mode uses the

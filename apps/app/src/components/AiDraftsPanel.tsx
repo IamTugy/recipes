@@ -52,7 +52,7 @@ export default function AiDraftsPanel() {
               type="button"
               onClick={() => navigate({ to: '/recipes/$id/edit', params: { id: r.id } })}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                r.id === currentId ? 'bg-cobalt/10 text-cobalt' : 'text-ink/70 hover:bg-tint/5'
+                r.id === currentId ? 'bg-wine/10 text-wine' : 'text-ink/70 hover:bg-tint/5'
               }`}
             >
               <span className="max-w-40 truncate">{r.title || (tx.untitled)}</span>

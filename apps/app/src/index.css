@@ -1,6 +1,7 @@
-@import '@fontsource-variable/rubik' layer(base);
-@import '@fontsource/karantina/400.css' layer(base);
-@import '@fontsource/karantina/700.css' layer(base);
+@import '@fontsource-variable/assistant' layer(base);
+@import '@fontsource/frank-ruhl-libre/500.css' layer(base);
+@import '@fontsource/frank-ruhl-libre/700.css' layer(base);
+@import '@fontsource/frank-ruhl-libre/900.css' layer(base);
 
 /* Clerk's styles sit below the utilities, so the sign-in screen's token classes win (clerkAppearance.ts). */
 @layer theme, base, clerk, components, utilities;
@@ -22,8 +23,8 @@
   --card-foreground: rgb(var(--ink));
   --popover: rgb(var(--card));
   --popover-foreground: rgb(var(--ink));
-  --primary: rgb(var(--cobalt));
-  --primary-foreground: rgb(var(--on-cobalt));
+  --primary: rgb(var(--wine-fill));
+  --primary-foreground: rgb(var(--on-wine));
   --secondary: rgb(var(--surface));
   --secondary-foreground: rgb(var(--ink));
   --muted: rgb(var(--surface));
@@ -33,7 +34,7 @@
   --destructive: rgb(var(--tomato));
   --border: rgb(var(--tint) / 0.1);
   --input: rgb(var(--tint) / 0.14);
-  --ring: rgb(var(--cobalt));
+  --ring: rgb(var(--wine));
   --radius: 1rem;
 }
 
@@ -42,14 +43,16 @@
   --color-surface: rgb(var(--surface));
   --color-card: rgb(var(--card));
 
-  --color-cobalt: rgb(var(--cobalt));
-  --color-cobalt-dim: rgb(var(--cobalt) / 0.7);
-  --color-cobalt-soft: rgb(var(--cobalt) / 0.12);
+  --color-wine: rgb(var(--wine));
+  --color-wine-dim: rgb(var(--wine) / 0.7);
+  /* Solid wine under text: buttons, the add button, badges (deeper than `wine` at night, see docs/DESIGN.md §3). */
+  --color-wine-fill: rgb(var(--wine-fill));
+  --color-wine-soft: rgb(var(--wine) / 0.12);
 
   --color-tomato: rgb(var(--tomato));
   --color-saffron: rgb(var(--saffron));
   --color-on-saffron: rgb(var(--on-saffron));
-  --color-on-cobalt: rgb(var(--on-cobalt));
+  --color-on-wine: rgb(var(--on-wine));
   --color-ink: rgb(var(--ink));
   --color-herb: rgb(var(--herb));
   --color-tint: rgb(var(--tint));
@@ -72,9 +75,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-sans: 'Rubik Variable', system-ui, sans-serif;
-  /* Display only, text-3xl and up (docs/DESIGN.md §4). */
-  --font-display: 'Karantina', 'Rubik Variable', system-ui, sans-serif;
+  --font-sans: 'Assistant Variable', system-ui, sans-serif;
+  /* Titles only, text-2xl and up (docs/DESIGN.md §4). */
+  --font-display: 'Frank Ruhl Libre', 'Assistant Variable', serif;
 
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
@@ -105,7 +108,7 @@
   }
 }
 
-/* Flat: a card is the glaze-white panel on the enamel background, no outline (docs/DESIGN.md §5). */
+/* Flat: a card is a quiet panel on the page, no outline (docs/DESIGN.md §5). */
 @utility card {
   background: rgb(var(--card));
   border: 1px solid rgb(var(--tint) / 0.04);
@@ -168,8 +171,8 @@
   border-radius: 9999px;
   font-weight: 600;
   font-size: var(--text-base);
-  background: rgb(var(--cobalt));
-  color: rgb(var(--on-cobalt));
+  background: rgb(var(--wine-fill));
+  color: rgb(var(--on-wine));
   border: none;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -197,8 +200,8 @@
   background: transparent;
   transition: border-color 0.15s, color 0.15s;
   &:hover {
-    border-color: rgb(var(--cobalt) / 0.4);
-    color: rgb(var(--cobalt));
+    border-color: rgb(var(--wine) / 0.4);
+    color: rgb(var(--wine));
   }
 }
 
@@ -218,8 +221,8 @@
     color: rgb(var(--ink) / 0.45);
   }
   &:focus {
-    border-color: rgb(var(--cobalt));
-    box-shadow: 0 0 0 3px rgb(var(--cobalt) / 0.15);
+    border-color: rgb(var(--wine));
+    box-shadow: 0 0 0 3px rgb(var(--wine) / 0.15);
   }
 }
 
@@ -234,35 +237,37 @@
 @layer utilities {
   /* ── Light mode (default) ── */
   :root {
-    --bg: 245 246 242;
-    --surface: 233 236 230;
-    --card: 255 255 255;
-    --ink: 21 32 58;
-    --cobalt: 39 71 214;
-    --on-cobalt: 255 255 255;
-    --saffron: 245 179 1;
-    --on-saffron: 21 32 58;
-    --tomato: 201 58 34;
-    --herb: 30 122 69;
-    --tint: 21 32 58;
-    --scrollbar-thumb: #c9cfc4;
+    --bg: 255 255 255;
+    --surface: 241 239 235;
+    --card: 248 246 243;
+    --ink: 31 27 24;
+    --wine: 142 28 54;
+    --wine-fill: 142 28 54;
+    --on-wine: 255 255 255;
+    --saffron: 224 162 30;
+    --on-saffron: 42 28 0;
+    --tomato: 196 52 30;
+    --herb: 36 118 72;
+    --tint: 31 27 24;
+    --scrollbar-thumb: #d6d1ca;
   }
 
-  /* ── Dark mode ── the enamel at night: deep navy, the rim and saffron brighter (docs/DESIGN.md §3) */
+  /* ── Dark mode ── the table at night: warm charcoal, wine and saffron brighter (docs/DESIGN.md §3) */
   [data-theme='dark'],
   .cook-dark {
-    --bg: 12 18 34;
-    --surface: 21 29 50;
-    --card: 27 37 62;
-    --ink: 236 240 247;
-    --cobalt: 138 163 255;
-    --on-cobalt: 12 18 34;
-    --saffron: 255 200 61;
-    --on-saffron: 12 18 34;
-    --tomato: 255 122 99;
-    --herb: 87 214 140;
+    --bg: 20 18 16;
+    --surface: 33 30 27;
+    --card: 38 35 31;
+    --ink: 242 238 233;
+    --wine: 229 138 158;
+    --wine-fill: 168 44 76;
+    --on-wine: 255 255 255;
+    --saffron: 242 184 62;
+    --on-saffron: 42 28 0;
+    --tomato: 255 128 104;
+    --herb: 110 205 150;
     --tint: 255 255 255;
-    --scrollbar-thumb: #2b3656;
+    --scrollbar-thumb: #3a352f;
   }
 
   /* ── Print ── force light, ink-friendly colors regardless of the active theme,

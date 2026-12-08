@@ -56,7 +56,7 @@ function UpvoteButton({ upvoted, count, onToggle, lang }: { upvoted: boolean; co
       aria-pressed={upvoted}
       aria-label={tx.upvote}
       className={`flex items-center gap-1 text-xs font-medium transition-colors ${
-        upvoted ? 'text-cobalt' : 'text-ink/35 hover:text-ink/60'
+        upvoted ? 'text-wine' : 'text-ink/35 hover:text-ink/60'
       }`}
     >
       <svg className="w-3.5 h-3.5" fill={upvoted ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -167,7 +167,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
       <div className="flex items-center gap-2 mb-1">
         <Avatar name={displayName(review.userName, lang)} imageUrl={review.userImageUrl} />
         <span className="text-xs font-semibold text-ink/60">{displayName(review.userName, lang)}</span>
-        <span className="text-cobalt text-sm leading-none">
+        <span className="text-wine text-sm leading-none">
           {'★'.repeat(review.score)}
           <span className="text-ink/15">{'★'.repeat(5 - review.score)}</span>
         </span>
@@ -239,7 +239,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
                 </span>
               </div>
               <p className="text-sm text-ink/70 leading-relaxed" dir={lang === 'he' ? 'rtl' : 'ltr'}>
-                {reply.mentionedName && <span className="text-cobalt/80 font-medium">@{reply.mentionedName} </span>}
+                {reply.mentionedName && <span className="text-wine/80 font-medium">@{reply.mentionedName} </span>}
                 {reply.text}
               </p>
               <div className="flex items-center gap-4 mt-1">
@@ -271,7 +271,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
             placeholder={tx.writeAReply}
             rows={2}
             maxLength={500}
-            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-2.5 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none"
+            className="w-full bg-tint/3 border border-tint/10 rounded-lg p-2.5 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-wine/30 transition-colors resize-none"
             dir={lang === 'he' ? 'rtl' : 'ltr'}
           />
           <div className="flex items-center gap-2">
@@ -279,7 +279,7 @@ export default function ReviewItem({ recipeId, review, lang, getToken, onOpenLig
               type="button"
               onClick={postReply}
               disabled={!replyText.trim() || posting}
-              className="px-3 py-1 rounded-lg text-xs font-semibold bg-cobalt/90 text-bg hover:bg-cobalt transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-wine/90 text-bg hover:bg-wine-fill transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {tx.post}
             </button>

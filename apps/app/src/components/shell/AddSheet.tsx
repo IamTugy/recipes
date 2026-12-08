@@ -12,7 +12,7 @@ export function AddSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent dir={lang === 'he' ? 'rtl' : 'ltr'} className="pb-safe-bottom">
         <DrawerHeader>
-          <DrawerTitle className="font-display text-4xl leading-none font-bold text-ink">{tx.howWouldYouLikeToAdd}</DrawerTitle>
+          <DrawerTitle className="font-display text-2xl leading-tight font-bold text-ink">{tx.howWouldYouLikeToAdd}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6">
           <AddChoices onPick={() => onOpenChange(false)} />

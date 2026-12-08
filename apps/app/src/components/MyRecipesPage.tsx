@@ -53,7 +53,7 @@ const statusLabel: Record<StatusFilter, { he: string; en: string }> = {
 
 const statusClass: Record<StatusFilter, string> = {
   draft: 'bg-tint/10 text-ink/40',
-  pending_review: 'bg-cobalt/10 text-cobalt',
+  pending_review: 'bg-wine/10 text-wine',
   published: 'bg-herb/10 text-herb',
   rejected: 'bg-red-500/10 text-red-400',
 }
@@ -170,7 +170,7 @@ export default function MyRecipesPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.myRecipes}</h1>
+        <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.myRecipes}</h1>
         <div role="tablist" className="flex gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           {tabs.map(tabDef => (
             <button type="button"
@@ -179,13 +179,13 @@ export default function MyRecipesPage() {
               aria-selected={activeTab === tabDef.key}
               onClick={() => setActiveTab(tabDef.key)}
               className={`flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors ${
-                activeTab === tabDef.key ? 'bg-cobalt text-bg' : 'text-ink/70 hover:text-ink'
+                activeTab === tabDef.key ? 'bg-wine-fill text-bg' : 'text-ink/70 hover:text-ink'
               }`}
             >
               {tabDef.label}
               {!!tabDef.badge && (
                 <span className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold ${
-                  activeTab === tabDef.key ? 'bg-bg text-cobalt' : 'bg-cobalt text-bg'
+                  activeTab === tabDef.key ? 'bg-bg text-wine' : 'bg-wine-fill text-bg'
                 }`}>
                   {tabDef.badge}
                 </span>
@@ -205,7 +205,7 @@ export default function MyRecipesPage() {
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
               enterKeyHint="search"
-              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-ink shadow-sm outline-none placeholder:text-ink/50 focus:border-cobalt"
+              className="h-14 w-full rounded-2xl border border-tint/10 bg-card ps-12 pe-4 text-base text-ink shadow-sm outline-none placeholder:text-ink/50 focus:border-wine"
             />
           </div>
         )}

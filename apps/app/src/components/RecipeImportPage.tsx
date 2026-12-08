@@ -137,7 +137,7 @@ export default function RecipeImportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors'
+  const inputClass = 'w-full bg-tint/3 border border-tint/10 rounded-lg px-3 py-2 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-wine/30 transition-colors'
   const labelClass = 'block text-xs font-semibold text-ink/50 mb-1'
 
   return (
@@ -178,8 +178,8 @@ export default function RecipeImportPage() {
               }}
               className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm transition-colors cursor-pointer ${
                 isDraggingDoc
-                  ? 'border-cobalt/50 bg-cobalt/6 text-ink/70'
-                  : 'border-tint/15 text-ink/40 hover:border-cobalt/30 hover:text-ink/60'
+                  ? 'border-wine/50 bg-wine/6 text-ink/70'
+                  : 'border-tint/15 text-ink/40 hover:border-wine/30 hover:text-ink/60'
               }`}
             >
               <input
@@ -213,8 +213,8 @@ export default function RecipeImportPage() {
               }}
               className={`flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm transition-colors cursor-pointer overflow-hidden ${
                 isDraggingPhoto
-                  ? 'border-cobalt/50 bg-cobalt/6 text-ink/70'
-                  : 'border-tint/15 text-ink/40 hover:border-cobalt/30 hover:text-ink/60'
+                  ? 'border-wine/50 bg-wine/6 text-ink/70'
+                  : 'border-tint/15 text-ink/40 hover:border-wine/30 hover:text-ink/60'
               }`}
             >
               <input

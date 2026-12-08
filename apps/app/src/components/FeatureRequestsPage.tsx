@@ -43,10 +43,10 @@ const STATUS_ORDER: Record<RequestStatus, number> = {
 }
 
 // A text action on a request (approve, deny, edit...): a 44px target that reads as a link.
-const action = (tone: 'cobalt' | 'muted' | 'danger') => cn(
+const action = (tone: 'wine' | 'muted' | 'danger') => cn(
   'flex h-11 items-center rounded-xl px-3 text-base font-medium transition-colors disabled:opacity-40',
   match(tone)
-    .with('cobalt', () => 'text-cobalt hover:bg-cobalt/10')
+    .with('wine', () => 'text-wine hover:bg-wine/10')
     .with('muted', () => 'text-ink/70 hover:bg-tint/5 hover:text-ink')
     .with('danger', () => 'text-tomato hover:bg-tomato/10')
     .exhaustive(),
@@ -294,10 +294,10 @@ export default function FeatureRequestsPage() {
                 closed: tx.closed,
               }
               const statusClass: Record<RequestStatus, string> = {
-                pending: 'bg-cobalt/10 text-cobalt',
+                pending: 'bg-wine/10 text-wine',
                 approved: 'bg-herb/10 text-herb',
                 denied: 'bg-tomato/12 text-tomato',
-                'in-progress': 'bg-cobalt/10 text-cobalt',
+                'in-progress': 'bg-wine/10 text-wine',
                 'needs-input': 'bg-tomato/12 text-tomato',
                 'pr-open': 'bg-herb/10 text-herb',
                 closed: 'bg-tint/10 text-ink/60',
@@ -429,7 +429,7 @@ export default function FeatureRequestsPage() {
                           {isOwner && canApprove && (
                             <button type="button"
                               onClick={() => handleApprove(r.number)}
-                              className={action("cobalt")}
+                              className={action("wine")}
                             >
                               {status === 'needs-input'
                                 ? (tx.retry)

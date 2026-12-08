@@ -17,7 +17,7 @@ import { toastWithUndo } from '@/lib/toast'
 // Dev-only page (docs/DESIGN.md §7): every token and component in both themes and directions, on whatever device the
 // window is. It is a tool for building screens, not a screen, so its own labels are English; samples come in both
 // languages to check right-to-left.
-const COLOR_TOKENS = ['bg', 'surface', 'card', 'ink', 'cobalt', 'saffron', 'tomato', 'herb', 'tint'] as const
+const COLOR_TOKENS = ['bg', 'surface', 'card', 'ink', 'wine', 'saffron', 'tomato', 'herb', 'tint'] as const
 const TYPE_STEPS = [
   'text-xs',
   'text-sm',

@@ -41,7 +41,7 @@ export default function CookHistoryRecipePage() {
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-ink">{history.recipeTitle}</h1>
               {recipeId && (
-                <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors shrink-0">
+                <Link to="/recipes/$id" params={{ id: recipeId }} className="text-xs text-wine hover:text-wine/80 transition-colors shrink-0">
                   {tx.backToRecipe}
                 </Link>
               )}
@@ -49,11 +49,11 @@ export default function CookHistoryRecipePage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="card p-4 text-center">
-                <div className="text-2xl font-bold text-cobalt">{history.sessions.length}</div>
+                <div className="text-2xl font-bold text-wine">{history.sessions.length}</div>
                 <div className="text-xs text-ink/40 mt-1">{tx.timesCooked2}</div>
               </div>
               <div className="card p-4 text-center">
-                <div className="text-2xl font-bold text-cobalt">{formatTime(averageMinutes)}</div>
+                <div className="text-2xl font-bold text-wine">{formatTime(averageMinutes)}</div>
                 <div className="text-xs text-ink/40 mt-1">{tx.averageTime}</div>
               </div>
             </div>

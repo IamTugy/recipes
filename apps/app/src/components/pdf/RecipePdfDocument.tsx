@@ -66,23 +66,23 @@ export default function RecipePdfDocument({ data }: RecipePdfDocumentProps) {
 
         <View style={pdfStyles.metaRow}>
           <View style={[pdfStyles.metaItem, rowDir]}>
-            <ClockPdfIcon color={PDF_COLORS.cobalt} />
+            <ClockPdfIcon color={PDF_COLORS.wine} />
             <Text style={[pdfStyles.metaText, rtlFont, metaTextMargin]}>{data.prepTimeText}</Text>
           </View>
           <View style={[pdfStyles.metaItem, rowDir]}>
-            <ClockPdfIcon color={PDF_COLORS.cobalt} />
+            <ClockPdfIcon color={PDF_COLORS.wine} />
             <Text style={[pdfStyles.metaText, rtlFont, metaTextMargin]}>{data.cookTimeText}</Text>
           </View>
           <View style={[pdfStyles.metaItem, rowDir]}>
-            <ClockPdfIcon color={PDF_COLORS.cobalt} />
+            <ClockPdfIcon color={PDF_COLORS.wine} />
             <Text style={[pdfStyles.metaText, rtlFont, metaTextMargin]}>{data.totalTimeText}</Text>
           </View>
           <View style={[pdfStyles.metaItem, rowDir]}>
-            <ServingsPdfIcon color={PDF_COLORS.cobalt} />
+            <ServingsPdfIcon color={PDF_COLORS.wine} />
             <Text style={[pdfStyles.metaText, rtlFont, metaTextMargin]}>{data.servingsText}</Text>
           </View>
           <View style={[pdfStyles.metaItem, rowDir]}>
-            <DifficultyPdfIcon color={PDF_COLORS.cobalt} />
+            <DifficultyPdfIcon color={PDF_COLORS.wine} />
             <Text style={[pdfStyles.metaText, rtlFont, metaTextMargin]}>{data.difficultyText}</Text>
           </View>
         </View>

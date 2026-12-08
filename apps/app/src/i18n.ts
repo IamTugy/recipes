@@ -1317,7 +1317,7 @@ export const t = {
 
 export const difficultyColor: Record<Difficulty, string> = {
   easy: 'text-herb',
-  medium: 'text-cobalt',
+  medium: 'text-wine',
   hard: 'text-tomato',
 }
 

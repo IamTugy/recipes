@@ -22,7 +22,7 @@ interface RecipeCardProps {
 }
 
 const photoButton =
-  'flex size-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-cobalt'
+  'flex size-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-wine'
 
 // A recipe in a grid: the photo carries it, the title under it, then time, difficulty and rating. The
 // description shows once a card is wide enough to read it (tablet and up).
@@ -48,7 +48,7 @@ export default function RecipeCard({
     <Link
       to="/recipes/$id"
       params={{ id: recipe.id }}
-      className="group flex h-full flex-col gap-3 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt"
+      className="group flex h-full flex-col gap-3 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-3xl bg-surface">
         <RecipePhoto
@@ -60,7 +60,7 @@ export default function RecipeCard({
           fetchPriority={imageFetchPriority ?? (index === 0 ? 'high' : 'auto')}
         />
         <div className="absolute inset-x-2 top-2 flex items-start gap-2">
-          {isNew && <span className="rounded-full bg-cobalt px-2.5 py-1 text-xs font-semibold text-on-cobalt">{tx.newRecipe}</span>}
+          {isNew && <span className="rounded-full bg-wine-fill px-2.5 py-1 text-xs font-semibold text-on-wine">{tx.newRecipe}</span>}
           {statusBadge && <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', statusBadge.className)}>{statusBadge.label}</span>}
           <span className="flex-1" />
           {editable && (
@@ -86,7 +86,7 @@ export default function RecipeCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-1 px-1">
-        <h3 className="line-clamp-2 text-lg leading-tight font-semibold text-ink transition-colors group-hover:text-cobalt tablet:text-xl">
+        <h3 className="line-clamp-2 text-lg leading-tight font-semibold text-ink transition-colors group-hover:text-wine tablet:text-xl">
           {titleLoading
             ? <span className="inline-block h-5 w-2/3 animate-pulse rounded-sm bg-tint/10" />
             : <Highlight text={displayTitle} query={searchQuery} />}

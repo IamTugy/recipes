@@ -55,7 +55,7 @@ export function SignIn() {
       <button type="button" className="h-14 rounded-full border border-tint/10 bg-card text-base font-medium text-ink">Google</button>
       <div className="flex items-center gap-3 text-sm text-ink/50"><span className="h-px flex-1 bg-tint/10" />or<span className="h-px flex-1 bg-tint/10" /></div>
       <input aria-label="Email" placeholder="name@example.com" className="h-14 rounded-2xl border border-tint/10 bg-card px-4 text-base" />
-      <button type="button" className="h-14 rounded-full bg-cobalt text-base font-semibold text-on-cobalt">Continue</button>
+      <button type="button" className="h-14 rounded-full bg-wine-fill text-base font-semibold text-on-wine">Continue</button>
     </div>
   )
 }

@@ -51,7 +51,7 @@ export default function NotificationsBell() {
       >
         <Bell aria-hidden className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-cobalt px-1 text-xs leading-none font-semibold text-bg">
+          <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-wine-fill px-1 text-xs leading-none font-semibold text-bg">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -92,7 +92,7 @@ export default function NotificationsBell() {
                           {formatDistanceToNowStrict(new Date(n.createdAt), { addSuffix: true, locale: lang === 'he' ? he : enUS })}
                         </span>
                       </span>
-                      {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-cobalt" />}
+                      {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-wine-fill" />}
                     </button>
                   </li>
                 )

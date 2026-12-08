@@ -11,7 +11,7 @@ import { savePreferences } from '@/lib/preferences'
 import { cn } from '@/lib/utils'
 
 const row = 'flex min-h-16 w-full items-center gap-3 px-4 text-base text-ink'
-const rowIcon = 'flex size-9 shrink-0 items-center justify-center rounded-full bg-cobalt/12 text-cobalt'
+const rowIcon = 'flex size-9 shrink-0 items-center justify-center rounded-full bg-wine/12 text-wine'
 
 // The settings that belong to the person rather than a screen (docs/DESIGN.md §2, Me): language, appearance, account,
 // sign out. Shown on Me, where the header already names the person (`withProfile={false}`).

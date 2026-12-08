@@ -57,7 +57,7 @@ export default function AppSelect<T extends string>({
               <Select.Item
                 key={opt.value}
                 value={opt.value}
-                className="px-3 py-1.5 text-xs text-ink/80 rounded-md mx-1 cursor-pointer outline-hidden data-highlighted:bg-cobalt/10 data-selected:text-cobalt"
+                className="px-3 py-1.5 text-xs text-ink/80 rounded-md mx-1 cursor-pointer outline-hidden data-highlighted:bg-wine/10 data-selected:text-wine"
               >
                 <Select.ItemText>{opt.label}</Select.ItemText>
               </Select.Item>

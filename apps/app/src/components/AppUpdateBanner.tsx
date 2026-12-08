@@ -38,7 +38,7 @@ export default function AppUpdateBanner() {
   const percent = state.phase === 'downloading' && state.total > 0 ? Math.round((state.received / state.total) * 100) : null
 
   return (
-    <div role="status" className="fixed inset-x-0 top-0 z-60 flex flex-col bg-cobalt pt-safe-top text-bg">
+    <div role="status" className="fixed inset-x-0 top-0 z-60 flex flex-col bg-wine-fill pt-safe-top text-bg">
       <div className="flex items-center gap-3 px-4 pb-2">
         <p className="min-w-0 flex-1 pt-2 text-sm font-medium">
           {match(state)
