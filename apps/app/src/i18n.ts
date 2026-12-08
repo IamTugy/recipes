@@ -20,6 +20,11 @@ const heUnitForms: Record<string, [string, string]> = {
   cloves: ['שן',    'שיניים'],
   bunch:  ['צרור',  'צרורות'],
   sprigs: ['ענף',   'ענפים'],
+  drop:   ['טיפה',  'טיפות'],
+  drops:  ['טיפה',  'טיפות'],
+  stalk:  ['גבעול', 'גבעולים'],
+  stalks: ['גבעול', 'גבעולים'],
+  pinch:  ['קורט',  'קורטים'],
 }
 
 export function heUnit(unit: string, amount: number): string {
@@ -34,9 +39,14 @@ export function heUnit(unit: string, amount: number): string {
 // units even in English mode. This reverses the lookup, so any known
 // Hebrew form (singular or plural) normalizes back to its canonical code
 // before display/aggregation - unrecognized units pass through unchanged.
-const heFormToUnit: Record<string, string> = Object.fromEntries(
-  Object.entries(heUnitForms).flatMap(([unit, [singular, plural]]) => [[singular, unit], [plural, unit]])
-)
+const heFormToUnit: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(heUnitForms).flatMap(([unit, [singular, plural]]) => [[singular, unit], [plural, unit]])
+  ),
+  // Spelled out instead of the short form the list uses.
+  יחידה: 'pcs',
+  יחידות: 'pcs',
+}
 export function canonicalUnit(unit: string): string {
   return heFormToUnit[unit] ?? unit
 }
