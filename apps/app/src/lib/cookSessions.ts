@@ -83,20 +83,36 @@ export interface ActiveCookSession {
   startedAt: string
 }
 
-export async function getActiveCookSession(
+// What the server says about this recipe's session. `unknown` is a failed request (offline, or a 401 while the
+// sign-in token refreshes after the phone wakes the app): it says nothing about whether the session still exists.
+export type ActiveCookSessionCheck =
+  | { status: 'active'; session: ActiveCookSession }
+  | { status: 'none' }
+  | { status: 'unknown' }
+
+export async function checkActiveCookSession(
   recipeId: string,
   getToken: () => Promise<string | null>
-): Promise<ActiveCookSession | null> {
+): Promise<ActiveCookSessionCheck> {
   try {
     const token = await getToken()
     const res = await fetch(`/api/cook-sessions/active/${recipeId}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
-    if (!res.ok) return null
-    return (await res.json()) as ActiveCookSession | null
+    if (!res.ok) return { status: 'unknown' }
+    const session = (await res.json()) as ActiveCookSession | null
+    return session ? { status: 'active', session } : { status: 'none' }
   } catch {
-    return null
+    return { status: 'unknown' }
   }
+}
+
+export async function getActiveCookSession(
+  recipeId: string,
+  getToken: () => Promise<string | null>
+): Promise<ActiveCookSession | null> {
+  const check = await checkActiveCookSession(recipeId, getToken)
+  return check.status === 'active' ? check.session : null
 }
 
 export async function syncCookSession(
