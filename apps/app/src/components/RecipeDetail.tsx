@@ -37,6 +37,7 @@ import { useTranslatedText } from '../hooks/useTranslatedText'
 import TranslatedText from './TranslatedText'
 import { useCookSession } from '../hooks/useCookSession'
 import type { useCookTogether } from '../hooks/useCookTogether'
+import { cuisineName } from '../lib/cuisine'
 
 interface RecipeDetailProps {
   onAddTimer: (label: string, minutes: number, recipeId: string, stepIndex: number) => void
@@ -1143,7 +1144,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         <div className="-mx-5 mb-8 rounded-t-4xl bg-bg px-5 pt-6 tablet:-mx-8 tablet:px-8 roomy:mx-0 roomy:px-0 roomy:pt-0 print:p-0 print:mb-5 print:border-0 print:shadow-none print:bg-transparent">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span id="field-category" className={`tag ${fieldHighlightClass('category')}`}>{categoryEmoji[displayRecipe.category]} {tx.categories[displayRecipe.category]}</span>
-            {displayRecipe.cuisine && <span id="field-cuisine" className={`tag ${fieldHighlightClass('cuisine')}`}>{displayRecipe.cuisine}</span>}
+            {displayRecipe.cuisine && <span id="field-cuisine" className={`tag ${fieldHighlightClass('cuisine')}`}>{cuisineName({ cuisine: displayRecipe.cuisine, lang })}</span>}
             <span id="field-difficulty" className={`tag font-semibold ${difficultyColor[displayRecipe.difficulty]} ${fieldHighlightClass('difficulty')}`}>
               {tx.difficulty[displayRecipe.difficulty]}
             </span>
@@ -1571,7 +1572,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     <th className="text-end py-1.5 font-medium text-ink/50">{tx.per100g}</th>
                     {displayRecipe.nutrition?.servingWeight && (
                       <th className="text-end py-1.5 font-medium text-ink/50">
-                        {tx.perServing} ({Math.round(displayRecipe.nutrition.servingWeight)}g)
+                        {tx.perServing} ({Math.round(displayRecipe.nutrition.servingWeight)} {lang === 'he' ? heUnit('g', 2) : 'g'})
                       </th>
                     )}
                   </tr>
