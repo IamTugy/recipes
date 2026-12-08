@@ -89,6 +89,8 @@
   --spacing-safe-right: env(safe-area-inset-right, 0px);
   /* The phone tab bar's measured height (TabBar.tsx), 0 where there is none: pb-tab-bar, bottom-tab-bar. */
   --spacing-tab-bar: var(--tab-bar-height, 0px);
+  /* The tab bar plus the running timers bar above it (TimerPanel.tsx): bottom-above-bars keeps a fixed button in view. */
+  --spacing-above-bars: calc(var(--tab-bar-height, 0px) + var(--timer-panel-height, 0px));
 }
 
 /* A bare `border` is a hairline in the tint token (Tailwind 4's default would be currentColor). */

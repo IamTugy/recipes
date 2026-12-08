@@ -5,6 +5,7 @@ import type { TimerState } from '../types'
 import { formatSeconds } from '../utils/format'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from "../i18n";
+import { usePublishedHeight } from '../hooks/usePublishedHeight'
 
 interface TimerPanelProps {
   timers: TimerState[]
@@ -98,6 +99,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
   const { lang } = useLanguage()
         const tx = t[lang]
   const [mobileIdx, setMobileIdx] = useState(0)
+  const panel = usePublishedHeight({ variable: '--timer-panel-height' })
   useTimerAlarms({ timers, title: tx.timerDone2 })
   const prevDoneIds = useRef<Set<string>>(new Set(timers.filter(t => t.done).map(t => t.id)))
 
@@ -144,7 +146,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
 
   return (
     // Above the tab bar (z-40), under sheets, menus and dialogs (z-50): it used to cover their last rows.
-    <div className="print:hidden fixed bottom-0 left-0 right-0 z-45" style={{ bottom: 'calc(var(--cook-dock-bar-height, 0px) + var(--tab-bar-height, 0px))' }}>
+    <div ref={panel} className="print:hidden fixed bottom-0 left-0 right-0 z-45" style={{ bottom: 'calc(var(--cook-dock-bar-height, 0px) + var(--tab-bar-height, 0px))' }}>
       {/* Progress bar */}
       <div className="h-0.5 bg-tint/6 relative">
         <div
@@ -167,9 +169,9 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
                   <MiniRing timer={timer} size={32} />
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-semibold leading-none ${timer.done ? 'text-herb' : 'text-ink'}`}>
-                      {timer.done ? 'Done!' : formatSeconds(timer.remainingSeconds)}
+                      {timer.done ? tx.timerDone : formatSeconds(timer.remainingSeconds)}
                     </p>
-                    <p className="text-[11px] text-ink/40 truncate mt-0.5 max-w-[130px]">{timer.label}</p>
+                    <p className="text-[11px] text-ink/40 mt-0.5 max-w-xs">{timer.label}</p>
                   </div>
                   <TimerControls timer={timer} onToggle={onToggle} onReset={onReset} onRemove={onRemove} tx={tx} />
                 </div>
@@ -180,7 +182,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
 
         {/* ── Mobile: single timer with swipe arrows ── */}
         <div className="sm:hidden">
-          <div className="px-4 h-16 flex items-center gap-3">
+          <div className="px-4 min-h-16 py-2 flex items-center gap-3">
             {/* Prev arrow */}
             {sorted.length > 1 && (
               <button type="button"
@@ -198,13 +200,13 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <p className={`text-base font-semibold leading-none ${mobileTimer.done ? 'text-herb' : 'text-ink'}`}>
-                  {mobileTimer.done ? 'Done!' : formatSeconds(mobileTimer.remainingSeconds)}
+                  {mobileTimer.done ? tx.timerDone : formatSeconds(mobileTimer.remainingSeconds)}
                 </p>
                 {sorted.length > 1 && (
                   <span className="text-[10px] text-ink/30">{safeIdx + 1}/{sorted.length}</span>
                 )}
               </div>
-              <p className="text-xs text-ink/40 truncate mt-0.5 max-w-[160px]">{mobileTimer.label}</p>
+              <p className="text-xs text-ink/40 mt-0.5 line-clamp-2">{mobileTimer.label}</p>
             </div>
 
             <TimerControls timer={mobileTimer} onToggle={onToggle} onReset={onReset} onRemove={onRemove} tx={tx} />
