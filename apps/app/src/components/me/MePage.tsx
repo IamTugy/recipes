@@ -1,10 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useClerk, useUser } from '@clerk/react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, LogIn } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import { AccountControls } from '@/components/shell/AccountControls'
 import { useNavLinks } from '@/components/shell/navLinks'
+import { useAccountGate } from '@/hooks/useAccountGate'
 import { useCookHistory } from '@/hooks/useCookHistory'
+import { setGuestMode } from '@/lib/guestMode'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useMyPoints } from '@/hooks/useRanking'
 import { t } from '@/i18n'
@@ -20,9 +22,24 @@ export default function MePage() {
   const points = useMyPoints()
   const { stats } = useCookHistory()
   const name = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || tx.aCook
+  const { isGuest } = useAccountGate()
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-10 px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24">
+      {isGuest ? (
+        // A guest: what they can do here, and the way to an account. Signing in leaves guest mode for the sign-in screen.
+        <header className="flex flex-col items-start gap-4 rounded-3xl bg-card p-5">
+          <p className="text-base text-ink/80">{tx.guestBrowsing}</p>
+          <button
+            type="button"
+            onClick={() => setGuestMode({ on: false })}
+            className="flex h-12 items-center gap-2 rounded-full bg-wine-fill px-6 text-base font-semibold text-on-wine transition-opacity hover:opacity-90"
+          >
+            <LogIn aria-hidden className="size-5 rtl:-scale-x-100" />
+            {tx.guestSignIn}
+          </button>
+        </header>
+      ) : (
       <header className="flex items-center gap-4">
         <button type="button" onClick={() => openUserProfile()} aria-label={tx.manageAccount} className="rounded-full focus-visible:outline-2 focus-visible:outline-wine">
           <Avatar name={name} imageUrl={user?.imageUrl || null} size="lg" />
@@ -35,6 +52,7 @@ export default function MePage() {
           </dl>
         </div>
       </header>
+      )}
 
       <nav aria-label={tx.more} className="flex flex-col overflow-hidden rounded-3xl bg-card">
         {more.map(({ key, label, to, Icon, badge }) => (

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
+import { useAccountGate } from '@/hooks/useAccountGate'
 import { useLanguage } from '@/hooks/useLanguage'
 import { t } from '@/i18n'
 import { tick } from '@/lib/haptics'
@@ -20,6 +21,7 @@ export function TabBar() {
   const { places } = useNavLinks()
   const [kitchen, cookbook, shopping, me] = places
   const [addOpen, setAddOpen] = useState(false)
+  const { allowed } = useAccountGate()
   const bar = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -47,7 +49,7 @@ export function TabBar() {
           {[kitchen, cookbook].map(link => link && <Tab key={link.key} link={link} />)}
           <button
             type="button"
-            onClick={() => { tick(); setAddOpen(true) }}
+            onClick={() => { tick(); if (allowed('add')) setAddOpen(true) }}
             aria-label={tx.newRecipe2}
             className={tab}
             data-status={addOpen ? 'active' : undefined}

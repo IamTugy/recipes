@@ -10,7 +10,6 @@ const previewUser = {
   primaryEmailAddress: { emailAddress: 'noa@example.com' },
 }
 
-const getToken = async () => 'preview-token'
 
 export function ClerkProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>
@@ -21,6 +20,8 @@ export function ClerkProvider({ children }: { children: React.ReactNode }) {
 const signedOutParam = new URLSearchParams(window.location.search).get('previewSignedOut')
 if (signedOutParam) localStorage.setItem('previewSignedOut', signedOutParam)
 const signedIn = () => localStorage.getItem('previewSignedOut') !== '1'
+// Signed out (a guest), there is no token, so the preview API answers only what a guest may read.
+const getToken = async () => (signedIn() ? 'preview-token' : null)
 
 // Signing in, as the app's native Google sign-in and ticket hand-off do it: any token signs the preview user back in.
 const signInAgain = async () => {
@@ -29,11 +30,11 @@ const signInAgain = async () => {
 }
 
 export function useAuth() {
-  return { isLoaded: true, isSignedIn: signedIn(), userId: previewUser.id, getToken }
+  return { isLoaded: true, isSignedIn: signedIn(), userId: signedIn() ? previewUser.id : null, getToken }
 }
 
 export function useUser() {
-  return { isLoaded: true, isSignedIn: true, user: previewUser }
+  return { isLoaded: true, isSignedIn: signedIn(), user: signedIn() ? previewUser : null }
 }
 
 export function useClerk() {

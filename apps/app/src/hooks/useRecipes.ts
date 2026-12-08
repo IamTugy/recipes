@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@clerk/react'
+import { useCanReadCookbook } from '@/lib/guestMode'
 import type { Recipe } from '../types'
 import { apiFetch, ApiError } from '../lib/api'
 import { notifyRecipeStatusChanged, onRecipeStatusChanged } from '../lib/recipeEvents'
@@ -217,13 +218,15 @@ export function useSubmissionsFeed(enabled = true) {
 }
 
 export function useRecipes() {
-  const { getToken, isLoaded, isSignedIn } = useAuth()
+  const { getToken, isLoaded } = useAuth()
+  // A guest reads the published cookbook too (the API answers it without a token).
+  const canRead = useCanReadCookbook()
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) return
+    if (!isLoaded || !canRead) return
     let cancelled = false
 
     apiFetch<Recipe[]>('/recipes', getToken)
@@ -241,13 +244,15 @@ export function useRecipes() {
       })
 
     return () => { cancelled = true }
-  }, [isLoaded, isSignedIn, getToken])
+  }, [isLoaded, canRead, getToken])
 
   return { recipes, loading, error }
 }
 
 export function useRecipe(id: string | undefined) {
-  const { getToken, isLoaded, isSignedIn } = useAuth()
+  const { getToken, isLoaded } = useAuth()
+  // A guest reads the published cookbook too (the API answers it without a token).
+  const canRead = useCanReadCookbook()
   const [recipe, setRecipe] = useState<Recipe | undefined>(undefined)
   const [loading, setLoading] = useState(true)
   // Id-keyed rather than a plain boolean: notFound is DERIVED below as
@@ -277,7 +282,7 @@ export function useRecipe(id: string | undefined) {
   }
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || !id) return
+    if (!isLoaded || !canRead || !id) return
     let cancelled = false
 
     apiFetch<Recipe>(`/recipes/${id}`, getToken)
@@ -295,7 +300,7 @@ export function useRecipe(id: string | undefined) {
       })
 
     return () => { cancelled = true }
-  }, [isLoaded, isSignedIn, id, getToken])
+  }, [isLoaded, canRead, id, getToken])
 
   return { recipe, loading, notFound: notFoundId === id && !!id, reload }
 }
@@ -329,12 +334,13 @@ export function useChefProfile(userId: string | undefined) {
 }
 
 export function useTrending() {
-  const { getToken, isLoaded, isSignedIn } = useAuth()
+  const { getToken, isLoaded } = useAuth()
+  const canRead = useCanReadCookbook()
   const [trending, setTrending] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) return
+    if (!isLoaded || !canRead) return
     let cancelled = false
 
     apiFetch<Recipe[]>('/recipes/trending', getToken)
@@ -345,7 +351,7 @@ export function useTrending() {
       .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => { cancelled = true }
-  }, [isLoaded, isSignedIn, getToken])
+  }, [isLoaded, canRead, getToken])
 
   return { trending, loading }
 }

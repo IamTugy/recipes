@@ -1,4 +1,5 @@
 import type { Connect, Plugin } from 'vite'
+import { toGuestRecipe } from '@recipes/contract'
 import { placeholderPhoto, previewRecipes } from './recipes'
 
 // `pnpm dev:preview`: the web app with a fake signed-in person (src/dev/fakeClerk.tsx) and this in-memory API, so
@@ -119,13 +120,23 @@ const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunctio
   res.end(JSON.stringify(body))
 }
 
+// As the real API: without a token only the published cookbook can be read (the app's guest mode).
+const guestReadable = [/^\/recipes\/?$/, /^\/recipes\/trending$/, /^\/recipes\/(?!mine$|pending$|following$|submissions$|disputes$)[^/]+$/]
+
 const api: Connect.NextHandleFunction = (req, res) => {
   const path = new URL(req.url ?? '/', 'http://preview').pathname
+  const guest = !req.headers.authorization
+  if (guest && !(req.method === 'GET' && guestReadable.some(pattern => pattern.test(path)))) {
+    console.warn(`[preview api] 401 for a guest: ${req.method} ${path}`)
+    return send({ res, status: 401, body: { message: 'Missing bearer token' } })
+  }
   const hit = (req.method === 'GET' ? reads : writes).flatMap(route => {
     const match = path.match(route.pattern)
     return match ? [route.reply(match)] : []
   })
-  if (hit.length > 0) return send({ res, status: 200, body: hit[0] })
+  // A guest gets the API's guest view: public fields only.
+  const asGuest = (body: unknown) => Array.isArray(body) ? body.map(recipe => toGuestRecipe({ recipe })) : toGuestRecipe({ recipe: body as Record<string, unknown> })
+  if (hit.length > 0) return send({ res, status: 200, body: guest ? asGuest(hit[0]) : hit[0] })
   if (req.method !== 'GET') return send({ res, status: 200, body: {} })
   // Any other list (jobs, meal plan, history, notifications...) starts empty.
   console.info(`[preview api] no fixture for GET ${path}, answering []`)

@@ -63,5 +63,6 @@ export function useMealPlan(start: string, end: string) {
     }
   }
 
-  return { entries, loading, addEntry, removeEntry }
+  // A guest (loaded, not signed in) has no meal plan: nothing to wait for.
+  return { entries, loading: loading && !(isLoaded && !isSignedIn), addEntry, removeEntry }
 }

@@ -23,7 +23,8 @@ type Status = 'idle' | 'google' | 'waiting' | 'not-finished' | 'signing-in' | 'f
 // app's WebView) and ends on the app's link with a one-time ticket, which closes the tab; the app redeems the ticket
 // with Clerk's `ticket` strategy. A plain Custom Tab hands the link back through the deep-link plugin instead, and
 // should the browser not open the app, the app claims the same ticket from the API with its PKCE verifier.
-export function NativeSignIn() {
+// `stayHere`: once signed in, stay on this screen (the guest sign-in sheet) instead of opening the kitchen.
+export function NativeSignIn({ stayHere = false }: { stayHere?: boolean } = {}) {
   const clerk = useClerk()
   const navigate = useNavigate()
   const { lang } = useLanguage()
@@ -43,14 +44,14 @@ export function NativeSignIn() {
     try {
       const signIn = await clerk.client.signIn.create({ strategy: 'ticket', ticket })
       await clerk.setActive({ session: signIn.createdSessionId })
-      await navigate({ to: '/' })
+      if (!stayHere) await navigate({ to: '/' })
     } catch (error) {
       console.error('App sign-in failed', error)
       setStatus('failed')
     } finally {
       redeeming.current = false
     }
-  }, [clerk, navigate])
+  }, [clerk, navigate, stayHere])
 
   // A Custom Tab's website opens the app with the ticket: at launch (getCurrent) or while it runs (onOpenUrl).
   useEffect(() => {
@@ -121,7 +122,7 @@ export function NativeSignIn() {
         return fallBackToBrowser({ reason: `Clerk sign-in is ${String(signInOrUp.status)}, not complete` })
       }
       await clerk.setActive({ session: signInOrUp.createdSessionId })
-      await navigate({ to: '/' })
+      if (!stayHere) await navigate({ to: '/' })
     } catch (error) {
       return fallBackToBrowser({ reason: clerkFailureReason({ error }) })
     }

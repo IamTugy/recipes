@@ -20,6 +20,8 @@ export async function fetchPreferences(getToken: () => Promise<string | null>): 
 // mirrored to other devices yet, not something worth surfacing as an error.
 export async function savePreferences(prefs: Preferences, getToken: () => Promise<string | null>): Promise<void> {
   const token = await getToken()
+  // A guest has no account to save to; the choice stays on this device.
+  if (!token) return
   await fetch('/api/users/me/preferences', {
     method: 'PATCH',
     headers: {

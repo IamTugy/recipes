@@ -235,4 +235,7 @@ export const previewRecipes = samples.map(({ slug, hue, ...recipe }, index) => (
   ownerId: index % 3 === 0 ? 'user_preview' : `user_${index}`,
   ownerName: index % 3 === 0 ? 'Noa Cohen' : 'Avi Levi',
   status: 'published' as const,
+  // Published, as live recipes are: the recipe page shows favourites, ratings and reviews only on published content.
+  currentRevision: 1,
+  publishedRevision: 1,
 }))
