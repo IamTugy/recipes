@@ -2,6 +2,7 @@ package dev.tugy.recipes
 
 import android.app.Activity
 import android.os.CancellationSignal
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
@@ -31,8 +32,11 @@ class GoogleSignInArgs {
 // Native "Sign in with Google" (src/lib/googleSignIn.ts): Android's Credential Manager shows the phone's Google
 // accounts in a bottom sheet and returns a Google ID token, which the web layer hands to Clerk. No browser at all.
 //
-// Always resolves, never rejects, with { status: "ok", idToken } | { status: "cancelled" } | { status: "no-account" }
-// | { status: "error", message }, so the web layer reads one shape and falls back to the browser on an error.
+// Always resolves, never rejects, with { status: "ok", idToken } | { status: "cancelled", message }
+// | { status: "no-account" } | { status: "error", message }, so the web layer reads one shape and falls back to the
+// browser on an error. A cancellation carries Credential Manager's message: "[16] Cancelled by user." when the
+// person closed the sheet, "[16] Account reauth failed." when Google refused after the pick (no Android OAuth
+// client for this package and signing certificate). Every failure is logged under the GoogleSignIn tag.
 @TauriPlugin
 class GoogleSignInPlugin(private val activity: Activity) : Plugin(activity) {
   private val credentials by lazy { CredentialManager.create(activity) }
@@ -67,9 +71,15 @@ class GoogleSignInPlugin(private val activity: Activity) : Plugin(activity) {
         override fun onResult(result: GetCredentialResponse) {
           val credential = result.credential
           if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
+            val token = try {
+              GoogleIdTokenCredential.createFrom(credential.data).idToken
+            } catch (e: Exception) {
+              Log.w(TAG, "Google ID token unreadable", e)
+              return invoke.resolve(JSObject().put("status", "error").put("message", "${e.javaClass.simpleName}: ${e.message}"))
+            }
             invoke.resolve(JSObject().put("status", "ok").put("idToken", token))
           } else {
+            Log.w(TAG, "Unexpected credential ${credential.type}")
             invoke.resolve(JSObject().put("status", "error").put("message", "Unexpected credential ${credential.type}"))
           }
         }
@@ -80,13 +90,19 @@ class GoogleSignInPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private fun resolveError(invoke: Invoke, error: GetCredentialException) {
+    val detail = "${error.javaClass.simpleName} (${error.type.substringAfterLast('.')}): ${error.message}"
+    Log.w(TAG, "Credential Manager failed: $detail (if Google refused after the pick, check the Android OAuth client for ${activity.packageName} and this build's signing SHA-1)", error)
     val result = when (error) {
-      is GetCredentialCancellationException -> JSObject().put("status", "cancelled")
+      is GetCredentialCancellationException -> JSObject().put("status", "cancelled").put("message", detail)
       is NoCredentialException -> JSObject().put("status", "no-account")
       // Also a missing Android OAuth client for this package and signing certificate ("developer console is not set
       // up correctly"): the web layer logs it and signs in through the browser.
-      else -> JSObject().put("status", "error").put("message", "${error.type}: ${error.message}")
+      else -> JSObject().put("status", "error").put("message", detail)
     }
     invoke.resolve(result)
+  }
+
+  private companion object {
+    const val TAG = "GoogleSignIn"
   }
 }

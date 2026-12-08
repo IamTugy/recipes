@@ -5,7 +5,8 @@ import { Public } from '../auth/public.decorator'
 import { ShareImageService, ALLOWED_WIDTHS } from './share-image.service'
 
 const APP_URL = 'https://recipes.tugy.dev'
-const FALLBACK_IMAGE = 'https://assets.tugy.dev/a-quick-date-and-honey-cake.jpg'
+// The app icon: a link with no recipe photo shows the cookbook's mark, never a stock or generated dish.
+const FALLBACK_IMAGE = `${APP_URL}/favicon.png`
 
 function escapeHtml(value: string): string {
   return value

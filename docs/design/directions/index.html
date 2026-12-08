@@ -170,7 +170,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 const q = new URLSearchParams(location.search)
 const d = q.get('d') || 'a', s = q.get('s') || 'home', theme = q.get('t') || 'light'
 document.body.dataset.d = d; document.body.dataset.t = theme
-const P = n => `https://assets.tugy.dev/${n}.jpg`
+// Drawn plates, one hue per dish: the mock carries no photos (generated food photos were removed).
+const P = n => { const hue = [...n].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 360; return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450"><rect width="600" height="450" fill="hsl(${hue} 35% 88%)"/><circle cx="300" cy="225" r="150" fill="hsl(${hue} 20% 97%)"/><circle cx="300" cy="225" r="95" fill="hsl(${hue} 55% 62%)"/></svg>`) }
 const photos = {
   pom: P('cauldron-of-chicken-legs-caramelized-in-pomegran'), paella: P('chicken-and-vegetable-paella'), butter: P('butter-chicken'),
   stew: P('a-festive-stew-of-chickpea-meatballs-caramelized'), challah: P('a-festive-apple-and-honey-challah-for-rosh-hasha'),

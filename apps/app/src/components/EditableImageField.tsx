@@ -3,7 +3,6 @@ import { useAuth } from '@clerk/react'
 import Modal from './Modal'
 import { Dialog } from '@base-ui/react/dialog'
 import ImageCropModal from './ImageCropModal'
-import EnhanceImageModal from './EnhanceImageModal'
 import { t } from "../i18n";
 
 interface EditableImageFieldProps {
@@ -17,7 +16,7 @@ interface EditableImageFieldProps {
   recipeId?: string
   onError?: (message: string) => void
   // Main-photo usage is a big dropzone with visible label text; step-photo
-  // usage is a small square thumbnail. Same modal (crop + enhance + save)
+  // usage is a small square thumbnail. Same modal (crop + save)
   // either way.
   size?: 'large' | 'small'
 }
@@ -27,13 +26,8 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
   const { getToken } = useAuth()
   const [uploading, setUploading] = useState(false)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
-  const [enhanceOpen, setEnhanceOpen] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
-  // Single-level undo for the last accepted AI enhance - cleared by any
-  // other change (fresh upload, another enhance) so it never points at a
-  // stale photo.
-  const [preEnhanceImage, setPreEnhanceImage] = useState<string | null>(null)
   const busy = uploading
   // A ref, not a DOM id lookup - every step in a recipe shares the same
   // uploadRecipeId+size, so an id built from just those two (as this used
@@ -81,7 +75,6 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
     setUploading(true)
     try {
       const publicUrl = await uploadBlob(blob, 'image/jpeg')
-      setPreEnhanceImage(null)
       onChange(publicUrl)
     } catch {
       onError?.(tx.photoUploadFailed)
@@ -157,16 +150,6 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
         <ImageCropModal imageSrc={cropSrc} lang={lang} onCancel={closeCropModal} onConfirm={handleCropConfirm} />
       )}
 
-      {enhanceOpen && image && (
-        <EnhanceImageModal
-          imageUrl={image}
-          uploadRecipeId={uploadRecipeId}
-          lang={lang}
-          onCancel={() => setEnhanceOpen(false)}
-          onApplied={publicUrl => { setPreEnhanceImage(image); onChange(publicUrl); setEnhanceOpen(false) }}
-        />
-      )}
-
       {modalOpen && image && (
         <Modal open onOpenChange={next => { if (!next) setModalOpen(false) }} zIndexClassName="z-40" panelClassName="max-w-sm p-5 space-y-4">
           <Dialog.Title className="text-lg font-bold text-ink">
@@ -183,28 +166,6 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
             >
               {tx.replacePhoto}
             </button>
-            <button
-              type="button"
-              onClick={() => { setModalOpen(false); setEnhanceOpen(true) }}
-              className="flex items-center justify-center gap-1.5 text-sm font-semibold text-wine hover:text-wine/80 transition-colors py-2"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-              </svg>
-              {tx.enhanceWithAI}
-            </button>
-            {preEnhanceImage && (
-              <button
-                type="button"
-                onClick={() => { onChange(preEnhanceImage); setPreEnhanceImage(null); setModalOpen(false) }}
-                className="flex items-center justify-center gap-1 text-xs font-medium text-ink/40 hover:text-ink/70 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-                </svg>
-                {tx.undoEnhance}
-              </button>
-            )}
             {recipeId && (
               <button type="button" onClick={handleSaveImage} disabled={saving} className="btn-primary text-sm disabled:opacity-50">
                 {saving ? (tx.saving) : (tx.saveImage)}
