@@ -1542,7 +1542,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           </div>
 
           {/* Meta grid */}
-          <dl className="grid grid-cols-4 divide-x divide-tint/10 rounded-3xl bg-card py-4 rtl:divide-x-reverse print:grid-cols-5 print:gap-2">
+          <dl className="grid grid-cols-4 divide-x divide-tint/10 border-y border-tint/10 py-4 rtl:divide-x-reverse print:grid-cols-5 print:gap-2">
             {[
               { label: tx.prep, value: tx.duration(displayRecipe.prepTime), Icon: Timer, field: 'prepTime' },
               { label: tx.cook, value: tx.duration(displayRecipe.cookTime), Icon: Flame, field: 'cookTime' },
@@ -1554,7 +1554,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                 id={field ? `field-${field}` : undefined}
                 className={`flex flex-col items-center gap-1 px-1 text-center ${field ? fieldHighlightClass(field) : ''}`}
               >
-                <Icon aria-hidden className="size-5 text-wine" />
+                <Icon aria-hidden className="size-5 text-ink/50" />
                 <dd className="text-lg font-semibold text-ink">{value}</dd>
                 <dt className="text-xs text-ink/60">{label}</dt>
               </div>
@@ -1644,7 +1644,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         <div className="grid grid-cols-1 tablet:grid-cols-5 roomy:grid-cols-5 print:grid-cols-5 gap-8 print:gap-0">
           {/* Ingredients */}
-          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 rounded-3xl bg-card p-5 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
+          {displayRecipe.ingredients.length > 0 && <div id="field-ingredients" className={`tablet:col-span-2 roomy:col-span-2 print:col-span-2 h-fit print:p-0 print:pe-5 print:border-0 print:border-e print:border-tint/20 print:bg-transparent print:rounded-none ${fieldHighlightClass('ingredients')}`}>
             <div className="flex items-center justify-between gap-2 mb-4">
               <h2 id="ingredients-heading" className="text-2xl font-semibold text-ink scroll-mt-20">{tx.ingredients}</h2>
               <button type="button"
