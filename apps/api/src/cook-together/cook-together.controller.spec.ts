@@ -7,13 +7,14 @@ describe('CookTogetherController', () => {
     completeTask: jest.fn(), reopenTask: jest.fn(), finish: jest.fn(), cancel: jest.fn(),
   }
   const activityLog = { record: jest.fn() }
+  const stream = { open: jest.fn() }
   const req = { userId: 'user_1' } as any
   const view = { recipeId: 'recipe_1', code: 'ABC234', participants: [{}, {}], tasks: [{}, {}, {}], planSource: 'ai' }
 
   beforeEach(() => jest.clearAllMocks())
 
   function controller() {
-    return new CookTogetherController(service as any, activityLog as any)
+    return new CookTogetherController(service as any, activityLog as any, stream as any)
   }
 
   it('POST create returns the room and logs cook_together_created', async () => {
@@ -69,5 +70,56 @@ describe('CookTogetherController', () => {
     await controller().get('ABC234', req)
     await controller().getCurrent(req)
     expect(activityLog.record).not.toHaveBeenCalled()
+  })
+
+  describe('GET :code/events', () => {
+    function http() {
+      const handlers: Record<string, () => void> = {}
+      const req = {
+        userId: 'user_1', destroyed: false,
+        socket: { setTimeout: jest.fn(), setNoDelay: jest.fn() },
+        on: jest.fn((event: string, handler: () => void) => { handlers[event] = handler }),
+      }
+      const res = { status: jest.fn(), set: jest.fn(), flushHeaders: jest.fn(), write: jest.fn(), end: jest.fn() }
+      res.status.mockReturnValue(res)
+      res.set.mockReturnValue(res)
+      return { req, res, handlers }
+    }
+
+    it('refuses someone outside the room before any stream starts', async () => {
+      const { req, res } = http()
+      service.getRoom.mockRejectedValue(new Error('Forbidden'))
+      await expect(controller().events('ABC234', req as any, res as any)).rejects.toThrow('Forbidden')
+      expect(res.flushHeaders).not.toHaveBeenCalled()
+      expect(stream.open).not.toHaveBeenCalled()
+    })
+
+    it('opens an unbuffered event stream for the viewer and closes it when the client goes away', async () => {
+      const { req, res, handlers } = http()
+      const close = jest.fn()
+      service.getRoom.mockResolvedValue(view)
+      stream.open.mockResolvedValue(close)
+      await controller().events('abc234', req as any, res as any)
+      expect(service.getRoom).toHaveBeenCalledWith('abc234', 'user_1')
+      expect(res.set).toHaveBeenCalledWith(expect.objectContaining({
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Accel-Buffering': 'no',
+      }))
+      expect(res.flushHeaders).toHaveBeenCalled()
+      expect(stream.open).toHaveBeenCalledWith(expect.objectContaining({ code: 'ABC234', userId: 'user_1' }))
+      expect(activityLog.record).not.toHaveBeenCalled()
+      handlers.close()
+      expect(close).toHaveBeenCalled()
+    })
+
+    it('ends the response when the stream cannot be opened after the headers went out', async () => {
+      const { req, res } = http()
+      service.getRoom.mockResolvedValue(view)
+      stream.open.mockRejectedValue(new Error('redis down'))
+      jest.spyOn(console, 'error').mockImplementation(() => undefined)
+      await controller().events('ABC234', req as any, res as any)
+      expect(res.end).toHaveBeenCalled()
+    })
   })
 })

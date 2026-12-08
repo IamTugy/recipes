@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing'
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common'
 import { CookTogetherService } from './cook-together.service'
 import { CookTogetherPlanner } from './cook-together-planner.service'
+import { CookTogetherEvents } from './cook-together.events'
 import { RedisService } from '../redis/redis.service'
 import { RecipesService } from '../recipes/recipes.service'
 import { UsersService } from '../users/users.service'
@@ -44,6 +45,7 @@ describe('CookTogetherService', () => {
   const profilesByIds = jest.fn()
   const recordCook = jest.fn()
   const plan = jest.fn()
+  const publish = jest.fn()
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -67,6 +69,7 @@ describe('CookTogetherService', () => {
         { provide: UsersService, useValue: { profilesByIds } },
         { provide: CookLogService, useValue: { recordCook } },
         { provide: CookTogetherPlanner, useValue: { plan } },
+        { provide: CookTogetherEvents, useValue: { publish } },
       ],
     }).compile()
     return moduleRef.get(CookTogetherService)
@@ -303,5 +306,65 @@ describe('CookTogetherService', () => {
     const service = await makeService()
     const view = await service.create('host', 'recipe_1')
     expect(view.tasks.map(t => t.id)).toEqual(buildTasks(recipe.steps).map(t => t.id))
+  })
+
+  describe('live changes', () => {
+    const changes = () => publish.mock.calls.map(([event]) => event)
+
+    it('publishes each kind of change for its room, after it is saved', async () => {
+      const service = await makeService()
+      const view = await startedRoom(service)
+      const taskId = view.tasks.find(t => t.assigneeId === 'guest')!.id
+      await service.claimTask(view.code, 'host', taskId)
+      await service.startTask(view.code, 'host', taskId)
+      await service.completeTask(view.code, 'host', taskId)
+      await service.reopenTask(view.code, 'host', taskId)
+      await service.resplit(view.code, 'host')
+      await service.leave(view.code, 'guest')
+      await service.finish(view.code, 'host')
+      expect(changes()).toEqual([
+        'joined', 'started', 'task_claimed', 'task_started', 'task_completed', 'task_reopened', 'resplit', 'left', 'finished',
+      ].map(change => ({ code: view.code, change })))
+    })
+
+    it('reports the step that completes the cook as finished', async () => {
+      const service = await makeService()
+      const view = await startedRoom(service)
+      for (const task of view.tasks) await service.completeTask(view.code, 'host', task.id)
+      expect(changes().at(-1)).toEqual({ code: view.code, change: 'finished' })
+    })
+
+    it('publishes cancelled when the host throws the room away', async () => {
+      const service = await makeService()
+      const view = await startedRoom(service)
+      await service.cancel(view.code, 'host')
+      expect(changes().at(-1)).toEqual({ code: view.code, change: 'cancelled' })
+    })
+
+    it('publishes nothing when the change is refused', async () => {
+      const service = await makeService()
+      const view = await startedRoom(service)
+      publish.mockClear()
+      await expect(service.resplit(view.code, 'guest')).rejects.toThrow(ForbiddenException)
+      expect(publish).not.toHaveBeenCalled()
+    })
+
+    it('counts a revision up with every saved change', async () => {
+      const service = await makeService()
+      const created = await service.create('host', 'recipe_1')
+      expect(created.revision).toBe(0)
+      const joined = await service.join(created.code, 'guest')
+      const started = await service.start(created.code, 'host')
+      expect([joined.revision, started.revision]).toEqual([1, 2])
+    })
+
+    it('viewFor gives each viewer their view, and null once they are out or the room is gone', async () => {
+      const service = await makeService()
+      const view = await startedRoom(service)
+      await expect(service.viewFor(view.code, 'guest')).resolves.toMatchObject({ code: view.code, viewerId: 'guest' })
+      await expect(service.viewFor(view.code, 'stranger')).resolves.toBeNull()
+      await service.cancel(view.code, 'host')
+      await expect(service.viewFor(view.code, 'host')).resolves.toBeNull()
+    })
   })
 })
