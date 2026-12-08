@@ -22,6 +22,11 @@ export class NotificationsService {
       .exec()
   }
 
+  // Takes a notification back once it no longer stands: a friend request that was accepted, declined or withdrawn.
+  async remove({ userId, type, actorId }: { userId: string; type: NotificationType; actorId: string }): Promise<void> {
+    await this.notificationModel.deleteOne({ userId, type, actorId }).exec()
+  }
+
   async listForUser(userId: string): Promise<NotificationDocument[]> {
     return this.notificationModel.find({ userId }).sort({ updatedAt: -1 }).limit(LIST_CAP).exec()
   }

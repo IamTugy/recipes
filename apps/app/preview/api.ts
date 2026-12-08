@@ -10,8 +10,12 @@ type Route = { pattern: RegExp; reply: (match: RegExpMatchArray) => unknown }
 
 // Writes that hand back something the client reads; every other write answers {}.
 const writes: Route[] = [
+  { pattern: /^\/friends\/([^/]+)\/accept$/, reply: () => ({ status: 'friends' }) },
   { pattern: /^\/cook-sessions\/([^/]+)$/, reply: () => ({ sessionId: 'preview-session' }) },
 ]
+
+// How the preview person stands with the people in the fixtures.
+const previewFriendStatus: Record<string, string> = { user_dana: 'incoming', user_omer: 'friends', user_yael: 'friends', user_noam: 'requested' }
 
 const recipe = (id: string) => previewRecipes.find(r => r.id === id) ?? null
 
@@ -82,11 +86,21 @@ const reads: Route[] = [
   {
     pattern: /^\/notifications\/?$/,
     reply: () => [
+      { id: 'n0', type: 'friend_request', actorId: 'user_dana', actorName: 'Dana Levi', actorImageUrl: null, recipeId: null, read: false, createdAt: new Date(Date.now() - 40 * 60_000).toISOString() },
       { id: 'n1', type: 'new_rating', actorId: 'user_3', actorName: 'Dana Levi', actorImageUrl: null, recipeId: 'shakshuka', read: false, createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
       { id: 'n2', type: 'new_follower', actorId: 'user_6', actorName: 'Omer Katz', actorImageUrl: null, recipeId: null, read: false, createdAt: new Date(Date.now() - 26 * 3_600_000).toISOString() },
       { id: 'n3', type: 'new_follower', actorId: 'user_9', actorName: 'Yael Ben-David', actorImageUrl: null, recipeId: null, read: true, createdAt: new Date(Date.now() - 6 * 86_400_000).toISOString() },
     ],
   },
+  {
+    pattern: /^\/friends\/?$/,
+    reply: () => ({
+      friends: [{ userId: 'user_omer', name: 'Omer Katz', imageUrl: null }, { userId: 'user_yael', name: 'Yael Ben-David', imageUrl: null }],
+      incoming: [{ userId: 'user_dana', name: 'Dana Levi', imageUrl: null }],
+      outgoing: [{ userId: 'user_noam', name: 'Noam Shalev', imageUrl: null }],
+    }),
+  },
+  { pattern: /^\/friends\/([^/]+)\/status$/, reply: ([, id]) => ({ status: previewFriendStatus[id] ?? 'none' }) },
   { pattern: /^\/ranking\/me$/, reply: () => ({ points: 120, rank: 4 }) },
   {
     pattern: /^\/cook-history\/stats$/,
@@ -129,6 +143,13 @@ const api: Connect.NextHandleFunction = (req, res) => {
   if (guest && !(req.method === 'GET' && guestReadable.some(pattern => pattern.test(path)))) {
     console.warn(`[preview api] 401 for a guest: ${req.method} ${path}`)
     return send({ res, status: 401, body: { message: 'Missing bearer token' } })
+  }
+  // Asking and removing share a path; the method says which.
+  const friend = req.method !== 'GET' && path.match(/^\/friends\/([^/]+)$/)
+  if (friend) {
+    const asked = previewFriendStatus[friend[1]] === 'incoming' ? 'friends' : 'requested'
+    const status = req.method === 'DELETE' ? 'none' : asked
+    return send({ res, status: 200, body: { status } })
   }
   const hit = (req.method === 'GET' ? reads : writes).flatMap(route => {
     const match = path.match(route.pattern)

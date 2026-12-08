@@ -4,7 +4,7 @@ import { apiFetch } from '../lib/api'
 
 export interface AppNotification {
   id: string
-  type: 'new_follower' | 'new_rating'
+  type: 'new_follower' | 'new_rating' | 'friend_request' | 'friend_accepted'
   actorId: string
   actorName: string | null
   actorImageUrl: string | null

@@ -11,9 +11,10 @@ import { sheetSide } from '@/lib/sheetSide'
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet'
 import { EmptyState } from './EmptyState'
 import Avatar from './Avatar'
+import { FriendButton } from './social/FriendButton'
 import { t } from '../i18n'
 
-// The bell in the app bar and its sheet: who followed you or rated your recipes, newest first. Opening it marks
+// The bell in the app bar and its sheet: friend requests (answered right there), who followed you or rated your recipes, newest first. Opening it marks
 // everything read; a dot marks what was new when it opened.
 export default function NotificationsBell() {
   const navigate = useNavigate()
@@ -37,7 +38,8 @@ export default function NotificationsBell() {
       .with({ type: 'new_rating' }, ({ recipeId, actorId }) => recipeId
         ? navigate({ to: '/recipes/$id', params: { id: recipeId } })
         : navigate({ to: '/chef/$userId', params: { userId: actorId } }))
-      .with({ type: 'new_follower' }, ({ actorId }) => navigate({ to: '/chef/$userId', params: { userId: actorId } }))
+      .with({ type: 'new_follower' }, { type: 'friend_accepted' }, ({ actorId }) => navigate({ to: '/chef/$userId', params: { userId: actorId } }))
+      .with({ type: 'friend_request' }, () => navigate({ to: '/people' }))
       .exhaustive()
   }
 
@@ -86,6 +88,8 @@ export default function NotificationsBell() {
                           {match(n.type)
                             .with('new_follower', () => tx.startedFollowingYou(actor))
                             .with('new_rating', () => tx.ratedYourRecipe(actor))
+                            .with('friend_request', () => tx.sentYouFriendRequest(actor))
+                            .with('friend_accepted', () => tx.acceptedYourFriendRequest(actor))
                             .exhaustive()}
                         </span>
                         <span className="text-sm text-ink/60">
@@ -94,6 +98,7 @@ export default function NotificationsBell() {
                       </span>
                       {!n.read && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-wine-fill" />}
                     </button>
+                    {n.type === 'friend_request' && <FriendButton userId={n.actorId} className="ms-15 mb-2 w-fit" />}
                   </li>
                 )
               })}
