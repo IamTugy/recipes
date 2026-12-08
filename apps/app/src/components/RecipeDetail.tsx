@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePublishedHeight } from '@/hooks/usePublishedHeight'
+import { useShell } from '@/router/shellContext'
+import { StepTimerChip } from './timers/TimerParts'
+import { PortionPicker, presetLabels, presetMultipliers } from './PortionPicker'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import LinkedIngredientName from './LinkedIngredientName'
@@ -22,7 +26,7 @@ import { useNote } from '../hooks/useNote'
 import { useAccountGate } from '../hooks/useAccountGate'
 import { useTranslatedRecipe } from '../hooks/useTranslatedRecipe'
 import { useAuth } from '@clerk/react'
-import { formatSeconds, scaleAmount } from '../utils/format'
+import { scaleAmount } from '../utils/format'
 import { t, categoryEmoji, heUnit, canonicalUnit, difficultyColor } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
@@ -51,9 +55,8 @@ interface RecipeDetailProps {
 
 // Round glass buttons over the hero photo, readable on any picture.
 const heroButton =
-  'flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-wine'
+  'flex size-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-wine'
 
-const presetMultipliers = [0.5, 1, 1.5, 2, 3, 4]
 
 function readSavedMultiplier(recipeId: string | undefined): number {
   try {
@@ -61,11 +64,12 @@ function readSavedMultiplier(recipeId: string | undefined): number {
     return n > 0 && isFinite(n) ? n : 1
   } catch { return 1 }
 }
-const presetLabels: Record<number, string> = { 0.5: '½x', 1: '1x', 1.5: '1.5x', 2: '2x', 3: '3x', 4: '4x' }
 
 const route = getRouteApi('/shell/recipes/$id')
 
 export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, cookSession, cookTogether }: RecipeDetailProps) {
+  const { toggleTimer } = useShell()
+  const startCookingRef = usePublishedHeight({ variable: '--floating-action-height' })
   const { id } = route.useParams()
   const navigate = useNavigate()
   const router = useRouter()
@@ -1090,7 +1094,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               aria-pressed={favoriteSlugs.has(recipe.id)}
               className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-tomato text-white hover:bg-tomato' : ''}`}
             >
-              <Heart aria-hidden className="size-5" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
+              <Heart aria-hidden className="size-4" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
             </button>
           )}
 
@@ -1518,6 +1522,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (recipe) cookSession.openWizard(recipe, multiplier, checkedSteps, checkedIngredients)
                 }}
                 disabled={cookSession.startingCook}
+                ref={startCookingRef}
                 className="relative flex h-16 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-wine-fill px-8 text-lg font-semibold text-on-wine shadow-lg transition-colors hover:bg-wine/90 disabled:cursor-not-allowed disabled:opacity-60 phone:fixed phone:inset-x-5 phone:bottom-above-bars phone:z-30 phone:mb-3 phone:w-auto tablet:w-auto roomy:w-auto"
               >
                 <ChefHat aria-hidden className="size-5" />
@@ -1635,44 +1640,16 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         {/* Portion control */}
         <div className="print:hidden mb-6 flex flex-col gap-3">
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-baseline justify-between gap-3">
             <span className="text-base font-medium text-ink">{tx.portions}</span>
-            <div className="flex flex-wrap gap-1 rounded-full bg-card p-1 shadow-sm">
-              {presetMultipliers.map(m => (
-                <button type="button"
-                  key={m}
-                  onClick={() => handlePresetClick(m)}
-                  aria-pressed={multiplier === m && !customInput}
-                  className={`h-10 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors ${
-                    multiplier === m && !customInput
-                      ? 'bg-ink text-bg'
-                      : 'text-ink/70 hover:bg-tint/5 hover:text-ink'
-                  }`}
-                >
-                  {presetLabels[m]}
-                </button>
-              ))}
-              {/* Custom portion input */}
-              <div className="flex h-10 items-center rounded-full bg-tint/5 px-2">
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={customInput}
-                  onChange={e => handleCustomInput(e.target.value)}
-                  placeholder={tx.qty}
-                  aria-label={tx.customNumberOfServings}
-                  className="w-12 bg-transparent text-ink text-sm text-center outline-hidden placeholder:text-ink/50"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-            {multiplier !== 1 && (
-              <span className="text-wine text-sm ms-auto">
-                {scaledServings} {tx.servings2}
-              </span>
-            )}
+            <span className={multiplier !== 1 ? 'text-sm text-wine' : 'text-sm text-ink/60'}>{tx.servingsCount2(scaledServings)}</span>
           </div>
+          <PortionPicker
+            multiplier={multiplier}
+            customInput={customInput}
+            onPreset={handlePresetClick}
+            onCustom={handleCustomInput}
+          />
         </div>
 
         {multiplier !== 1 && (
@@ -1880,40 +1857,22 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 )}
                                 {step.timerMinutes && !checked && (
                                   <div className="print:hidden mt-3" onClick={e => e.stopPropagation()}>
-                                    {existingTimer ? (
-                                      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                        existingTimer.done
-                                          ? 'text-herb border-herb/30 bg-herb/10'
-                                          : existingTimer.running
-                                            ? 'text-wine border-wine/30 bg-wine/10'
-                                            : 'text-ink/50 border-tint/20 bg-tint/5'
-                                      }`}>
-                                        <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        {existingTimer.done ? tx.timerDone : formatSeconds(existingTimer.remainingSeconds)}
-                                      </div>
-                                    ) : (
-                                      <button type="button"
-                                        onClick={() => {
-                                          // The timer label is a plain string needed synchronously on click - it
-                                          // uses whatever's already available (no live-translate wait) since it's
-                                          // a secondary, transient bit of UI, not the main reading content.
-                                          const label = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
-                                          startTimer(
-                                            `${stepNum}: ${label.length > 40 ? label.slice(0, 40) + '…' : label}`,
-                                            step.timerMinutes!,
-                                            gi, si
-                                          )
-                                        }}
-                                        className="btn-ghost text-xs flex items-center gap-1.5"
-                                      >
-                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        {tx.startTimer(step.timerMinutes)}
-                                      </button>
-                                    )}
+                                    <StepTimerChip
+                                      timer={existingTimer}
+                                      minutes={step.timerMinutes}
+                                      onToggle={toggleTimer}
+                                      onStart={() => {
+                                        // The timer label is a plain string needed synchronously on click - it
+                                        // uses whatever's already available (no live-translate wait) since it's
+                                        // a secondary, transient bit of UI, not the main reading content.
+                                        const label = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
+                                        startTimer(
+                                          `${tx.ctStepN(stepNum)}: ${label.length > 40 ? label.slice(0, 40) + '…' : label}`,
+                                          step.timerMinutes!,
+                                          gi, si
+                                        )
+                                      }}
+                                    />
                                   </div>
                                 )}
                               </div>
