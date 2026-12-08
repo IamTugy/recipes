@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config'
 import { verifyToken, createClerkClient } from '@clerk/backend'
 import { jwtVerify } from 'jose'
 import { UsersService } from '../users/users.service'
-import { IS_PUBLIC_KEY } from './public.decorator'
+import { GUEST_READABLE_KEY, IS_PUBLIC_KEY } from './public.decorator'
 
 @Injectable()
 export class ClerkAuthGuard implements CanActivate {
@@ -30,6 +30,11 @@ export class ClerkAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest()
     const authHeader: string | undefined = request.headers?.authorization
+    const guestReadable = this.reflector.getAllAndOverride<boolean>(GUEST_READABLE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ])
+    if (!authHeader && guestReadable && request.method === 'GET') return true
     if (!authHeader?.startsWith('Bearer ')) {
       throw new UnauthorizedException('Missing bearer token')
     }

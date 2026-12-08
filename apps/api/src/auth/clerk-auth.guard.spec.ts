@@ -1,5 +1,6 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common'
 import { ClerkAuthGuard } from './clerk-auth.guard'
+import { GUEST_READABLE_KEY } from './public.decorator'
 
 const mockGetUser = jest.fn()
 
@@ -71,6 +72,37 @@ describe('ClerkAuthGuard', () => {
     const guard = new ClerkAuthGuard(publicReflector as any, configService as any, usersService as any)
     await expect(guard.canActivate(contextWithHeader())).resolves.toBe(true)
     expect(usersService.upsertFromClerk).not.toHaveBeenCalled()
+  })
+
+  describe('guest-readable routes', () => {
+    const guestReflector = { getAllAndOverride: (key: string) => key === GUEST_READABLE_KEY }
+    const request = (init: { method: string; authorization?: string }) => {
+      const req: any = { method: init.method, headers: init.authorization ? { authorization: init.authorization } : {} }
+      const context = {
+        switchToHttp: () => ({ getRequest: () => req, getResponse: () => ({}) }),
+        getHandler: () => undefined,
+        getClass: () => undefined,
+      } as unknown as ExecutionContext
+      return { req, context }
+    }
+
+    it('lets a GET without a token through with no user', async () => {
+      const guard = new ClerkAuthGuard(guestReflector as any, configService as any, usersService as any)
+      const { req, context } = request({ method: 'GET' })
+      await expect(guard.canActivate(context)).resolves.toBe(true)
+      expect(req.userId).toBeUndefined()
+    })
+
+    it('still refuses a write without a token', async () => {
+      const guard = new ClerkAuthGuard(guestReflector as any, configService as any, usersService as any)
+      await expect(guard.canActivate(request({ method: 'POST' }).context)).rejects.toThrow(UnauthorizedException)
+    })
+
+    it('still checks a token when one is sent', async () => {
+      ;(verifyToken as jest.Mock).mockRejectedValue(new Error('bad token'))
+      const guard = new ClerkAuthGuard(guestReflector as any, configService as any, usersService as any)
+      await expect(guard.canActivate(request({ method: 'GET', authorization: 'Bearer bad' }).context)).rejects.toThrow(UnauthorizedException)
+    })
   })
 
   it('constructs the Clerk client once, not per request', async () => {
