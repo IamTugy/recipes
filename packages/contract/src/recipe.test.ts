@@ -26,9 +26,12 @@ const withoutEmptySteps = (recipe: unknown) => {
   return { ...rest, steps: steps.map(group => ({ ...group, items: group.items.filter(item => item.instruction !== '') })) }
 }
 
+// A seed recipe may have no photo: the generated ones were removed, and the app shows its no-photo state instead.
+const seedInputSchema = recipeInputSchema.partial({ image: true })
+
 test('every seed recipe is a complete recipe input', () => {
   const failures = seeds.flatMap(({ file, recipe }) => {
-    const result = recipeInputSchema.safeParse(withoutEmptySteps(recipe))
+    const result = seedInputSchema.safeParse(withoutEmptySteps(recipe))
     return result.success ? [] : [`${file}: ${result.error.issues.map(i => `${i.path.join('.')} ${i.message}`).join('; ')}`]
   })
   assert.deepEqual(failures, [])
