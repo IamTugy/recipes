@@ -222,25 +222,13 @@ export function placeholderPhoto({ hue }: { hue: number }): string {
 </svg>`
 }
 
-// Real photos from the cookbook's own photo host (close dishes, not the same recipes), so a design is judged with
-// food on screen. A sample without one keeps its drawn plate.
-const realPhotos: Record<string, string> = {
-  shakshuka: 'cauldron-of-chicken-legs-caramelized-in-pomegran',
-  challah: 'sweet-challah',
-  'lentil-soup': 'harira-soup',
-  schnitzel: 'crispy-chicken-balls-on-melon-salad-apples-peanu',
-  malabi: 'baked-vanilla-cream-and-pecan-crumble',
-  fattoush: 'asian-melon-salad',
-  sabich: 'eggplant-cream-soup-and-smoked-paprika-whipped-c',
-  'tahini-cookies': 'coffee-almond-and-cardamom-cookies',
-}
-const photoFor = ({ slug, hue }: { slug: string; hue: number }) =>
-  realPhotos[slug] ? `https://assets.tugy.dev/${realPhotos[slug]}.jpg` : `/preview-photos/${hue}.svg`
+// Every sample shows a drawn plate: the preview carries no photos, so a design is never judged on a generated dish.
+const photoFor = ({ hue }: { hue: number }) => `/preview-photos/${hue}.svg`
 
 export const previewRecipes = samples.map(({ slug, hue, ...recipe }, index) => ({
   ...recipe,
   id: slug,
-  image: photoFor({ slug, hue }),
+  image: photoFor({ hue }),
   viewCount: 40 + index * 13,
   cookCount: 5 + index,
   createdAt: new Date(Date.UTC(2026, 10, 30 - index)).toISOString(),
