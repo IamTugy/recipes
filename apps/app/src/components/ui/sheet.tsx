@@ -56,14 +56,18 @@ function SheetContent({
         )}
         {...props}
       >
+        {/* The status bar and the navigation bar draw over the screen's edges: a sheet keeps its content clear of them
+            whatever padding the caller gives it, and the room scrolls with the content. */}
+        {side !== "bottom" && <div aria-hidden className="-mb-4 h-safe-top shrink-0" />}
         {children}
+        {side !== "top" && <div aria-hidden className="-mt-4 h-safe-bottom shrink-0" />}
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 end-3"
+                className={cn("absolute top-3 end-3", side !== "bottom" && "mt-safe-top")}
                 size="icon-sm"
               />
             }
