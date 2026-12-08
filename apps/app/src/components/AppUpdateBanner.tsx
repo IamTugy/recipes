@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Download, RotateCw } from 'lucide-react'
 import { match } from 'ts-pattern'
 import { useAppUpdate, type AppUpdate } from '@/hooks/useAppUpdate'
+import { usePublishedHeight } from '@/hooks/usePublishedHeight'
 import { useLanguage } from '@/hooks/useLanguage'
 import { installAppUpdate, type UpdateProgress } from '@/lib/installAppUpdate'
 import { startPlayUpdate } from '@/lib/appUpdateChannel'
@@ -9,7 +10,10 @@ import { t } from '../i18n'
 
 type UpdateState = { phase: 'idle' } | UpdateProgress | { phase: 'failed' }
 
-// A strip above the app bar when a newer Android build exists for this install. A Google Play install opens Play's
+// A strip at the top when a newer Android build exists for this install. It takes its own room: its height goes out as
+// --update-banner-height, which every screen's top inset (pt-safe-top) includes, so the app bar, the sign-in
+// screen's language switch and everything else start below it instead of under it. Full-screen layers (sheets, the
+// expanded cooking view) still cover it. A Google Play install opens Play's
 // update screen; a release-APK install downloads the next APK with progress, Android asks once to install it, and the
 // app reopens as the new version. Never on the website, and never an APK the installed app's key can't take.
 export default function AppUpdateBanner() {
@@ -17,6 +21,7 @@ export default function AppUpdateBanner() {
   const { lang } = useLanguage()
   const tx = t[lang]
   const [state, setState] = useState<UpdateState>({ phase: 'idle' })
+  const publishHeight = usePublishedHeight({ variable: '--update-banner-height' })
   if (!release) return null
 
   async function update(available: AppUpdate) {
@@ -38,7 +43,7 @@ export default function AppUpdateBanner() {
   const percent = state.phase === 'downloading' && state.total > 0 ? Math.round((state.received / state.total) * 100) : null
 
   return (
-    <div role="status" className="fixed inset-x-0 top-0 z-60 flex flex-col bg-wine-fill pt-safe-top text-bg">
+    <div ref={publishHeight} role="status" className="fixed inset-x-0 top-0 z-40 flex flex-col bg-wine-fill pt-device-top text-bg print:hidden">
       <div className="flex items-center gap-3 px-4 pb-2">
         <p className="min-w-0 flex-1 pt-2 text-sm font-medium">
           {match(state)

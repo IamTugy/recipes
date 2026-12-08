@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getVersion } from '@tauri-apps/api/app'
 import { match } from 'ts-pattern'
+import { z } from 'zod'
 import { isNativeApp } from '@/lib/nativeApp'
 import { fetchLatestAppRelease, isNewerRelease } from '@/lib/appRelease'
 import { fetchAppSource, fetchPlayUpdate, updateChannel } from '@/lib/appUpdateChannel'
@@ -9,6 +10,11 @@ import { fetchAppSource, fetchPlayUpdate, updateChannel } from '@/lib/appUpdateC
 export type AppUpdate =
   | { channel: 'release-apk'; version: string; apkUrl: string }
   | { channel: 'play'; version: string }
+
+// `pnpm dev:preview` only: `?previewUpdate=1.4.4` shows the banner on the website, to check the layout around it.
+const previewUpdate = import.meta.env.MODE === 'preview'
+  ? z.string().regex(/^\d+\.\d+\.\d+$/).nullable().catch(null).parse(new URLSearchParams(window.location.search).get('previewUpdate'))
+  : null
 
 // In the Android app: the newer version this install can update to, otherwise null. Always null on the website.
 export function useAppUpdate(): AppUpdate | null {
@@ -27,6 +33,7 @@ export function useAppUpdate(): AppUpdate | null {
     enabled: channel === 'play',
     staleTime: 60 * 60_000,
   })
+  if (previewUpdate) return { channel: 'play', version: previewUpdate }
   return match(channel)
     .with('release-apk', (): AppUpdate | null =>
       installed !== undefined && release && isNewerRelease({ installed, release })
