@@ -33,6 +33,10 @@ describe('appReturnLink', () => {
     expect(ticketFromLink({ link: 'dev.tugy.recipes://auth?ticket=tkt_a%2Bb' })).toBe('tkt_a+b')
   })
 
+  it('ends on the plain app link in an Auth Tab, which waits for exactly that', () => {
+    expect(appReturnLink({ ticket: 'tkt_1', app: 'dev.tugy.recipes', tab: 'auth' })).toBe('dev.tugy.recipes://auth?ticket=tkt_1')
+  })
+
   it('falls back to the plain app link when no app is named', () => {
     expect(appReturnLink({ ticket: 'tkt_1' })).toBe('dev.tugy.recipes://auth?ticket=tkt_1')
   })
@@ -45,6 +49,11 @@ describe('appSignInSearch', () => {
     const url = new URL(appSignInUrl({ origin: 'https://recipes.tugy.dev', challenge, app: 'dev.tugy.recipes', lang: 'he' }))
     expect(url.pathname).toBe('/app-sign-in')
     expect(appSignInSearch.parse(Object.fromEntries(url.searchParams))).toEqual({ challenge, app: 'dev.tugy.recipes', lang: 'he' })
+  })
+
+  it('keeps the Auth Tab mark through Clerk', () => {
+    const url = new URL(appSignInUrl({ origin: 'https://recipes.tugy.dev', challenge, app: 'dev.tugy.recipes', lang: 'en', tab: 'auth' }))
+    expect(appSignInSearch.parse(Object.fromEntries(url.searchParams)).tab).toBe('auth')
   })
 
   it('drops an unknown app or a malformed challenge instead of failing the page', () => {

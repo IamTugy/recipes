@@ -2,22 +2,27 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useClerk } from '@clerk/react'
 import { useNavigate } from '@tanstack/react-router'
 import { getCurrent, onOpenUrl } from '@tauri-apps/plugin-deep-link'
-import { LogIn } from 'lucide-react'
 import { match } from 'ts-pattern'
 import { t } from '@/i18n'
 import { useLanguage } from '@/hooks/useLanguage'
 import { claimAppSignInTicket } from '@/lib/appSignIn'
-import { installedAppId, openAuthTab } from '@/lib/authTab'
+import { authTabSupported, installedAppId, openAuthTab } from '@/lib/authTab'
+import { nativeGoogleSignIn } from '@/lib/googleSignIn'
 import { appSignInUrl, ticketFromLink } from '@/lib/nativeApp'
 import { createPkcePair } from '@/lib/pkce'
+import googleMark from '@/assets/google-g.svg'
 import { Button } from '../ui/button'
 
-type Status = 'idle' | 'waiting' | 'not-finished' | 'signing-in' | 'failed'
+type Status = 'idle' | 'google' | 'waiting' | 'not-finished' | 'signing-in' | 'failed'
 
-// Sign-in inside the Android app. A Custom Tab over the app signs in on the website (Google refuses OAuth in the
-// app's WebView), which opens the app again with a one-time ticket: Android closes the tab and the app redeems the
-// ticket with Clerk's `ticket` strategy, then shows home. Should the browser not open the app, the app claims the
-// same ticket from the API with its PKCE verifier as soon as it is back in front.
+// Sign-in inside the Android app. First Android's own "Sign in with Google" sheet (Credential Manager): the phone's
+// accounts, a Google ID token, and Clerk signs in with it right here in the app, no browser at all.
+//
+// The fallback, when the sheet can't run (an older app, no Google Play services, a phone without the Android OAuth
+// client set up) or when asked for: the website signs in in an Auth Tab over the app (Google refuses OAuth in the
+// app's WebView) and ends on the app's link with a one-time ticket, which closes the tab; the app redeems the ticket
+// with Clerk's `ticket` strategy. A plain Custom Tab hands the link back through the deep-link plugin instead, and
+// should the browser not open the app, the app claims the same ticket from the API with its PKCE verifier.
 export function NativeSignIn() {
   const clerk = useClerk()
   const navigate = useNavigate()
@@ -45,7 +50,7 @@ export function NativeSignIn() {
     }
   }, [clerk, navigate])
 
-  // The website opens the app with the ticket: at launch (getCurrent) or while it runs (onOpenUrl).
+  // A Custom Tab's website opens the app with the ticket: at launch (getCurrent) or while it runs (onOpenUrl).
   useEffect(() => {
     const fromLinks = (links: string[] | null) => {
       const ticket = links?.map(link => ticketFromLink({ link })).find(Boolean)
@@ -75,27 +80,72 @@ export function NativeSignIn() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [redeem])
 
-  const openSignIn = async () => {
+  const signInInBrowser = async () => {
     setStatus('waiting')
-    const [pair, app] = await Promise.all([createPkcePair(), installedAppId()])
+    const [pair, app, authTab] = await Promise.all([createPkcePair(), installedAppId(), authTabSupported()])
     verifier.current = pair.verifier
-    await openAuthTab({ url: appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app, lang }) })
+    const url = appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app, lang, tab: authTab ? 'auth' : undefined })
+    const result = await openAuthTab({ url })
+    match(result)
+      .with({ status: 'returned' }, ({ url: link }) => {
+        const ticket = ticketFromLink({ link })
+        if (ticket) void redeem({ ticket })
+        else setStatus('failed')
+      })
+      .with({ status: 'cancelled' }, () => setStatus('not-finished'))
+      // The ticket comes back on the app's link or by claim (the effects above).
+      .with({ status: 'opened' }, () => {})
+      .exhaustive()
   }
+
+  const signInWithGoogle = async () => {
+    setStatus('google')
+    const result = await nativeGoogleSignIn()
+    await match(result)
+      .with({ status: 'ok' }, async ({ idToken }) => {
+        setStatus('signing-in')
+        try {
+          const signInOrUp = await clerk.authenticateWithGoogleOneTap({ token: idToken })
+          if (signInOrUp.status !== 'complete' || !signInOrUp.createdSessionId) {
+            // A sign-up Clerk needs more for: the website's full flow asks for it.
+            console.warn('Google sign-in needs more steps', signInOrUp.status)
+            return signInInBrowser()
+          }
+          await clerk.setActive({ session: signInOrUp.createdSessionId })
+          await navigate({ to: '/' })
+        } catch (error) {
+          console.error('Clerk refused the Google sign-in', error)
+          setStatus('failed')
+        }
+      })
+      .with({ status: 'cancelled' }, () => setStatus('idle'))
+      .with({ status: 'no-account' }, { status: 'unsupported' }, () => signInInBrowser())
+      .with({ status: 'error' }, ({ message }) => {
+        console.error('Native Google sign-in failed, using the browser', message)
+        return signInInBrowser()
+      })
+      .exhaustive()
+  }
+
+  const busy = status === 'google' || status === 'signing-in'
 
   return (
     <div className="flex flex-col gap-3">
-      <Button size="touch" className="h-14 w-full text-lg" onClick={() => void openSignIn()} disabled={status === 'signing-in'}>
-        <LogIn aria-hidden />
-        {status === 'signing-in' ? tx.appSignInSigningIn : tx.appSignInWithBrowser}
+      <Button size="touch" className="h-14 w-full gap-3 text-lg" onClick={() => void signInWithGoogle()} disabled={busy}>
+        <img src={googleMark} alt="" className="size-6 rounded-full bg-card p-0.5" />
+        {status === 'signing-in' ? tx.appSignInSigningIn : tx.appSignInWithGoogle}
       </Button>
       <p role="status" className="text-center text-sm text-ink/70">
         {match(status)
           .with('failed', () => tx.appSignInFailedHint)
           .with('waiting', () => tx.appSignInWaiting)
           .with('not-finished', () => tx.appSignInNotFinished)
-          .with('idle', 'signing-in', () => tx.appSignInBrowserHint)
+          .with('idle', 'google', 'signing-in', () => tx.appSignInGoogleHint)
           .exhaustive()}
       </p>
+      <Button variant="ghost" size="touch" className="self-center text-sm" onClick={() => void signInInBrowser()} disabled={busy}>
+        {tx.appSignInWithBrowser}
+      </Button>
     </div>
   )
 }

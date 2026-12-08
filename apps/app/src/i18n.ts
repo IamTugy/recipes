@@ -49,8 +49,9 @@ export const heUnits: Record<string, string> = Object.fromEntries(
 export const t = {
   he: {
     siteTitle: "המטבח של טוגי",
-    appSignInWithBrowser: "התחברות",
-    appSignInBrowserHint: "ההתחברות נפתחת מעל האפליקציה ומחזירה אתכם אליה.",
+    appSignInWithGoogle: "המשך עם Google",
+    appSignInGoogleHint: "עם חשבון Google שכבר בטלפון, בלי דפדפן.",
+    appSignInWithBrowser: "התחברות דרך הדפדפן",
     appSignInWaiting: "מסיימים להתחבר…",
     appSignInNotFinished: "ההתחברות לא הסתיימה. אפשר לנסות שוב.",
     appSignInSigningIn: "מתחברים…",
@@ -681,8 +682,9 @@ export const t = {
 },
   en: {
     siteTitle: "Tugy's Cookbook",
-    appSignInWithBrowser: "Sign in",
-    appSignInBrowserHint: "Sign-in opens over the app and brings you back.",
+    appSignInWithGoogle: "Continue with Google",
+    appSignInGoogleHint: "With a Google account already on this phone, no browser.",
+    appSignInWithBrowser: "Sign in in the browser",
     appSignInWaiting: "Finishing sign-in…",
     appSignInNotFinished: "Sign-in didn't finish. You can try again.",
     appSignInSigningIn: "Signing in…",
