@@ -7,7 +7,7 @@ import type { CookDockFlatStep } from '../components/CookDock'
 import type { BackgroundCookStatusHandle } from '../components/BackgroundCookStatus'
 import {
   startCookSession, logCookSessionStep, finishCookSession, abandonCookSession,
-  getActiveCookSession, syncCookSession, getCurrentCookSession,
+  getActiveCookSession, checkActiveCookSession, syncCookSession, getCurrentCookSession,
 } from '../lib/cookSessions'
 
 function sameStringSet(a: string[], b: Set<string>): boolean {
@@ -514,19 +514,20 @@ export function useCookSession(
     if (!cookSessionActive || !cookSessionId || !activeRecipeId || !currentUserId) return
     let cancelled = false
     const interval = setInterval(() => {
-      getActiveCookSession(activeRecipeId, getToken).then(session => {
+      checkActiveCookSession(activeRecipeId, getToken).then(check => {
         if (cancelled) return
-        if (!session) {
-          // A single null could be a transient network hiccup rather than a
-          // reliable "session is over" signal - only tear down after a
-          // couple of consecutive misses (~10s of the server confirming
-          // there's no active session).
+        // A failed request (offline, or a 401 while the token refreshes after the phone wakes the app) is no answer:
+        // counting it as "no session" ended the cook locally after the app had been in the background.
+        if (check.status === 'unknown') return
+        if (check.status === 'none') {
+          // Only tear down after the server has said so twice in a row (~10s).
           consecutiveNullPollsRef.current += 1
           if (consecutiveNullPollsRef.current >= 2) {
             endSessionLocally(false)
           }
           return
         }
+        const { session } = check
         consecutiveNullPollsRef.current = 0
         const resumedIndex = session.currentStepKey && session.currentStepKey !== 'checklist'
           ? Math.max(0, session.currentStepNum - 1)
