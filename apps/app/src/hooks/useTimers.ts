@@ -29,8 +29,19 @@ function loadTimers(): TimerState[] {
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return (parsed as TimerState[]).map(resolveTimer)
+    const timers = (parsed as TimerState[]).map(resolveTimer)
+    timerIdCounter = Math.max(timerIdCounter, highestTimerNumber(timers))
+    return timers
   } catch { return [] }
+}
+
+// New ids continue after every saved timer, paused and finished ones too: counting only running ones handed a
+// finished timer's id to the next new timer, so both shared one id (cancel, alarms and push hit both).
+export function highestTimerNumber(timers: Pick<TimerState, 'id'>[]): number {
+  return timers.reduce((highest, timer) => {
+    const num = parseInt(timer.id.replace('timer-', ''), 10)
+    return Number.isNaN(num) ? highest : Math.max(highest, num)
+  }, 0)
 }
 
 export function useTimers() {
@@ -64,9 +75,6 @@ export function useTimers() {
       if (t.running && !t.done && !intervalsRef.current.has(t.id)) {
         const interval = setInterval(() => tick(t.id), 1000)
         intervalsRef.current.set(t.id, interval)
-        // Update counter to avoid ID collisions
-        const num = parseInt(t.id.replace('timer-', ''), 10)
-        if (!isNaN(num) && num > timerIdCounter) timerIdCounter = num
       }
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
