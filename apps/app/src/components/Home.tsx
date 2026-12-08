@@ -4,11 +4,7 @@ import { ChevronRight, CloudOff, Dices, Heart, Search, SearchX, Sparkles } from 
 import { EmptyState } from './EmptyState'
 import { recipeGridClass } from './recipeGrid'
 import { Button } from './ui/button'
-import { useAuth, useUser } from '@clerk/react'
-import { getHours } from 'date-fns'
-import { match, P } from 'ts-pattern'
-import { ThisWeek } from './kitchen/ThisWeek'
-import { TonightHero } from './kitchen/TonightHero'
+import { useAuth } from '@clerk/react'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
@@ -36,15 +32,6 @@ import { normalizeForSearch } from '../lib/normalizeForSearch'
 const route = getRouteApi('/shell/')
 
 const categories: Category[] = ['dessert', 'salad', 'soup', 'bread', 'sauce']
-
-// The part of the day the greeting names, from the local hour.
-function partOfDay({ now }: { now: Date }) {
-  return match(getHours(now))
-    .with(P.number.between(5, 11), () => 'morning' as const)
-    .with(P.number.between(12, 16), () => 'noon' as const)
-    .with(P.number.between(17, 21), () => 'evening' as const)
-    .otherwise(() => 'night' as const)
-}
 
 function parseSet<T extends string>(param: string | null): Set<T> {
   return new Set((param ? param.split(',') : []).filter(Boolean) as T[])
@@ -79,16 +66,10 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const { recipes, loading, error } = useRecipes()
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
-  // A guest has no week plan, and a heart asks them to sign in.
-  const { isGuest, allowed } = useAccountGate()
+  // A heart asks a guest to sign in.
+  const { allowed } = useAccountGate()
   const { trending, loading: trendingLoading } = useTrending()
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const { user } = useUser()
-  const firstName = user?.fullName?.split(' ')[0] ?? user?.username ?? ''
-  // One clock per visit, so the greeting and the day's pick don't change under the reader.
-  const [now] = useState(() => new Date())
-
-  const hasOwnRecipes = !!userId && recipes.some(r => r.ownerId === userId)
 
   // Keep the URL in sync with every filter/search/sort change (replace, not
   // push, so typing in the search box doesn't spam browser history) - a
@@ -312,12 +293,13 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-10 bg-bg px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24 print:hidden">
-      {/* Kitchen (docs/DESIGN.md §2): tonight's food first, then search, the week the family planned and every recipe. */}
+      {/* Discover (docs/DESIGN.md §2): what people published for everyone. Search first, then what the family cooks and
+          every recipe. The week plan lives under Me. */}
       <header className="flex flex-col gap-5">
-        <h1 className="sr-only">{tx.homeTitle}</h1>
-        {!hasActiveFilters && (
-          <TonightHero recipes={recipes} greeting={tx.kitchenGreeting(partOfDay({ now }), firstName)} now={now} />
-        )}
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.discoverTitle}</h1>
+          <p className="text-base text-ink/70">{tx.discoverHint}</p>
+        </div>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
             <Search aria-hidden className="pointer-events-none absolute start-5 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
@@ -346,9 +328,6 @@ export default function Home() {
         </div>
       </header>
 
-      {!hasActiveFilters && !isGuest && <ThisWeek recipes={recipes} />}
-
-
       {!loading && !hasActiveFilters && (
         <RecipeStrip title={tx.kitchenFamilyCooks} recipes={trending} loading={trendingLoading} />
       )}
@@ -368,12 +347,6 @@ export default function Home() {
               active: showFavoritesOnly,
               onClick: () => setShowFavoritesOnly(v => !v),
             },
-            ...(hasOwnRecipes ? [{
-              key: 'mine',
-              label: tx.mine,
-              active: showMineOnly,
-              onClick: () => setShowMineOnly(v => !v),
-            }] : []),
           ]}
           activeDifficulties={activeDifficulties}
           onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { Dialog } from '@base-ui/react/dialog'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
@@ -43,6 +44,7 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
   const tx = t[lang]
   const { room, panelOpen, closePanel } = cookTogether
   const [confirm, setConfirm] = useState<'finish' | 'end' | null>(null)
+  useBackToClose({ open: panelOpen, onClose: closePanel })
 
   return (
     <>

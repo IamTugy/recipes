@@ -2,6 +2,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "@/lib/utils"
+import { useBackClosableRoot } from "@/hooks/useBackToClose"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -31,6 +32,7 @@ function Drawer({
 }: DrawerPrimitive.Root.Props & {
   showSwipeHandle?: boolean
 }) {
+  const root = useBackClosableRoot<DrawerPrimitive.Root.Actions>({ open: props.open })
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0
   const contextValue = React.useMemo(
     () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
@@ -45,6 +47,7 @@ function Drawer({
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
         {...props}
+        {...root}
       />
     </DrawerContext.Provider>
   )

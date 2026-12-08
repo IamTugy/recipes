@@ -31,6 +31,8 @@ export interface CookTogetherTask {
 
 export interface CookTogetherRoom {
   code: string
+  // Goes up by one with every saved change. Rooms saved before it existed read as 0.
+  revision?: number
   recipeId: string
   recipeTitle: string
   recipeTitleHe?: string
@@ -67,7 +69,8 @@ export interface CookTogetherProgress {
   taskEtaAt: Record<string, string>
 }
 
-export interface CookTogetherView extends Omit<CookTogetherRoom, 'tasks'> {
+export interface CookTogetherView extends Omit<CookTogetherRoom, 'tasks' | 'revision'> {
+  revision: number
   tasks: (CookTogetherTask & { estimatedMinutes: number })[]
   progress: CookTogetherProgress
   viewerId: string
