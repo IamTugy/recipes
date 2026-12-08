@@ -83,7 +83,15 @@
   --radius-3xl: 1.5rem;
   --radius-4xl: 2rem;
 
-  --spacing-safe-top: env(safe-area-inset-top, 0px);
+  /* Where content starts at the top: under the status bar, or under the app update banner when it shows
+     (AppUpdateBanner.tsx publishes --update-banner-height, which already includes the status bar). */
+  --spacing-safe-top: max(env(safe-area-inset-top, 0px), var(--update-banner-height, 0px));
+  /* The status bar alone: only for the update banner itself and full-screen layers drawn over it. */
+  --spacing-device-top: env(safe-area-inset-top, 0px);
+  /* A bar fixed at the top sits at top-update-banner with pt-status-bar: under the banner when it shows (the banner
+     already covers the status bar), otherwise at the very top with room for the status bar. */
+  --spacing-update-banner: var(--update-banner-height, 0px);
+  --spacing-status-bar: max(0px, env(safe-area-inset-top, 0px) - var(--update-banner-height, 0px));
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
   --spacing-safe-left: env(safe-area-inset-left, 0px);
   --spacing-safe-right: env(safe-area-inset-right, 0px);

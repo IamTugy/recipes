@@ -388,7 +388,7 @@ export default function CookDock({
       onClick={() => { if (!expanded) setExpandedState(true) }}
       // Cooking mode is always the dark set (docs/DESIGN.md §3): it reads from across the room and doesn't glare.
       className={`cook-dark print:hidden fixed inset-x-0 bottom-0 bg-bg text-ink transition-[height] duration-200 flex flex-col ${
-        expanded ? 'top-0 z-70 pt-safe-top pb-safe-bottom' : 'h-28 z-66 rounded-t-4xl pb-safe-bottom shadow-lg cursor-pointer'
+        expanded ? 'top-0 z-70 pt-device-top pb-safe-bottom' : 'h-28 z-66 rounded-t-4xl pb-safe-bottom shadow-lg cursor-pointer'
       }`}
       dir={lang === 'he' ? 'rtl' : 'ltr'}
     >

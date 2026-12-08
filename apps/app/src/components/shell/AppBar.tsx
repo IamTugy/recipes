@@ -18,7 +18,7 @@ export function AppBar({ onOpenCookTogether, cookingTogether }: {
   const { lang } = useLanguage()
   const tx = t[lang]
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-bg/90 pt-safe-top backdrop-blur-md print:hidden">
+    <header className="fixed inset-x-0 top-update-banner z-50 bg-bg/90 pt-status-bar backdrop-blur-md print:hidden">
       <div className="flex h-14 items-center gap-2 ps-4 pe-2 tablet:ps-6 roomy:ps-6 roomy:pe-4">
         <Link
           to="/"
