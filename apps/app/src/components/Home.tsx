@@ -8,6 +8,7 @@ import { useAuth, useUser } from '@clerk/react'
 import { getHours } from 'date-fns'
 import { match, P } from 'ts-pattern'
 import { ThisWeek } from './kitchen/ThisWeek'
+import { TonightHero } from './kitchen/TonightHero'
 import type { Category, Difficulty } from '../types'
 import { useRecipes, useTrending } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
@@ -81,6 +82,8 @@ export default function Home() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const { user } = useUser()
   const firstName = user?.fullName?.split(' ')[0] ?? user?.username ?? ''
+  // One clock per visit, so the greeting and the day's pick don't change under the reader.
+  const [now] = useState(() => new Date())
 
   const hasOwnRecipes = !!userId && recipes.some(r => r.ownerId === userId)
 
@@ -306,12 +309,12 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-10 bg-bg px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24 print:hidden">
-      {/* Kitchen (docs/DESIGN.md §2): a greeting, then the week the family planned, then search and every recipe. */}
+      {/* Kitchen (docs/DESIGN.md §2): tonight's food first, then search, the week the family planned and every recipe. */}
       <header className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <p className="text-base text-ink/70">{tx.kitchenGreeting(partOfDay({ now: new Date() }), firstName)}</p>
-          <h1 className="font-display text-3xl leading-tight font-bold text-ink roomy:text-4xl">{tx.homeTitle}</h1>
-        </div>
+        <h1 className="sr-only">{tx.homeTitle}</h1>
+        {!hasActiveFilters && (
+          <TonightHero recipes={recipes} greeting={tx.kitchenGreeting(partOfDay({ now }), firstName)} now={now} />
+        )}
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
             <Search aria-hidden className="pointer-events-none absolute start-5 top-1/2 size-5 -translate-y-1/2 text-ink/50" />
