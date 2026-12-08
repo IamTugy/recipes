@@ -3,6 +3,7 @@ import { formatTime, scaleAmount } from '../utils/format'
 import { resizedImage } from './image'
 import { t, heUnit, canonicalUnit } from '../i18n'
 import type { Recipe, Lang } from '../types'
+import { cuisineName } from './cuisine'
 
 export interface PdfIngredientItem {
   amountText: string | null
@@ -49,7 +50,7 @@ function buildPdfRecipeData(recipe: Recipe, lang: Lang, multiplier: number, qrDa
   const tx = t[lang]
   const isRtl = lang === 'he'
   const title = isRtl ? (recipe.titleHe || recipe.title) : recipe.title
-  const tagParts = [recipe.cuisine, tx.categories[recipe.category]].filter((v): v is string => !!v)
+  const tagParts = [recipe.cuisine && cuisineName({ cuisine: recipe.cuisine, lang }), tx.categories[recipe.category]].filter((v): v is string => !!v)
 
   const ingredients: PdfIngredientGroup[] = recipe.ingredients.map(group => ({
     label: (isRtl ? (group.group || group.groupEn) : (group.groupEn || group.group)) || undefined,
