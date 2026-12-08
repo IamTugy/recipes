@@ -6,7 +6,6 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { LanguageProvider } from './context/LanguageContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { LocalizedClerkProvider } from './context/LocalizedClerkProvider'
-import { ToastProvider } from './context/ToastContext'
 import JobsWatcher from './components/JobsWatcher'
 import CookReminderBanner from './components/CookReminderBanner'
 import AppUpdateBanner from './components/AppUpdateBanner'
@@ -51,14 +50,14 @@ createRoot(document.getElementById('root')!).render(
 
 function AppChrome({ children }: { children: React.ReactNode }) {
   return (
-    <ToastProvider>
+    <>
       <JobsWatcher />
       <CookReminderBanner />
       <AppUpdateBanner />
       <NativeLinks />
       {children}
       <Toaster position="bottom-center" />
-    </ToastProvider>
+    </>
   )
 }
 
