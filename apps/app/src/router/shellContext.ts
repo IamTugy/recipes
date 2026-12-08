@@ -9,6 +9,7 @@ import type { useTimers } from '@/hooks/useTimers'
 export type Shell = {
   timers: ReturnType<typeof useTimers>['timers']
   addTimer: ReturnType<typeof useTimers>['addTimer']
+  toggleTimer: ReturnType<typeof useTimers>['toggleTimer']
   addToShoppingList: ReturnType<typeof useShoppingList>['addItems']
   shoppingList: ReturnType<typeof useShoppingList>
   cookSession: ReturnType<typeof useCookSession>

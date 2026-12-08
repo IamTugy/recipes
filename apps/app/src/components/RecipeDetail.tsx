@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePublishedHeight } from '@/hooks/usePublishedHeight'
+import { useShell } from '@/router/shellContext'
+import { StepTimerChip } from './timers/TimerParts'
 import { PortionPicker, presetLabels, presetMultipliers } from './PortionPicker'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -23,7 +26,7 @@ import { useNote } from '../hooks/useNote'
 import { useAccountGate } from '../hooks/useAccountGate'
 import { useTranslatedRecipe } from '../hooks/useTranslatedRecipe'
 import { useAuth } from '@clerk/react'
-import { formatSeconds, scaleAmount } from '../utils/format'
+import { scaleAmount } from '../utils/format'
 import { t, categoryEmoji, heUnit, canonicalUnit, difficultyColor } from '../i18n'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
@@ -65,6 +68,8 @@ function readSavedMultiplier(recipeId: string | undefined): number {
 const route = getRouteApi('/shell/recipes/$id')
 
 export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, cookSession, cookTogether }: RecipeDetailProps) {
+  const { toggleTimer } = useShell()
+  const startCookingRef = usePublishedHeight({ variable: '--floating-action-height' })
   const { id } = route.useParams()
   const navigate = useNavigate()
   const router = useRouter()
@@ -1517,6 +1522,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (recipe) cookSession.openWizard(recipe, multiplier, checkedSteps, checkedIngredients)
                 }}
                 disabled={cookSession.startingCook}
+                ref={startCookingRef}
                 className="relative flex h-16 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-wine-fill px-8 text-lg font-semibold text-on-wine shadow-lg transition-colors hover:bg-wine/90 disabled:cursor-not-allowed disabled:opacity-60 phone:fixed phone:inset-x-5 phone:bottom-above-bars phone:z-30 phone:mb-3 phone:w-auto tablet:w-auto roomy:w-auto"
               >
                 <ChefHat aria-hidden className="size-5" />
@@ -1851,40 +1857,22 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                                 )}
                                 {step.timerMinutes && !checked && (
                                   <div className="print:hidden mt-3" onClick={e => e.stopPropagation()}>
-                                    {existingTimer ? (
-                                      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                                        existingTimer.done
-                                          ? 'text-herb border-herb/30 bg-herb/10'
-                                          : existingTimer.running
-                                            ? 'text-wine border-wine/30 bg-wine/10'
-                                            : 'text-ink/50 border-tint/20 bg-tint/5'
-                                      }`}>
-                                        <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        {existingTimer.done ? tx.timerDone : formatSeconds(existingTimer.remainingSeconds)}
-                                      </div>
-                                    ) : (
-                                      <button type="button"
-                                        onClick={() => {
-                                          // The timer label is a plain string needed synchronously on click - it
-                                          // uses whatever's already available (no live-translate wait) since it's
-                                          // a secondary, transient bit of UI, not the main reading content.
-                                          const label = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
-                                          startTimer(
-                                            `${stepNum}: ${label.length > 40 ? label.slice(0, 40) + '…' : label}`,
-                                            step.timerMinutes!,
-                                            gi, si
-                                          )
-                                        }}
-                                        className="btn-ghost text-xs flex items-center gap-1.5"
-                                      >
-                                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        {tx.startTimer(step.timerMinutes)}
-                                      </button>
-                                    )}
+                                    <StepTimerChip
+                                      timer={existingTimer}
+                                      minutes={step.timerMinutes}
+                                      onToggle={toggleTimer}
+                                      onStart={() => {
+                                        // The timer label is a plain string needed synchronously on click - it
+                                        // uses whatever's already available (no live-translate wait) since it's
+                                        // a secondary, transient bit of UI, not the main reading content.
+                                        const label = lang === 'he' ? step.instruction : (step.instructionEn ?? step.instruction)
+                                        startTimer(
+                                          `${tx.ctStepN(stepNum)}: ${label.length > 40 ? label.slice(0, 40) + '…' : label}`,
+                                          step.timerMinutes!,
+                                          gi, si
+                                        )
+                                      }}
+                                    />
                                   </div>
                                 )}
                               </div>
