@@ -135,6 +135,8 @@ export const t = {
     nextTimer: "טיימר הבא",
     activeTimers: "טיימרים פעילים",
     currentCookTime: "זמן בישול נוכחי:",
+    openCooking: "פתיחת הבישול במסך מלא",
+    cookingPausedShort: "הבישול מושהה",
     difficulty: { easy: 'קל', medium: 'בינוני', hard: 'מאתגר' } as Record<Difficulty, string>,
     kosherType: { meat: 'בשרי', dairy: 'חלבי', parve: 'פרווה' } as Record<KosherType, string>,
     categories: {
@@ -780,6 +782,8 @@ export const t = {
     nextTimer: "Next timer",
     activeTimers: "Active timers",
     currentCookTime: "Current cook time:",
+    openCooking: "Open cooking full screen",
+    cookingPausedShort: "Cooking paused",
     difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as Record<Difficulty, string>,
     kosherType: { meat: 'Meat', dairy: 'Dairy', parve: 'Parve' } as Record<KosherType, string>,
     categories: {

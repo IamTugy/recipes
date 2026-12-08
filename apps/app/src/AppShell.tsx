@@ -228,7 +228,7 @@ export function AppShell() {
         {/* Nothing floating over the screen may hide its last lines: scrolling to the end clears them. */}
         <div aria-hidden className="h-floating-room phone:h-floating-room-phone print:hidden" />
       </div>
-      {!(cookSession.cookSessionActive && cookSession.flatSteps.length > 0) && <TabBar />}
+      <TabBar />
       <AnimatePresence>
         {timers.length > 0 && (
           <TimerPanel
@@ -241,11 +241,14 @@ export function AppShell() {
         )}
       </AnimatePresence>
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
-        <div aria-hidden="true" className="h-28 pb-safe-bottom" />
+        <div aria-hidden="true" className="h-24" />
       )}
       {cookSession.cookSessionActive && cookSession.flatSteps.length > 0 && (
         <CookDock
           lang={lang}
+          recipeTitle={lang === 'he' ? (cookSession.recipe?.titleHe ?? cookSession.recipe?.title ?? '') : (cookSession.recipe?.title ?? '')}
+          recipeImage={cookSession.recipe?.image || undefined}
+          stepLabel={cookSession.wizardStepLabel}
           ingredients={cookSession.recipe?.ingredients ?? []}
           checkedIngredients={cookSession.checkedIngredients}
           onToggleIngredient={cookSession.toggleIngredient}
