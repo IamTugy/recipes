@@ -7,6 +7,8 @@ export async function translateText(
   if (!trimmed) return ''
   try {
     const token = await getToken()
+    // Translation is an account feature: a guest reads the recipe in the language it was written in.
+    if (!token) return ''
     const res = await fetch('/api/translations', {
       method: 'POST',
       headers: {
