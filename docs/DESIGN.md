@@ -15,17 +15,47 @@ laptop on Thursday night planning the week and the Friday dinner. Hebrew first; 
 | Shopping list | Grouped by aisle, merged amounts, shared | Its own tab, not an icon: grouped by aisle in Hebrew and English, check with a thumb swipe, merged amounts, sent to WhatsApp as plain text |
 | Sharing | Link with a preview card | A link that opens in the app on Android, and "cook together" to follow one cook session on two phones |
 
-**Identity: the enamel pot.** The blue-rimmed white enamel pot is in every Israeli kitchen. The palette is its cobalt
-rim and white glaze, with saffron and tomato from the market for the two things that must catch the eye: what is
-cooking now, and what is wrong. Titles are set in Karantina, a condensed Hebrew and Latin display face that reads like
-a hand-painted market sign. Everything else is calm.
+**Identity: the table set for Friday.** The food is the colour. Photos run full-bleed and big; around them the page
+is white (a warm charcoal at night) and quiet, like a good cookbook. Titles are set in Frank Ruhl Libre, the Hebrew
+book serif, at normal width, so a recipe's name reads like the heading of a printed page; everything else is
+Assistant, a calm Hebrew sans drawn for screens. One colour speaks: pomegranate wine marks the next action. Saffron
+only means "cooking now". Everything else is ink on white.
+
+### Choosing this direction (2026-12-08)
+
+The enamel-pot direction (cobalt fill, Karantina) shipped in 1.3.0 and the owner rejected it: a flat blue page with a
+huge empty middle, a squashed display face, and a form on a sheet; it read as unfinished. Three new directions were
+drawn as real Hebrew screens (sign-in, home, recipe, cooking mode) in `docs/design/directions/index.html`
+(`?d=a|b|c&s=signin|home|recipe|cook&t=light|dark`) and checked on an Android phone screen.
+
+| Direction | Screens (light) |
+|---|---|
+| A, Za'atar: herb green on cool paper, IBM Plex Sans Hebrew only, Material 3 bones | <img src="https://raw.githubusercontent.com/IamTugy/recipes/design-shots/22-directions/row-a-light.png" width="560"> |
+| **B, Shulchan (chosen):** white page, pomegranate wine, Frank Ruhl Libre over Assistant, full-bleed photos | <img src="https://raw.githubusercontent.com/IamTugy/recipes/design-shots/22-directions/row-b-light.png" width="560"> |
+| C, Tile: turquoise and yolk, Fredoka over Rubik, food on rounded tiles | <img src="https://raw.githubusercontent.com/IamTugy/recipes/design-shots/22-directions/row-c-light.png" width="560"> |
+| Dark: A, B, C home, then B recipe | <img src="https://raw.githubusercontent.com/IamTugy/recipes/design-shots/22-directions/row-dark.png" width="560"> |
+
+Against the best cooking apps now (NYT Cooking, Samsung Food, Mob, Crouton, Paprika):
+
+- **A** is the most Android-native and very readable, but it looks like any calm Material app (a meditation app, a
+  bank). Nothing in it says food, and the photos sit small inside cards.
+- **B** is the one that looks made for this cookbook. Big photos lead every screen (a "what's for dinner" photo opens
+  Home, the recipe opens on its photo), and the serif title gives the crafted cookbook feel the owner asked for.
+  Risks: a serif can look formal, and the full-bleed hero pushes the catalogue lower. Answers: the serif is for
+  titles only, at normal width and sizes the eye reads easily; Home shows the next recipes right under the hero.
+- **C** is friendly but reads like a delivery or kids' app; the rounded face is too soft for steps you read at a
+  distance, and tiles inside tiles add chrome around every photo.
+
+Picked **B**, with two fixes taken from the review: saffron (from A) instead of pomegranate for "cooking now", so a
+running timer never looks like an error, and medium radii (14px photos, 20px cards) so it doesn't turn into a flat
+broadsheet.
 
 ### Principles
 
 1. **Readable from two arm-lengths.** Body text never below `text-sm`; cooking mode starts at `text-3xl`. Contrast
    meets WCAG AA in both themes; cooking mode meets AAA.
-2. **One loud thing per screen.** Cobalt marks the next action. Saffron only means "cooking now" (the live step, a
-   running timer, the cook in progress). Tomato only means danger or "meat".
+2. **One loud thing per screen.** Wine marks the next action. Saffron only means "cooking now" (the live step, a
+   running timer, the cook in progress). Tomato only means danger or "meat". Photos carry the rest of the colour.
 3. **Under the thumb.** Navigation and the main action sit at the bottom on a phone. Touch targets at least 44px
    (`h-11`), primary buttons `h-14`. Sheets rise from the bottom; nothing important hides behind a top-corner icon.
 4. **Mirror-safe.** Logical properties only (`ms-`/`me-`/`ps-`/`pe-`, `start-`/`end-`, `text-start`). Direction icons
@@ -75,20 +105,22 @@ Five places, the same on every device. On a phone they are a bottom bar; on a ta
 
 Each token is one set of RGB channels per theme (`--bg: 245 246 242` in `:root` for light, in
 `[data-theme="dark"]` for dark; `@media print` forces light). `@theme inline` turns them into the `bg-`, `text-`,
-`border-` colours. Outside Tailwind (an SVG stroke, a third-party theme), use `rgb(var(--cobalt))`. Use opacity
-modifiers (`text-ink/60`, `bg-cobalt/15`) for quieter steps instead of new colours.
+`border-` colours. Outside Tailwind (an SVG stroke, a third-party theme), use `rgb(var(--wine))`. Use opacity
+modifiers (`text-ink/60`, `bg-wine/15`) for quieter steps instead of new colours.
 
 | Token | Role | Light | Dark |
 |---|---|---|---|
-| `bg` | App background, the enamel glaze | `rgb(245 246 242)` | `rgb(12 18 34)` |
-| `surface` | Raised areas: rail, sheets, chips, segmented controls | `rgb(233 236 230)` | `rgb(21 29 50)` |
-| `card` | Cards, inputs, buttons on `bg` | `rgb(255 255 255)` | `rgb(27 37 62)` |
-| `ink` | Text and icons | `rgb(21 32 58)` | `rgb(236 240 247)` |
-| `cobalt` | The accent: primary actions, focus, links, the active tab | `rgb(39 71 214)` | `rgb(138 163 255)` |
-| `saffron` | Cooking now: live step, running timers, the cook in progress | `rgb(245 179 1)` | `rgb(255 200 61)` |
-| `tomato` | Danger, errors, "meat" | `rgb(201 58 34)` | `rgb(255 122 99)` |
-| `herb` | Success, done, "parve" | `rgb(30 122 69)` | `rgb(87 214 140)` |
-| `tint` | Hairlines and overlays (`border-tint/10`, `bg-tint/5`) | `rgb(21 32 58)` | `rgb(255 255 255)` |
+| `bg` | App background, the page | `rgb(255 255 255)` | `rgb(20 18 16)` |
+| `surface` | Quiet areas: chips, segmented controls, the continue-cooking card, the bottom bar at night | `rgb(244 242 239)` | `rgb(33 30 27)` |
+| `card` | Sheets, inputs, menus | `rgb(255 255 255)` | `rgb(33 30 27)` |
+| `ink` | Text and icons | `rgb(31 27 24)` | `rgb(242 238 233)` |
+| `wine` | The accent: primary actions, focus, links, the active tab | `rgb(142 28 54)` | `rgb(229 138 158)` |
+| `saffron` | Cooking now: live step, running timers, the cook in progress | `rgb(224 162 30)` | `rgb(242 184 62)` |
+| `tomato` | Danger, errors, "meat" | `rgb(196 52 30)` | `rgb(255 128 104)` |
+| `herb` | Success, done, "parve" | `rgb(36 118 72)` | `rgb(110 205 150)` |
+| `tint` | Hairlines and overlays (`border-tint/10`, `bg-tint/5`) | `rgb(31 27 24)` | `rgb(255 255 255)` |
+
+`on-wine` and `on-saffron` are the text colours on those fills.
 
 Text steps: `text-ink` (primary), `text-ink/70` (secondary), `text-ink/50` (hints, never for anything you must read).
 Saffron is a fill, not a text colour: put `text-ink` on it in light and dark (`text-on-saffron`). Cooking mode uses the
@@ -98,26 +130,28 @@ dark set whatever the theme, for glare and distance.
 
 Two families, self-hosted (the Android app and a slow kitchen connection never wait on a font server):
 
-- **Karantina** (`font-display`), 400 and 700: screen titles, recipe titles, cooking-mode step numbers, big numbers.
-  A condensed Hebrew and Latin display face with the feel of a market sign. Only at `text-3xl` and up; never for
-  body, buttons or anything under 30px.
-- **Rubik** (`font-sans`), variable 300 to 900: everything else. Drawn for Hebrew and Latin together, so a Hebrew
-  title and an English ingredient sit at the same height in one line. `tabular-nums` for timers and amounts.
+- **Frank Ruhl Libre** (`font-display`), 500, 700 and 900: screen titles, recipe titles, the Home hero, cooking-mode
+  steps. The classic Hebrew book serif, at normal width: it reads like a cookbook heading, never squashed. Only at
+  `text-2xl` and up; never for buttons, labels or lists.
+- **Assistant** (`font-sans`), variable 200 to 800: everything else. A calm Hebrew sans drawn for screens, with Latin
+  at the same height, so a Hebrew title and an English ingredient sit together in one line. `tabular-nums` for
+  timers and amounts.
 
 Scale (Tailwind's, which is the token set; never `text-[13px]`):
 
 | Step | Family | Use |
 |---|---|---|
-| `text-xs` | Rubik 500 | Badges, counters |
-| `text-sm` | Rubik 400/500 | Labels, meta, secondary text, tab labels |
-| `text-base` | Rubik 400 | Body, inputs, buttons |
-| `text-lg` | Rubik 400 | Ingredient and step lists |
-| `text-xl`, `text-2xl` | Rubik 600 | Section and card titles |
-| `text-4xl`, `text-5xl` | Karantina 700 | Screen titles (`text-4xl`), recipe title (`text-5xl` phone, `text-6xl` tablet) |
-| `text-3xl` to `text-5xl` | Rubik 500 | Cooking mode: the current step |
-| `text-6xl` and up | Karantina 700 | Cooking mode step number, timers |
+| `text-xs` | Assistant 600 | Badges, counters |
+| `text-sm` | Assistant 400/600 | Labels, meta, secondary text, tab labels |
+| `text-base` | Assistant 400 | Body, inputs, buttons (600) |
+| `text-lg` | Assistant 400 | Ingredient and step lists |
+| `text-xl` | Assistant 700 | Section titles, card titles |
+| `text-2xl`, `text-3xl` | Frank Ruhl Libre 700 | Screen titles (`text-3xl`), the Home hero recipe |
+| `text-4xl` | Frank Ruhl Libre 900 | Recipe title (`text-4xl` phone, `text-5xl` tablet) |
+| `text-3xl` | Frank Ruhl Libre 500 | Cooking mode: the current step |
+| `text-5xl` and up | Assistant 600 | Cooking mode timers |
 
-Line height: `leading-relaxed` for steps and descriptions, `leading-none` for display titles (Karantina is tall).
+Line height: `leading-relaxed` for steps and descriptions, `leading-tight` for display titles.
 
 ## 5. Space, radius, elevation, motion
 
@@ -125,9 +159,9 @@ Line height: `leading-relaxed` for steps and descriptions, `leading-none` for di
   `gap-4` (default), `gap-10` (sections). Sections breathe; cards do not nest in cards.
 - **Safe areas:** edge-to-edge on Android. `pt-safe-top` under the status bar, `pb-safe-bottom` above the gesture bar,
   `pl-safe-left` / `pr-safe-right` in landscape.
-- **Radius by size:** `rounded-full` chips, badges, the tab pill and round buttons; `rounded-2xl` inputs and buttons;
-  `rounded-3xl` photos and cards; `rounded-t-4xl` sheets. Bigger things get bigger radii.
-- **Elevation:** flat. Photos carry the colour; cards are `bg-card` on `bg` with no border. Only floating layers
+- **Radius by size:** `rounded-full` chips, badges, buttons and round buttons; `rounded-xl` inputs; `rounded-2xl`
+  photos (14 to 16px); `rounded-3xl` cards; `rounded-t-3xl` sheets. Full-bleed photos (Home hero, recipe) have none.
+- **Elevation:** flat. Photos carry the colour; lists are rows on `bg` with hairlines, quiet blocks are `bg-surface`. Only floating layers
   (sheets, the bottom bar, toasts) get `shadow-lg`.
 - **Motion:** `motion-safe:` only. 150 to 200ms for state a person caused (open, check, next step). Sheets slide up;
   pushed screens slide in from the end side. The one orchestrated moment is entering cooking mode. No looping
