@@ -106,7 +106,7 @@ describe('ShareController', () => {
     await controller.shareRecipe('6a75d719acabc64c19daa913', undefined, res as any)
 
     const html = res.send.mock.calls[0][0] as string
-    expect(html).toContain('og:image" content="https://assets.tugy.dev/a-quick-date-and-honey-cake.jpg"')
+    expect(html).toContain('og:image" content="https://recipes.tugy.dev/favicon.png"')
   })
 
   it('percent-encodes non-ASCII characters in the image URL', async () => {
@@ -186,7 +186,7 @@ describe('ShareController', () => {
   })
 
   describe('shareImage', () => {
-    const FALLBACK_IMAGE = 'https://assets.tugy.dev/a-quick-date-and-honey-cake.jpg'
+    const FALLBACK_IMAGE = 'https://recipes.tugy.dev/favicon.png'
 
     it('serves the resized image bytes with a long-lived cache header', async () => {
       const buffer = Buffer.from('fake-jpeg-bytes')
