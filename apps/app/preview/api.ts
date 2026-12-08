@@ -14,6 +14,19 @@ const writes: Route[] = [
   { pattern: /^\/cook-sessions\/([^/]+)$/, reply: () => ({ sessionId: 'preview-session' }) },
 ]
 
+// What the preview person and their friends cooked lately.
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+const cook = (userId: string, name: string, h: number) => ({ userId, name, imageUrl: null, isMe: userId === 'user_preview', cookedAt: hoursAgo(h) })
+const previewFriendsCooking = () => ({
+  hasFriends: true,
+  items: [
+    { recipe: recipe('shakshuka'), cooks: [cook('user_preview', 'Noa Cohen', 20), cook('user_omer', 'Omer Katz', 30)] },
+    { recipe: recipe('challah'), cooks: [cook('user_yael', 'Yael Ben-David', 50)] },
+    { recipe: recipe('lentil-soup'), cooks: [cook('user_preview', 'Noa Cohen', 72)] },
+    { recipe: recipe('malabi'), cooks: [cook('user_omer', 'Omer Katz', 90), cook('user_yael', 'Yael Ben-David', 100), cook('user_dana', 'Dana Levi', 120)] },
+  ].filter(item => item.recipe),
+})
+
 // How the preview person stands with the people in the fixtures.
 const previewFriendStatus: Record<string, string> = { user_dana: 'incoming', user_omer: 'friends', user_yael: 'friends', user_noam: 'requested' }
 
@@ -38,6 +51,7 @@ const reads: Route[] = [
   { pattern: /^\/meal-plan\/?$/, reply: () => previewMealPlan() },
   { pattern: /^\/recipes\/?$/, reply: () => previewRecipes.filter(r => r.publishedRevision != null) },
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
+  { pattern: /^\/recipes\/friends-cooking$/, reply: () => previewFriendsCooking() },
   { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
   { pattern: /^\/recipes\/(submissions|pending|disputes)$/, reply: () => [] },
   {
@@ -135,7 +149,7 @@ const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunctio
 }
 
 // As the real API: without a token only the published cookbook can be read (the app's guest mode).
-const guestReadable = [/^\/recipes\/?$/, /^\/recipes\/trending$/, /^\/recipes\/(?!mine$|pending$|following$|submissions$|disputes$)[^/]+$/]
+const guestReadable = [/^\/recipes\/?$/, /^\/recipes\/trending$/, /^\/recipes\/(?!mine$|pending$|following$|friends-cooking$|submissions$|disputes$)[^/]+$/]
 
 const api: Connect.NextHandleFunction = (req, res) => {
   const path = new URL(req.url ?? '/', 'http://preview').pathname

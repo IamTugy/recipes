@@ -25,11 +25,13 @@ describe('RecipesController', () => {
   const usersService = { namesByIds: jest.fn().mockResolvedValue({}), profilesByIds: jest.fn().mockResolvedValue({}) }
   const followsService = { followerCount: jest.fn().mockResolvedValue(0), isFollowing: jest.fn().mockResolvedValue(false), followingIds: jest.fn().mockResolvedValue([]) }
   const reportsService = { create: jest.fn(), listAll: jest.fn(), resolve: jest.fn() }
+  const friendsService = { friendIds: jest.fn().mockResolvedValue([]) }
+  const cookLog = { recentByUsers: jest.fn().mockResolvedValue([]) }
 
   function makeController(ownerUserId = 'admin_1') {
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
     const config = { get: jest.fn().mockReturnValue(ownerUserId) }
-    return new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    return new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
   }
 
   beforeEach(() => jest.clearAllMocks())
@@ -52,7 +54,7 @@ describe('RecipesController', () => {
     it('GET /recipes/:id reads only a published recipe, without logging a view', async () => {
       recipesService.findById.mockResolvedValue(full)
       const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
-      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any)
+      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
       await expect(controller.findOne('r1', {} as any)).resolves.toEqual(guestView)
       expect(recipesService.findByIdForUser).not.toHaveBeenCalled()
       expect(activityLog.record).not.toHaveBeenCalled()
@@ -66,7 +68,7 @@ describe('RecipesController', () => {
     it('GET /recipes/trending answers the guest view', async () => {
       const activityLog = { record: jest.fn(), trendingIds: jest.fn().mockResolvedValue(['r1']) }
       recipesService.findById.mockResolvedValue(full)
-      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any)
+      const controller = new RecipesController(recipesService as any, activityLog as any, { get: jest.fn() } as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
       await expect(controller.trending({} as any)).resolves.toEqual([guestView])
     })
   })
@@ -100,7 +102,7 @@ describe('RecipesController', () => {
     recipesService.findByIdForUser.mockResolvedValue({ slug: 'a', status: 'draft' })
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
     const config = { get: jest.fn().mockReturnValue('admin_1') }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     await controller.findOne('a', { userId: 'user_1' } as any)
 
@@ -119,7 +121,7 @@ describe('RecipesController', () => {
     recipesService.findById.mockImplementation((slug: string) =>
       slug === 'gone' ? Promise.resolve(null) : Promise.resolve({ slug }),
     )
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     const result = await controller.trending({ userId: 'user_1' } as any)
 
@@ -145,7 +147,7 @@ describe('RecipesController', () => {
   it('POST /recipes/:id/report creates a report and logs the action', async () => {
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
     const config = { get: jest.fn().mockReturnValue('admin_1') }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
     const result = await controller.report('a', { reason: 'spam', message: 'looks fake' }, { userId: 'user_1' } as any)
     expect(reportsService.create).toHaveBeenCalledWith('a', 'user_1', 'spam', 'looks fake')
     expect(activityLog.record).toHaveBeenCalledWith('user_1', 'a', 'recipe_reported', { reason: 'spam' })
@@ -267,7 +269,7 @@ describe('RecipesController', () => {
     recipesService.disputeDuplicate.mockResolvedValue(disputed)
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
     const config = { get: jest.fn().mockReturnValue('admin_1') }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     const result = await controller.disputeDuplicate('a', { message: 'not a duplicate' }, { userId: 'user_1' } as any)
 
@@ -280,7 +282,7 @@ describe('RecipesController', () => {
     recipesService.listDuplicateDisputes.mockResolvedValue([{ toObject: () => ({ slug: 'a' }) }])
     const config = { get: jest.fn().mockReturnValue('owner_1') }
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     const result = await controller.listDuplicateDisputes({ userId: 'owner_1' } as any)
 
@@ -290,7 +292,7 @@ describe('RecipesController', () => {
   it('GET /recipes/disputes throws ForbiddenException for a non-owner', async () => {
     const config = { get: jest.fn().mockReturnValue('owner_1') }
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     await expect(controller.listDuplicateDisputes({ userId: 'user_1' } as any)).rejects.toThrow(ForbiddenException)
   })
@@ -300,7 +302,7 @@ describe('RecipesController', () => {
     recipesService.resolveDuplicateDispute.mockResolvedValue(resolved)
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
     const config = { get: jest.fn().mockReturnValue('owner_1') }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     const result = await controller.resolveDuplicateDispute('a', { approve: true }, { userId: 'owner_1' } as any)
 
@@ -312,8 +314,31 @@ describe('RecipesController', () => {
   it('POST /recipes/:id/dispute-duplicate/resolve throws ForbiddenException for a non-owner', async () => {
     const config = { get: jest.fn().mockReturnValue('owner_1') }
     const activityLog = { record: jest.fn(), trendingIds: jest.fn() }
-    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any)
+    const controller = new RecipesController(recipesService as any, activityLog as any, config as any, usersService as any, followsService as any, reportsService as any, friendsService as any, cookLog as any)
 
     await expect(controller.resolveDuplicateDispute('a', { approve: false }, { userId: 'user_1' } as any)).rejects.toThrow(ForbiddenException)
+  })
+
+  describe('GET /recipes/friends-cooking', () => {
+    it('lists what the viewer and their friends cooked, the viewer first, skipping recipes that are not published', async () => {
+      friendsService.friendIds.mockResolvedValueOnce(['dana'])
+      const cookedAt = new Date('2026-12-07T18:00:00Z')
+      cookLog.recentByUsers.mockResolvedValueOnce([
+        { recipeId: 'shakshuka', cooks: [{ userId: 'dana', cookedAt }, { userId: 'me', cookedAt }] },
+        { recipeId: 'secret-draft', cooks: [{ userId: 'dana', cookedAt }] },
+      ])
+      recipesService.findById.mockImplementation(async (id: string) => (id === 'shakshuka' ? { id } : null))
+      usersService.profilesByIds.mockResolvedValueOnce({ dana: { name: 'Dana' }, me: { name: 'Me' } })
+      const result = await makeController().friendsCooking({ userId: 'me' } as any)
+      expect(cookLog.recentByUsers).toHaveBeenCalledWith({ userIds: ['me', 'dana'] })
+      expect(result.hasFriends).toBe(true)
+      expect(result.items).toHaveLength(1)
+      expect(result.items[0].cooks.map(c => [c.userId, c.isMe, c.name])).toEqual([['me', true, 'Me'], ['dana', false, 'Dana']])
+    })
+
+    it('says when the viewer has no friends yet', async () => {
+      const result = await makeController().friendsCooking({ userId: 'me' } as any)
+      expect(result).toEqual({ hasFriends: false, items: [] })
+    })
   })
 })
