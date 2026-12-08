@@ -1,12 +1,14 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { useBackClosableRoot } from "@/hooks/useBackToClose"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  const root = useBackClosableRoot<SheetPrimitive.Root.Actions>({ open: props.open })
+  return <SheetPrimitive.Root data-slot="sheet" {...props} {...root} />
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {

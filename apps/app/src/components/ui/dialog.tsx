@@ -2,12 +2,14 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { useBackClosableRoot } from "@/hooks/useBackToClose"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const root = useBackClosableRoot<DialogPrimitive.Root.Actions>({ open: props.open })
+  return <DialogPrimitive.Root data-slot="dialog" {...props} {...root} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

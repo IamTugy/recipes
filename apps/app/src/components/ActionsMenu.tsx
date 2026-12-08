@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Drawer } from '@base-ui/react/drawer'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -30,6 +31,7 @@ export default function ActionsMenu({ items, triggerLabel, lang, triggerClassNam
   const [isMobileMenu, setIsMobileMenu] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches)
 
   useFocusTrap(menuRef, open && !isMobileMenu)
+  useBackToClose({ open, onClose: () => setOpen(false) })
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)')

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { Popover } from '@base-ui/react/popover'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Lightbulb, Pause, PictureInPicture2, Play, Square, Timer as TimerIcon } from 'lucide-react'
 import type { IngredientGroup, TimerState } from '../types'
@@ -190,6 +191,8 @@ export default function CookDock({
     if (startExpanded) onExpandConsumed?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount only, matching the lazy useState initializer it replaces; startExpanded/onExpandConsumed are read once at mount, not re-evaluated on later prop changes
   }, [])
+  // Back from full-screen cooking shrinks it to the bar; the cooking goes on.
+  useBackToClose({ open: expanded, onClose: () => setExpanded(false) })
   function setExpandedState(next: boolean) {
     setExpanded(next)
     if (next) onExpand()

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
+import { useBackClosableRoot } from '@/hooks/useBackToClose'
 
 interface ModalProps {
   open: boolean
@@ -10,8 +11,9 @@ interface ModalProps {
 }
 
 export default function Modal({ open, onOpenChange, panelClassName, zIndexClassName = 'z-50', children }: ModalProps) {
+  const root = useBackClosableRoot<Dialog.Root.Actions>({ open })
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={onOpenChange} {...root}>
       <Dialog.Portal>
         <Dialog.Backdrop
           className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 ${zIndexClassName}`}
