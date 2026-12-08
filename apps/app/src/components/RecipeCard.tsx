@@ -23,8 +23,9 @@ interface RecipeCardProps {
   version?: 'draft'
 }
 
+// 36px to the eye, 44px to the finger (the ::after ring).
 const photoButton =
-  'flex size-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-wine'
+  'relative flex size-9 items-center after:absolute after:-inset-1 after:content-[\'\'] justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-wine'
 
 // A recipe in a grid: the photo carries it, the title under it, then time, difficulty and rating. The
 // description shows once a card is wide enough to read it (tablet and up).
@@ -83,7 +84,7 @@ export default function RecipeCard({
             aria-label={isFavorite ? tx.removeFromFavorites : tx.addToFavorites}
             aria-pressed={isFavorite}
           >
-            <Heart aria-hidden className="size-5" fill={isFavorite ? 'currentColor' : 'none'} />
+            <Heart aria-hidden className="size-4" fill={isFavorite ? 'currentColor' : 'none'} />
           </button>
         </div>
       </div>

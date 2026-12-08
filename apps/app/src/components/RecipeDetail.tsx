@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePublishedHeight } from '@/hooks/usePublishedHeight'
 import { useShell } from '@/router/shellContext'
 import { StepTimerChip } from './timers/TimerParts'
+import { PortionPicker, presetLabels, presetMultipliers } from './PortionPicker'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import LinkedIngredientName from './LinkedIngredientName'
@@ -54,9 +55,8 @@ interface RecipeDetailProps {
 
 // Round glass buttons over the hero photo, readable on any picture.
 const heroButton =
-  'flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-wine'
+  'flex size-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-wine'
 
-const presetMultipliers = [0.5, 1, 1.5, 2, 3, 4]
 
 function readSavedMultiplier(recipeId: string | undefined): number {
   try {
@@ -64,7 +64,6 @@ function readSavedMultiplier(recipeId: string | undefined): number {
     return n > 0 && isFinite(n) ? n : 1
   } catch { return 1 }
 }
-const presetLabels: Record<number, string> = { 0.5: '½x', 1: '1x', 1.5: '1.5x', 2: '2x', 3: '3x', 4: '4x' }
 
 const route = getRouteApi('/shell/recipes/$id')
 
@@ -1095,7 +1094,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               aria-pressed={favoriteSlugs.has(recipe.id)}
               className={`${heroButton} ${favoriteSlugs.has(recipe.id) ? 'bg-tomato text-white hover:bg-tomato' : ''}`}
             >
-              <Heart aria-hidden className="size-5" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
+              <Heart aria-hidden className="size-4" fill={favoriteSlugs.has(recipe.id) ? 'currentColor' : 'none'} />
             </button>
           )}
 
@@ -1641,44 +1640,16 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         {/* Portion control */}
         <div className="print:hidden mb-6 flex flex-col gap-3">
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-baseline justify-between gap-3">
             <span className="text-base font-medium text-ink">{tx.portions}</span>
-            <div className="flex flex-wrap gap-1 rounded-full bg-card p-1 shadow-sm">
-              {presetMultipliers.map(m => (
-                <button type="button"
-                  key={m}
-                  onClick={() => handlePresetClick(m)}
-                  aria-pressed={multiplier === m && !customInput}
-                  className={`h-10 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors ${
-                    multiplier === m && !customInput
-                      ? 'bg-ink text-bg'
-                      : 'text-ink/70 hover:bg-tint/5 hover:text-ink'
-                  }`}
-                >
-                  {presetLabels[m]}
-                </button>
-              ))}
-              {/* Custom portion input */}
-              <div className="flex h-10 items-center rounded-full bg-tint/5 px-2">
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={customInput}
-                  onChange={e => handleCustomInput(e.target.value)}
-                  placeholder={tx.qty}
-                  aria-label={tx.customNumberOfServings}
-                  className="w-12 bg-transparent text-ink text-sm text-center outline-hidden placeholder:text-ink/50"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-            {multiplier !== 1 && (
-              <span className="text-wine text-sm ms-auto">
-                {scaledServings} {tx.servings2}
-              </span>
-            )}
+            <span className={multiplier !== 1 ? 'text-sm text-wine' : 'text-sm text-ink/60'}>{tx.servingsCount2(scaledServings)}</span>
           </div>
+          <PortionPicker
+            multiplier={multiplier}
+            customInput={customInput}
+            onPreset={handlePresetClick}
+            onCustom={handleCustomInput}
+          />
         </div>
 
         {multiplier !== 1 && (
