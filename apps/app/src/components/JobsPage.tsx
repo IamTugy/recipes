@@ -4,6 +4,19 @@ import { useJobs } from '../hooks/useJobs'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from '../i18n'
 import type { Job } from '../types'
+import { z } from 'zod'
+
+// A failed AI call stores the service's reply as is: `{"error":{"code":503,"message":"This model is currently…"}}`.
+const serviceError = z.object({ error: z.object({ message: z.string() }) })
+
+function readableError(error: string): string {
+  try {
+    const parsed = serviceError.safeParse(JSON.parse(error))
+    return parsed.success ? parsed.data.error.message : error
+  } catch {
+    return error
+  }
+}
 
 const STATUS_LABEL_KEY: Record<Job['status'], 'jobStatusQueued' | 'jobStatusRunning' | 'jobStatusDone' | 'jobStatusFailed'> = {
   queued: 'jobStatusQueued',
@@ -25,7 +38,7 @@ export default function JobsPage() {
   const { jobs, loading } = useJobs()
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto min-w-0">
       {loading ? (
         <p className="text-ink/30 text-sm">{tx.loading}</p>
       ) : jobs.length === 0 ? (
@@ -33,9 +46,9 @@ export default function JobsPage() {
       ) : (
         <div className="space-y-3">
           {jobs.map(job => (
-            <div key={job.id} className="card p-4">
+            <div key={job.id} className="card p-4 min-w-0">
               <div className="flex items-center justify-between gap-3 mb-1">
-                <p className="text-sm text-ink/80 truncate">{job.label ?? job.type}</p>
+                <p dir="auto" className="min-w-0 text-sm text-ink/80 wrap-anywhere">{job.label ?? job.type}</p>
                 <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_CLASS[job.status]}`}>
                   {tx[STATUS_LABEL_KEY[job.status]]}
                 </span>
@@ -56,7 +69,7 @@ export default function JobsPage() {
                   </Link>
                 ))}
               {job.status === 'failed' && job.error && (
-                <p className="text-xs text-red-400/80">{job.error}</p>
+                <p dir="auto" className="text-xs text-red-400/80 wrap-anywhere">{readableError(job.error)}</p>
               )}
             </div>
           ))}
