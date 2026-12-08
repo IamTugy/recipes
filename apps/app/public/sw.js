@@ -2,7 +2,7 @@
 // recipe data + photos the user has actually looked at, so recipes stay
 // readable without a connection. Bump the cache names below whenever the
 // caching strategy changes, to drop stale entries from returning users.
-const SHELL_CACHE = 'shell-v4'
+const SHELL_CACHE = 'shell-v5'
 const RUNTIME_CACHE = 'runtime-v2'
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/favicon.png']
 
@@ -14,14 +14,17 @@ self.addEventListener('install', event => {
   )
 })
 
+// Replacing an older worker (its caches are still here): reload the pages it served. An old worker can keep showing
+// an old build in a browser that seldom navigates (a phone's Chrome tab); the new page then loads the current site.
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key => key !== SHELL_CACHE && key !== RUNTIME_CACHE).map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  )
+  event.waitUntil((async () => {
+    const stale = (await caches.keys()).filter(key => key !== SHELL_CACHE && key !== RUNTIME_CACHE)
+    await Promise.all(stale.map(key => caches.delete(key)))
+    await self.clients.claim()
+    if (stale.length === 0) return
+    const windows = await self.clients.matchAll({ type: 'window' })
+    await Promise.all(windows.map(client => client.navigate(client.url).catch(() => undefined)))
+  })())
 })
 
 self.addEventListener('push', event => {
