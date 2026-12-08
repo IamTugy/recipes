@@ -119,8 +119,16 @@ const send = ({ res, status, body }: { res: Parameters<Connect.NextHandleFunctio
   res.end(JSON.stringify(body))
 }
 
+// As the real API: without a token only the published cookbook can be read (the app's guest mode).
+const guestReadable = [/^\/recipes\/?$/, /^\/recipes\/trending$/, /^\/recipes\/(?!mine$|pending$|following$|submissions$|disputes$)[^/]+$/]
+
 const api: Connect.NextHandleFunction = (req, res) => {
   const path = new URL(req.url ?? '/', 'http://preview').pathname
+  const guest = !req.headers.authorization
+  if (guest && !(req.method === 'GET' && guestReadable.some(pattern => pattern.test(path)))) {
+    console.warn(`[preview api] 401 for a guest: ${req.method} ${path}`)
+    return send({ res, status: 401, body: { message: 'Missing bearer token' } })
+  }
   const hit = (req.method === 'GET' ? reads : writes).flatMap(route => {
     const match = path.match(route.pattern)
     return match ? [route.reply(match)] : []

@@ -18,6 +18,7 @@ import { useFavorites } from '../hooks/useFavorites'
 import { useCollections } from '../hooks/useCollections'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 import { useNote } from '../hooks/useNote'
+import { useAccountGate } from '../hooks/useAccountGate'
 import { useTranslatedRecipe } from '../hooks/useTranslatedRecipe'
 import { useAuth } from '@clerk/react'
 import { formatSeconds, scaleAmount } from '../utils/format'
@@ -119,6 +120,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   const { addRecent } = useRecentlyViewed()
   const { text: savedNote, save: saveNote, status: noteStatus } = useNote(id)
   const { getToken, userId: currentUserId } = useAuth()
+  // A guest reads and cooks; rating, reviews, favourites, saving, sharing, notes and cooking together ask to sign in.
+  const { isGuest, allowed } = useAccountGate()
   const { showToast } = useToast()
   const isAdmin = currentUserId === OWNER_USER_ID
   const isOwner = !!currentUserId && (!recipe?.ownerId || recipe.ownerId === currentUserId)
@@ -253,13 +256,14 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   useEffect(() => {
-    if (id) {
+    // Reviews carry people's names and ratings are personal: a guest sees only the recipe's average.
+    if (id && !isGuest) {
       setRatingLoaded(false)
       loadReviews()
       loadMyRating()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
+  }, [id, isGuest])
 
   async function submitRating(score: number, comment?: string, photoUrl?: string): Promise<boolean> {
     const previousRating = userRating
@@ -283,6 +287,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   function rate(score: number) {
+    if (!allowed('review')) return
     submitRating(score)
   }
 
@@ -317,6 +322,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   async function createAndAddCollection() {
+    if (!allowed('favorite')) return
     const name = newCollectionName.trim()
     if (!name || !id) return
     const created = await createCollection(name)
@@ -326,6 +332,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   async function postReview() {
+    if (!allowed('review')) return
     if (!userRating) return
     const ok = await submitRating(userRating, reviewComment.trim(), reviewPhotoUrl ?? undefined)
     // submitRating already rolled back the optimistic rating and showed its
@@ -382,6 +389,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   async function copyShareLink() {
+    if (!allowed('share')) return
     try {
       await navigator.clipboard.writeText(getShareUrl())
       showToast(tx.copied)
@@ -389,6 +397,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   }
 
   async function shareNative() {
+    if (!allowed('share')) return
     // Not every browser implements the Web Share API (most desktop browsers
     // don't) - falling back to a plain clipboard copy means the "Share"
     // item always does something useful instead of silently not rendering.
@@ -923,7 +932,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         )}
 
         <button type="button"
-          onClick={() => setActionsMenuView('collections')}
+          onClick={() => { if (allowed('favorite')) setActionsMenuView('collections'); else closeActionsMenu() }}
           className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
         >
           <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -982,7 +991,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
         {recipe.publishedRevision != null && !isOwner && (
           <button type="button"
-            onClick={() => { closeActionsMenu(); setReportModalOpen(true) }}
+            onClick={() => { closeActionsMenu(); if (allowed('report')) setReportModalOpen(true) }}
             className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors"
           >
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1056,7 +1065,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
 
           {isViewingPublishedContent && (
             <button type="button"
-              onClick={() => toggleFavorite(recipe.id)}
+              onClick={() => { if (allowed('favorite')) toggleFavorite(recipe.id) }}
               aria-label={tx.favorite}
               title={tx.favorite}
               aria-pressed={favoriteSlugs.has(recipe.id)}
@@ -1492,7 +1501,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             {isViewingPublishedContent && recipe && (
               cookTogether.room?.recipeId === recipe.id ? (
                 <button type="button"
-                  onClick={cookTogether.openPanel}
+                  onClick={() => { if (allowed('social')) cookTogether.openPanel() }}
                   className="flex items-center justify-center gap-2 w-full tablet:w-auto h-12 px-5 rounded-2xl text-base font-semibold transition-colors border border-herb/40 text-herb hover:bg-herb/10"
                 >
                   <UsersRound aria-hidden className="size-5" />
@@ -1501,7 +1510,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
               ) : (!cookTogether.room && !cookSession.cookSessionActive && (
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button type="button"
-                    onClick={() => void cookTogether.create(recipe.id)}
+                    onClick={() => { if (allowed('social')) void cookTogether.create(recipe.id) }}
                     disabled={cookTogether.busy}
                     title={tx.ctIntro}
                     className="flex-1 tablet:flex-none flex items-center justify-center gap-2 h-12 px-5 rounded-2xl text-base font-semibold transition-colors border border-herb/40 text-herb hover:bg-herb/10 disabled:opacity-60"
@@ -1510,7 +1519,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                     {tx.ctStartTogether}
                   </button>
                   <button type="button"
-                    onClick={cookTogether.openPanel}
+                    onClick={() => { if (allowed('social')) cookTogether.openPanel() }}
                     className="text-sm text-ink/70 hover:text-ink underline transition-colors"
                   >
                     {tx.ctJoinWithCode}
@@ -1968,7 +1977,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             aria-labelledby="my-notes-heading"
             value={noteInput}
             onChange={e => setNoteInput(e.target.value)}
-            onBlur={() => saveNote(noteInput)}
+            onFocus={e => { if (!allowed('note')) e.currentTarget.blur() }}
+            onBlur={() => { if (!isGuest) saveNote(noteInput) }}
             placeholder={tx.addAPrivateNoteForThis}
             rows={3}
             className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-wine/30 transition-colors resize-none"

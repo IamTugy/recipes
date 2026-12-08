@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useNavigate } from '@tanstack/react-router'
+import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
+import { match, P } from 'ts-pattern'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@clerk/react'
 import { SignInScreen } from './components/auth/SignInScreen'
@@ -22,6 +23,22 @@ import { fetchPreferences, savePreferences } from './lib/preferences'
 import { takeSignedOutLanguage } from './lib/signedOutLanguage'
 import { t } from './i18n'
 import { ShellContext } from './router/shellContext'
+import { setGuestMode, useGuestMode } from './lib/guestMode'
+import { AccountGateContext, type AccountReason } from './hooks/useAccountGate'
+import { SignInSheet } from './components/guest/SignInSheet'
+import { GuestGatePage } from './components/guest/GuestGatePage'
+
+// What a guest may open, by route: the kitchen, a recipe, the shopping list and Me. Every other screen is someone's
+// own (or makes something), so a guest gets the sign-in in its place, with the reason.
+function guestGateFor({ route }: { route: string | undefined }): AccountReason | null {
+  return match(route)
+    .with(P.nullish, '/', '/recipes/$id', '/shopping', '/me', '/dev/catalogue', () => null)
+    .with('/recipes/new', '/recipes/new/blank', '/recipes/import', () => 'add' as const)
+    .with('/recipes/generate', () => 'ai' as const)
+    .with('/recipes/$id/edit', () => 'edit' as const)
+    .with('/chef/$userId', '/following', '/people', '/leaderboard', () => 'social' as const)
+    .otherwise(() => 'personal' as const) // no-smell: every other route is a person's own screen; new ones start closed
+}
 
 // Minimal shape of the Launch Handler API's window.launchQueue - not yet in
 // TypeScript's DOM lib, so declared here rather than pulling in a
@@ -47,7 +64,7 @@ function resolveShareTarget(search: string): string | null {
   })}`
 }
 
-// The signed-in app around whichever screen the address points at: nav, sidebar, timers, shopping list, cooking dock.
+// The app (signed in, or a guest) around whichever screen the address points at: nav, sidebar, timers, shopping list, cooking dock.
 export function AppShell() {
   const { lang, setLang } = useLanguage()
   const { timers, addTimer, toggleTimer, removeTimer, resetTimer } = useTimers()
@@ -73,6 +90,18 @@ export function AppShell() {
   const navigate = useNavigate()
   const { setMode } = useTheme()
   const tx = t[lang]
+  const guestMode = useGuestMode()
+  const [signInReason, setSignInReason] = useState<AccountReason | null>(null)
+  const route = useMatches({ select: matches => matches.at(-1)?.fullPath })
+  const guestGate = !isSignedIn && guestMode ? guestGateFor({ route }) : null
+
+  // Signing in ends guest mode, and the sign-in sheet closes over the same screen. The shopping list is kept on the
+  // device either way, so what the guest put on it is still there.
+  useEffect(() => {
+    if (!isSignedIn) return
+    if (guestMode) setGuestMode({ on: false })
+    setSignInReason(null)
+  }, [isSignedIn, guestMode])
 
 
   // A signed-in user's explicit lang/theme choice (if they've ever set one)
@@ -175,11 +204,12 @@ export function AppShell() {
     return <div className="min-h-dvh bg-bg" />
   }
 
-  if (!isSignedIn) {
-    return <SignInScreen />
+  if (!isSignedIn && !guestMode) {
+    return <SignInScreen allowGuest />
   }
 
   return (
+    <AccountGateContext.Provider value={{ askToSignIn: setSignInReason }}>
     <ShellContext.Provider value={{ timers, addTimer, addToShoppingList: shoppingList.addItems, shoppingList, cookSession, cookTogether }}>
     <div className="min-h-dvh bg-bg">
       <AppBar
@@ -189,7 +219,7 @@ export function AppShell() {
       <SideNav />
       {/* Screens keep their own top padding for the bar; the safe area and the side nav or tab bar are added here. */}
       <div className="pt-safe-top ps-24 roomy:ps-64 phone:ps-0 phone:pb-tab-bar print:ps-0">
-        <Outlet />
+        {guestGate ? <GuestGatePage reason={guestGate} /> : <Outlet />}
       </div>
       {!(cookSession.cookSessionActive && cookSession.flatSteps.length > 0) && <TabBar />}
       <AnimatePresence>
@@ -282,7 +312,9 @@ export function AppShell() {
       <CookTogetherPanel cookTogether={cookTogether} />
       <ScrollToTopButton raised={visibleTimers.length > 0} />
       <KeyboardShortcutsHelp open={shortcutsHelpOpen} onClose={() => setShortcutsHelpOpen(false)} />
+      <SignInSheet reason={signInReason} onClose={() => setSignInReason(null)} />
     </div>
     </ShellContext.Provider>
+    </AccountGateContext.Provider>
   )
 }

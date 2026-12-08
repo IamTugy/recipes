@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
-import { UsersRound } from 'lucide-react'
+import { Bell, UsersRound } from 'lucide-react'
 import NotificationsBell from '@/components/NotificationsBell'
+import { useAccountGate } from '@/hooks/useAccountGate'
 import { useLanguage } from '@/hooks/useLanguage'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -17,6 +18,7 @@ export function AppBar({ onOpenCookTogether, cookingTogether }: {
 }) {
   const { lang } = useLanguage()
   const tx = t[lang]
+  const { isGuest, allowed } = useAccountGate()
   return (
     <header className="fixed inset-x-0 top-update-banner z-50 bg-bg/90 pt-status-bar backdrop-blur-md print:hidden">
       <div className="flex h-14 items-center gap-2 ps-4 pe-2 tablet:ps-6 roomy:ps-6 roomy:pe-4">
@@ -27,8 +29,12 @@ export function AppBar({ onOpenCookTogether, cookingTogether }: {
         >
           {tx.siteTitle}
         </Link>
-        <NotificationsBell />
-        <button type="button" onClick={onOpenCookTogether} className={iconButton} aria-label={tx.ctNavLabel} title={tx.ctNavLabel}>
+        {isGuest ? (
+          <button type="button" onClick={() => allowed('notifications')} className={iconButton} aria-label={tx.notifications} title={tx.notifications}>
+            <Bell aria-hidden className="size-5" />
+          </button>
+        ) : <NotificationsBell />}
+        <button type="button" onClick={() => { if (allowed('social')) onOpenCookTogether() }} className={iconButton} aria-label={tx.ctNavLabel} title={tx.ctNavLabel}>
           <UsersRound aria-hidden className="size-5" />
           {cookingTogether && <span className="absolute top-2 end-2 size-2 rounded-full bg-herb" />}
         </button>

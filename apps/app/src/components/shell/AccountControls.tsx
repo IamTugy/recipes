@@ -3,7 +3,9 @@ import { Languages, LogOut, Monitor, Moon, Palette, Settings, Sun } from 'lucide
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import Avatar from '@/components/Avatar'
 import type { ThemeMode } from '@/context/themeContextObject'
+import { useAccountGate } from '@/hooks/useAccountGate'
 import { useLanguage } from '@/hooks/useLanguage'
+import { rememberSignedOutLanguage } from '@/lib/signedOutLanguage'
 import { useTheme } from '@/hooks/useTheme'
 import { t } from '@/i18n'
 import { tick } from '@/lib/haptics'
@@ -23,6 +25,9 @@ export function AccountControls({ className, withProfile = true }: { className?:
   const { user } = useUser()
   const { signOut, openUserProfile } = useClerk()
   const name = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || tx.aCook
+  // A guest keeps language and look on this device (the language goes to the account once they sign in); there is no
+  // account to manage or sign out of.
+  const { isGuest } = useAccountGate()
 
   const pickTheme = (next: ThemeMode) => {
     tick()
@@ -38,7 +43,7 @@ export function AccountControls({ className, withProfile = true }: { className?:
   return (
     <div className={cn('flex flex-col gap-4', className)}>
       <div className="flex flex-col overflow-hidden rounded-3xl bg-card [&>*+*]:border-t [&>*+*]:border-tint/6">
-        {withProfile && (
+        {withProfile && !isGuest && (
           <button type="button" onClick={() => openUserProfile()} className={cn(row, 'hover:bg-tint/5')} aria-label={tx.manageAccount}>
             <Avatar name={name} imageUrl={user?.imageUrl || null} />
             <span className="min-w-0 flex-1 truncate text-start font-medium">{name}</span>
@@ -48,7 +53,7 @@ export function AccountControls({ className, withProfile = true }: { className?:
         <div className={row}>
           <span className={rowIcon}><Languages aria-hidden className="size-5" /></span>
           <span className="flex-1">{tx.language}</span>
-          <LanguageSwitch onPick={({ lang: next }) => void savePreferences({ lang: next }, getToken)} />
+          <LanguageSwitch onPick={({ lang: next }) => isGuest ? rememberSignedOutLanguage({ lang: next }) : void savePreferences({ lang: next }, getToken)} />
         </div>
         <div className={cn(row, 'flex-wrap py-3')}>
           <span className={rowIcon}><Palette aria-hidden className="size-5" /></span>
@@ -72,21 +77,21 @@ export function AccountControls({ className, withProfile = true }: { className?:
             ))}
           </div>
         </div>
-        {!withProfile && (
+        {!withProfile && !isGuest && (
           <button type="button" onClick={() => openUserProfile()} className={cn(row, 'hover:bg-tint/5')}>
             <span className={rowIcon}><Settings aria-hidden className="size-5" /></span>
             <span className="flex-1 text-start">{tx.manageAccount}</span>
           </button>
         )}
       </div>
-      <button
+      {!isGuest && <button
         type="button"
         onClick={() => void signOut()}
         className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-card text-base font-medium text-tomato transition-colors hover:bg-tomato/10"
       >
         <LogOut aria-hidden className="size-5 rtl:-scale-x-100" />
         {tx.signOut}
-      </button>
+      </button>}
     </div>
   )
 }
