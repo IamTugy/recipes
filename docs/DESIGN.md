@@ -99,7 +99,7 @@ Five places, the same on every device. On a phone they are a bottom bar; on a ta
 | Me | `/me` | Profile, stats, links, settings (language, theme, notifications, app version, sign out) |
 | People, profile, leaderboard, following | `/people`, `/chef/:id`, `/leaderboard`, `/following` | Reached from Me |
 | Cook history | `/cook-history` | Reached from Me |
-| Sign-in | signed out | Full screen, brand at the top, controls in the thumb zone |
+| Sign-in | signed out | One calm centred column on every screen: language switch, the name, the sign-in. No empty block, no tagline |
 
 ## 3. Colour tokens
 
