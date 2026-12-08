@@ -415,6 +415,24 @@ describe('CookSessionsService', () => {
     ])
   })
 
+  it('getReminders also gives the Hebrew title, so the nudge speaks the app language', async () => {
+    const oldEnough = new Date(Date.now() - 25 * 60 * 60 * 1000)
+    cookSessionFind.mockReturnValue({
+      select: () => ({ sort: () => ({ lean: () => ({ exec: jest.fn().mockResolvedValue([
+        { recipeId: 'recipe_a', finishedAt: oldEnough },
+      ]) }) }) }),
+    })
+    ratingFind.mockReturnValue({ exec: jest.fn().mockResolvedValue([]) })
+    recipeFind.mockReturnValue({ select: () => ({ lean: () => ({ exec: jest.fn().mockResolvedValue([
+      { _id: 'recipe_a', title: 'Chicken Soup', titleHe: 'מרק עוף' },
+    ]) }) }) })
+    const service = await makeService()
+    const result = await service.getReminders('user_1')
+    expect(result).toEqual([
+      { recipeId: 'recipe_a', recipeTitle: 'Chicken Soup', recipeTitleHe: 'מרק עוף', finishedAt: oldEnough.toISOString() },
+    ])
+  })
+
   it('getReminders queries CookSession with a cutoff approximately 24 hours in the past', async () => {
     cookSessionFind.mockReturnValue({
       select: () => ({ sort: () => ({ lean: () => ({ exec: jest.fn().mockResolvedValue([]) }) }) }),
