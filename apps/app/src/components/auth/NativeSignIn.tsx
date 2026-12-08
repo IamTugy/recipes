@@ -7,7 +7,7 @@ import { t } from '@/i18n'
 import { useLanguage } from '@/hooks/useLanguage'
 import { claimAppSignInTicket } from '@/lib/appSignIn'
 import { authTabSupported, installedAppId, openAuthTab } from '@/lib/authTab'
-import { nativeGoogleSignIn } from '@/lib/googleSignIn'
+import { clerkFailureReason, closedByPerson, nativeGoogleSignIn } from '@/lib/googleSignIn'
 import { appSignInUrl, ticketFromLink } from '@/lib/nativeApp'
 import { createPkcePair } from '@/lib/pkce'
 import googleMark from '@/assets/google-g.svg'
@@ -29,6 +29,8 @@ export function NativeSignIn() {
   const { lang } = useLanguage()
   const tx = t[lang]
   const [status, setStatus] = useState<Status>('idle')
+  // Why native Google sign-in didn't sign in, shown under the button while the browser takes over.
+  const [googleFailure, setGoogleFailure] = useState<string | null>(null)
   const verifier = useRef<string | null>(null)
   const redeeming = useRef(false)
 
@@ -82,48 +84,60 @@ export function NativeSignIn() {
 
   const signInInBrowser = async () => {
     setStatus('waiting')
-    const [pair, app, authTab] = await Promise.all([createPkcePair(), installedAppId(), authTabSupported()])
-    verifier.current = pair.verifier
-    const url = appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app, lang, tab: authTab ? 'auth' : undefined })
-    const result = await openAuthTab({ url })
-    match(result)
-      .with({ status: 'returned' }, ({ url: link }) => {
-        const ticket = ticketFromLink({ link })
-        if (ticket) void redeem({ ticket })
-        else setStatus('failed')
-      })
-      .with({ status: 'cancelled' }, () => setStatus('not-finished'))
-      // The ticket comes back on the app's link or by claim (the effects above).
-      .with({ status: 'opened' }, () => {})
-      .exhaustive()
+    try {
+      const [pair, app, authTab] = await Promise.all([createPkcePair(), installedAppId(), authTabSupported()])
+      verifier.current = pair.verifier
+      const url = appSignInUrl({ origin: window.location.origin, challenge: pair.challenge, app, lang, tab: authTab ? 'auth' : undefined })
+      const result = await openAuthTab({ url })
+      match(result)
+        .with({ status: 'returned' }, ({ url: link }) => {
+          const ticket = ticketFromLink({ link })
+          if (ticket) void redeem({ ticket })
+          else setStatus('failed')
+        })
+        .with({ status: 'cancelled' }, () => setStatus('not-finished'))
+        // The ticket comes back on the app's link or by claim (the effects above).
+        .with({ status: 'opened' }, () => {})
+        .exhaustive()
+    } catch (error) {
+      console.error('Opening the browser sign-in failed', error)
+      setStatus('failed')
+    }
+  }
+
+  // Native sign-in didn't sign in: log exactly why (logcat shows the WebView console), say so, and use the browser.
+  const fallBackToBrowser = async ({ reason }: { reason: string }) => {
+    console.error(`Native Google sign-in failed, using the browser. ${reason}`)
+    setGoogleFailure(reason)
+    await signInInBrowser()
+  }
+
+  const signInWithClerk = async ({ idToken }: { idToken: string }) => {
+    setStatus('signing-in')
+    try {
+      const signInOrUp = await clerk.authenticateWithGoogleOneTap({ token: idToken })
+      // A sign-up Clerk needs more for: the website's full flow asks for it.
+      if (signInOrUp.status !== 'complete' || !signInOrUp.createdSessionId) {
+        return fallBackToBrowser({ reason: `Clerk sign-in is ${String(signInOrUp.status)}, not complete` })
+      }
+      await clerk.setActive({ session: signInOrUp.createdSessionId })
+      await navigate({ to: '/' })
+    } catch (error) {
+      return fallBackToBrowser({ reason: clerkFailureReason({ error }) })
+    }
   }
 
   const signInWithGoogle = async () => {
     setStatus('google')
+    setGoogleFailure(null)
     const result = await nativeGoogleSignIn()
     await match(result)
-      .with({ status: 'ok' }, async ({ idToken }) => {
-        setStatus('signing-in')
-        try {
-          const signInOrUp = await clerk.authenticateWithGoogleOneTap({ token: idToken })
-          if (signInOrUp.status !== 'complete' || !signInOrUp.createdSessionId) {
-            // A sign-up Clerk needs more for: the website's full flow asks for it.
-            console.warn('Google sign-in needs more steps', signInOrUp.status)
-            return signInInBrowser()
-          }
-          await clerk.setActive({ session: signInOrUp.createdSessionId })
-          await navigate({ to: '/' })
-        } catch (error) {
-          console.error('Clerk refused the Google sign-in', error)
-          setStatus('failed')
-        }
-      })
-      .with({ status: 'cancelled' }, () => setStatus('idle'))
+      .with({ status: 'ok' }, ({ idToken }) => signInWithClerk({ idToken }))
+      .with({ status: 'cancelled' }, ({ message }) => closedByPerson({ message })
+        ? setStatus('idle')
+        : fallBackToBrowser({ reason: `Credential Manager cancelled: ${message ?? 'no detail from this app version'}` }))
       .with({ status: 'no-account' }, { status: 'unsupported' }, () => signInInBrowser())
-      .with({ status: 'error' }, ({ message }) => {
-        console.error('Native Google sign-in failed, using the browser', message)
-        return signInInBrowser()
-      })
+      .with({ status: 'error' }, ({ message }) => fallBackToBrowser({ reason: `Credential Manager: ${message}` }))
       .exhaustive()
   }
 
@@ -143,6 +157,12 @@ export function NativeSignIn() {
           .with('idle', 'google', 'signing-in', () => tx.appSignInGoogleHint)
           .exhaustive()}
       </p>
+      {googleFailure && (
+        <div role="alert" className="flex flex-col gap-1 text-center text-sm text-ink">
+          <p>{tx.appSignInGoogleFailed}</p>
+          <p dir="ltr" className="text-xs break-words text-ink/60">{googleFailure}</p>
+        </div>
+      )}
       <Button variant="ghost" size="touch" className="self-center text-sm" onClick={() => void signInInBrowser()} disabled={busy}>
         {tx.appSignInWithBrowser}
       </Button>
