@@ -1,4 +1,5 @@
 import { SignIn } from '@clerk/react'
+import { ChefHat } from 'lucide-react'
 import { t } from '../../i18n'
 import { useLanguage } from '../../hooks/useLanguage'
 import { signInAppearance } from './clerkAppearance'
@@ -7,32 +8,30 @@ import { NativeSignIn } from './NativeSignIn'
 import { LanguageSwitch } from '../LanguageSwitch'
 import { rememberSignedOutLanguage } from '@/lib/signedOutLanguage'
 
-// The cookbook's front page (docs/DESIGN.md §0): a cover, not a photo. The name fills a wine cover in the book serif,
-// set big like a title page, and the sign-in sits below in the thumb zone. On a tablet or desktop the cover takes the
-// start side and the form the end side. No photo: nothing generated, and nothing to wait for before the network.
+// The cookbook's front door (docs/DESIGN.md §0): calm and compact. The language switch at the top, then the name and
+// the sign-in together in one column, centred on every screen, so there is no empty block to wonder about. Phone,
+// tablet, desktop and the Android app all draw this same column; wider screens only get more margin around it.
 // `afterSignInUrl`: where Clerk goes once signed in (the app hand-off page uses it to come back).
 export function SignInScreen({ afterSignInUrl }: { afterSignInUrl?: string } = {}) {
   const { lang } = useLanguage()
   const tx = t[lang]
 
   return (
-    <main className="flex min-h-dvh flex-col bg-bg text-ink roomy:flex-row">
-      <header className="relative flex min-h-[52dvh] flex-1 flex-col bg-wine-fill text-on-wine roomy:min-h-dvh">
-        <div className="flex justify-end ps-safe-left pe-safe-right pt-safe-top">
-          <LanguageSwitch onPick={rememberSignedOutLanguage} className="m-4 bg-black/20 [&_[aria-checked=false]]:text-on-wine/85" />
-        </div>
-        <h1 className="mt-auto px-6 pb-8 font-display text-6xl leading-none font-black text-balance tablet:px-10 tablet:pb-12 tablet:text-8xl">
-          {tx.siteTitle}
-        </h1>
-      </header>
+    <main className="flex min-h-dvh flex-col bg-bg pt-safe-top pb-safe-bottom ps-safe-left pe-safe-right text-ink">
+      <div className="flex justify-end p-4">
+        <LanguageSwitch onPick={rememberSignedOutLanguage} />
+      </div>
 
-      <section className="flex flex-col px-6 pt-6 pb-safe-bottom roomy:w-md roomy:justify-center roomy:px-12">
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-5 pb-8">
-          <p className="text-lg leading-relaxed text-ink/70">{tx.signInTagline}</p>
-          {isNativeApp
-            ? <NativeSignIn />
-            : <SignIn appearance={signInAppearance} forceRedirectUrl={afterSignInUrl} />}
-        </div>
+      <section className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-10 px-6 pb-12">
+        <header className="flex flex-col items-start gap-5">
+          <span aria-hidden className="flex size-14 items-center justify-center rounded-2xl bg-wine-fill text-on-wine">
+            <ChefHat className="size-7" />
+          </span>
+          <h1 className="font-display text-5xl leading-none font-black text-balance text-wine">{tx.siteTitle}</h1>
+        </header>
+        {isNativeApp
+          ? <NativeSignIn />
+          : <SignIn appearance={signInAppearance} forceRedirectUrl={afterSignInUrl} />}
       </section>
     </main>
   )
