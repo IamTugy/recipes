@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useClerk, useUser } from '@clerk/react'
-import { ChevronRight, LogIn } from 'lucide-react'
+import { ChevronRight, Lightbulb, LogIn } from 'lucide-react'
 import Avatar from '@/components/Avatar'
 import { AccountControls } from '@/components/shell/AccountControls'
 import { useNavLinks } from '@/components/shell/navLinks'
@@ -54,8 +54,23 @@ export default function MePage() {
       </header>
       )}
 
+      {/* Requests shape the app while it is young, so the way to ask sits first, not in the list (owner, 2026-12-08). */}
+      <Link
+        to="/feature-requests"
+        className="flex min-h-20 items-center gap-4 rounded-3xl bg-wine/10 p-4 transition-colors hover:bg-wine/15 focus-visible:outline-2 focus-visible:outline-wine"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-wine-fill text-on-wine">
+          <Lightbulb aria-hidden className="size-6" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-lg font-semibold text-ink">{tx.featureRequests}</span>
+          <span className="text-sm text-ink/70">{tx.featureRequestsHint}</span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-ink/40 rtl:rotate-180" />
+      </Link>
+
       <nav aria-label={tx.more} className="flex flex-col overflow-hidden rounded-3xl bg-card">
-        {more.map(({ key, label, to, Icon, badge }) => (
+        {more.filter(({ key }) => key !== 'feature-requests').map(({ key, label, to, Icon, badge }) => (
           <Link
             key={key}
             to={to}

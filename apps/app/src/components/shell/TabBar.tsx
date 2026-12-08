@@ -12,14 +12,14 @@ import { useNavLinks, type NavLink } from './navLinks'
 const tab =
   'group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-xs font-medium text-ink/60 transition-colors focus-visible:outline-2 focus-visible:outline-wine data-[status=active]:text-ink'
 
-// A phone's way around the app, under the thumb (docs/DESIGN.md §1): Kitchen, Cookbook, Add, Shopping, Me. Hidden on
+// A phone's way around the app, under the thumb (docs/DESIGN.md §1): Discover, My recipes, Add, Shopping, Me. Hidden on
 // tablet and desktop, where the side rail does the same job. Publishes its height as --tab-bar-height so bottom
 // panels (timers) sit above it.
 export function TabBar() {
   const { lang } = useLanguage()
   const tx = t[lang]
   const { places } = useNavLinks()
-  const [kitchen, cookbook, shopping, me] = places
+  const [discover, myRecipes, shopping, me] = places
   const [addOpen, setAddOpen] = useState(false)
   const { allowed } = useAccountGate()
   const bar = useRef<HTMLElement>(null)
@@ -46,7 +46,7 @@ export function TabBar() {
         className="fixed inset-x-0 bottom-0 z-40 hidden bg-card/95 pb-safe-bottom shadow-lg backdrop-blur-md phone:block print:hidden"
       >
         <div className="flex h-18 items-stretch px-1">
-          {[kitchen, cookbook].map(link => link && <Tab key={link.key} link={link} />)}
+          {[discover, myRecipes].map(link => link && <Tab key={link.key} link={link} />)}
           <button
             type="button"
             onClick={() => { tick(); if (allowed('add')) setAddOpen(true) }}
