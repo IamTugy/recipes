@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="he" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design directions</title>
+<!-- Three directions for the cookbook, as real screens in Hebrew. Open with ?d=a|b|c&s=signin|home|recipe|cook&t=light|dark.
+     A prototype for choosing a direction (docs/DESIGN.md §0), not app code: fonts come from Google Fonts here only. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
+img{display:block;width:100%;height:100%;object-fit:cover}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.screen{min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.ico{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- A: Za'atar. Calm herb green on a cool paper white; one family, IBM Plex Sans Hebrew. Material 3 bones. */
+[data-d=a]{--body:'IBM Plex Sans Hebrew',sans-serif;--title:'IBM Plex Sans Hebrew',sans-serif;--tw:700;
+  --bg:#F7F8F4;--surface:#ECEFE6;--card:#FFFFFF;--ink:#1B211A;--muted:#5C6657;--primary:#2F5D3A;--on-primary:#FFFFFF;--tonal:#DCE8D6;--on-tonal:#1D3A24;--live:#E2A21B;--on-live:#2A1C00;--line:rgba(27,33,26,.10);
+  --r-photo:24px;--r-card:24px;--r-ctl:16px;--r-sheet:28px}
+[data-d=a][data-t=dark]{--bg:#111511;--surface:#1A1F19;--card:#20271F;--ink:#E7ECE3;--muted:#A3AD9E;--primary:#9DCB9F;--on-primary:#0E2714;--tonal:#2C3D2C;--on-tonal:#CFE6CC;--live:#F4B93E;--on-live:#2A1C00;--line:rgba(231,236,227,.12)}
+
+/* ---------- B: Shulchan (chosen). An editorial table: white page, pomegranate wine, Frank Ruhl Libre over Assistant.
+   Photos full-bleed; saffron only for what is cooking now. */
+[data-d=b]{--body:'Assistant',sans-serif;--title:'Frank Ruhl Libre',serif;--tw:700;
+  --bg:#FFFFFF;--surface:#F4F2EF;--card:#FFFFFF;--ink:#1F1B18;--muted:#6B645C;--primary:#8E1C36;--on-primary:#FFFFFF;--tonal:#F4F2EF;--on-tonal:#1F1B18;--live:#E0A21E;--on-live:#2A1C00;--line:rgba(31,27,24,.12);
+  --r-photo:14px;--r-card:20px;--r-ctl:999px;--r-sheet:24px}
+[data-d=b][data-t=dark]{--bg:#141210;--surface:#211E1B;--card:#211E1B;--ink:#F2EEE9;--muted:#ADA59B;--primary:#E58A9E;--on-primary:#3A0614;--tonal:#211E1B;--on-tonal:#F2EEE9;--live:#F2B83E;--on-live:#2A1C00;--line:rgba(242,238,233,.14)}
+
+/* ---------- C: Tile. Turquoise kitchen tile and yolk yellow; Fredoka titles, Rubik text; soft tonal blocks. */
+[data-d=c]{--body:'Rubik',sans-serif;--title:'Fredoka',sans-serif;--tw:600;
+  --bg:#F3F6F7;--surface:#E3ECEE;--card:#FFFFFF;--ink:#0F2A33;--muted:#4E6870;--primary:#0B7480;--on-primary:#FFFFFF;--tonal:#CDEBEE;--on-tonal:#06434A;--live:#F2B632;--on-live:#2E2200;--line:rgba(15,42,51,.10);
+  --r-photo:28px;--r-card:28px;--r-ctl:20px;--r-sheet:32px}
+[data-d=c][data-t=dark]{--bg:#0C1A1F;--surface:#13262C;--card:#183038;--ink:#E4F0F2;--muted:#96B1B7;--primary:#6FD3DD;--on-primary:#003A40;--tonal:#164A50;--on-tonal:#C8EEF1;--live:#FFCB52;--on-live:#2E2200;--line:rgba(228,240,242,.12)}
+
+.t{font-family:var(--title);font-weight:var(--tw);line-height:1.15;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.pad{padding-inline:20px}
+.status{height:28px}
+
+/* bottom navigation (Android navigation bar) */
+.nav{position:sticky;bottom:0;margin-top:auto;background:var(--surface);display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px 22px;z-index:2}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--muted);text-decoration:none}
+.nav .pill{width:60px;height:32px;border-radius:16px;display:grid;place-items:center}
+.nav a.on{color:var(--ink)}
+.nav a.on .pill{background:var(--tonal);color:var(--on-tonal)}
+.nav .add .pill{background:var(--primary);color:var(--on-primary);border-radius:var(--r-ctl);width:52px;height:40px}
+[data-d=b] .nav{background:var(--bg);border-top:1px solid var(--line)}
+[data-d=b] .nav a.on .pill{background:none;color:var(--primary)}
+[data-d=b] .nav a.on{color:var(--primary)}
+
+.search{display:flex;align-items:center;gap:10px;height:52px;border-radius:var(--r-ctl);background:var(--surface);padding-inline:16px;color:var(--muted);font-size:16px}
+[data-d=b] .search{background:none;border:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{flex:none;height:36px;padding-inline:14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;background:var(--surface);color:var(--ink)}
+.chip.on{background:var(--tonal);color:var(--on-tonal)}
+[data-d=b] .chip{background:none;border:1px solid var(--line)}
+[data-d=b] .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.section-h h2{font-size:20px}
+.section-h a{font-size:14px;color:var(--primary);font-weight:600;text-decoration:none}
+.rail{display:flex;gap:12px;overflow:hidden}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}
+.photo{border-radius:var(--r-photo);overflow:hidden;background:var(--surface)}
+.card-title{font-size:16px;font-weight:600;line-height:1.3;margin-top:8px}
+.meta{font-size:13.5px;color:var(--muted);margin-top:2px;display:flex;gap:10px}
+.btn{height:56px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:600;width:100%}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.tonal{background:var(--tonal);color:var(--on-tonal)}
+.btn.plain{height:48px;font-size:15px;color:var(--primary)}
+.g{width:22px;height:22px;background:#fff;border-radius:50%;padding:2px}
+
+/* sign-in */
+.signin-photos{position:relative;flex:1;min-height:52vh;overflow:hidden}
+.mosaic{position:absolute;inset:0;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.mosaic>div:first-child{grid-row:span 2}
+.mosaic>div{min-height:0}
+.signin-body{padding:24px 20px 28px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.signin-body h1{font-size:34px}
+.signin-body p{font-size:16px}
+.lang{position:absolute;top:36px;inset-inline-end:16px;z-index:2;display:flex;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border-radius:999px;padding:4px;color:#fff;font-size:14px}
+.lang span{padding:6px 12px;border-radius:999px}
+.lang .on{background:#fff;color:#111}
+[data-d=b] .signin-photos .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),transparent 55%)}
+[data-d=b] .signin-photos .over{position:absolute;bottom:24px;inset-inline:20px;color:#fff}
+[data-d=b] .signin-photos .over h1{font-size:44px;font-weight:900;line-height:1.05}
+[data-d=c] .signin-photos{margin:12px;border-radius:var(--r-sheet);min-height:48vh}
+[data-d=c] .mosaic{gap:8px}
+[data-d=c] .mosaic>div{border-radius:20px;overflow:hidden}
+
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 4px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--tonal);color:var(--on-tonal);display:grid;place-items:center;font-weight:600}
+.cont{display:flex;gap:14px;align-items:center;padding:12px;border-radius:var(--r-card);background:var(--tonal);color:var(--on-tonal)}
+.cont .photo{width:72px;height:72px;flex:none;border-radius:calc(var(--r-card) - 8px)}
+.cont b{display:block;font-size:16px;line-height:1.3}
+.bar{height:6px;border-radius:3px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:42%;background:var(--live);border-radius:3px}
+.hero{position:relative;height:420px;color:#fff}
+.hero>div:first-child,.r-hero>div:first-child{position:absolute;inset:0}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 60%)}
+.hero .over{position:absolute;bottom:20px;inset-inline:20px}
+.hero .kicker{font-size:15px;font-weight:600;opacity:.9}
+.hero h2{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px}
+.row{display:flex;gap:14px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line)}
+.row .photo{width:84px;height:84px;flex:none}
+.row b{font-family:var(--title);font-size:19px;font-weight:700;line-height:1.25;display:block}
+.tile{border-radius:var(--r-card);padding:8px 8px 14px;background:var(--card)}
+.tile .photo{border-radius:calc(var(--r-card) - 8px);aspect-ratio:1}
+.tile .card-title{padding-inline:6px}
+.tile .meta{padding-inline:6px}
+
+/* recipe */
+.r-hero{height:46vh;min-height:330px;position:relative}
+.r-hero .tools{position:absolute;top:36px;inset-inline:16px;display:flex;justify-content:space-between}
+.round{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.42);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center}
+.r-sheet{margin-top:-28px;position:relative;background:var(--bg);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:24px 20px 120px;display:flex;flex-direction:column;gap:20px}
+[data-d=b] .r-sheet{margin-top:0;border-radius:0}
+.r-sheet h1{font-size:30px}
+[data-d=b] .r-sheet h1{font-size:36px;font-weight:900;line-height:1.1}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-radius:var(--r-card);background:var(--surface);padding:14px 4px}
+.facts div{text-align:center;font-size:13px;color:var(--muted)}
+.facts b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+[data-d=b] .facts{background:none;border-block:1px solid var(--line);border-radius:0}
+.serv{display:flex;align-items:center;justify-content:space-between}
+.step-btn{display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:4px}
+.step-btn button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:20px}
+.step-btn b{min-width:36px;text-align:center;font-size:17px}
+.ing{display:flex;justify-content:space-between;gap:12px;padding-block:12px;border-bottom:1px solid var(--line);font-size:17px}
+.ing span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sticky{position:fixed;bottom:0;inset-inline:0;padding:12px 20px 24px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.seg{display:flex;background:var(--surface);border-radius:999px;padding:4px}
+.seg span{flex:1;text-align:center;padding:8px;border-radius:999px;font-weight:600;font-size:15px;color:var(--muted)}
+.seg .on{background:var(--card);color:var(--ink)}
+[data-d=b] .seg{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+[data-d=b] .seg span{border-radius:0;padding:10px}
+[data-d=b] .seg .on{background:none;box-shadow:inset 0 -2px 0 var(--primary);color:var(--ink)}
+
+/* cooking mode: dark in every direction (glare, distance) */
+.cook{--bg:#0E100E;--ink:#F3F4EF;--muted:#A6AAA0;--surface:#1B1E1A;background:var(--bg);color:var(--ink)}
+[data-d=b] .cook{--bg:#141210;--surface:#221F1B}
+[data-d=c] .cook{--bg:#08161A;--surface:#11262B}
+.cook-top{display:flex;align-items:center;justify-content:space-between;padding:36px 16px 8px}
+.prog{display:flex;gap:4px;padding:0 20px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--surface)}
+.prog i.done{background:var(--ink)}
+.prog i.now{background:var(--live)}
+.cook-step{padding:28px 20px 0;flex:1;display:flex;flex-direction:column;gap:22px}
+.cook-step .n{font-size:16px;color:var(--muted);font-weight:500}
+.cook-step p{font-size:30px;line-height:1.35;font-weight:500}
+[data-d=b] .cook-step p{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:31px}
+.step-ing{display:flex;flex-wrap:wrap;gap:8px}
+.step-ing span{background:var(--surface);border-radius:12px;padding:10px 14px;font-size:17px}
+.step-ing b{font-weight:600}
+.timer{display:flex;align-items:center;justify-content:space-between;background:var(--live);color:var(--on-live);border-radius:var(--r-card);padding:16px 20px}
+.timer b{font-size:40px;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.02em}
+.cook-nav{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:20px 20px 28px}
+.cook-nav .btn{height:64px}
+.cook-nav .back{background:var(--surface);color:var(--ink)}
+.cook-nav .next{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const q = new URLSearchParams(location.search)
+const d = q.get('d') || 'a', s = q.get('s') || 'home', theme = q.get('t') || 'light'
+document.body.dataset.d = d; document.body.dataset.t = theme
+const P = n => `https://assets.tugy.dev/${n}.jpg`
+const photos = {
+  pom: P('cauldron-of-chicken-legs-caramelized-in-pomegran'), paella: P('chicken-and-vegetable-paella'), butter: P('butter-chicken'),
+  stew: P('a-festive-stew-of-chickpea-meatballs-caramelized'), challah: P('a-festive-apple-and-honey-challah-for-rosh-hasha'),
+  choc: P('chocolate-cake'), melon: P('asian-melon-salad'), crumble: P('apple-and-berry-crumble'), skewers: P('chicken-skewers-on-quinoa-and-cranberry-salad'),
+  pumpkin: P('chestnut-pumpkin-stuffed-with-all-vegan-goodness'),
+}
+const icon = p => `<svg class="ico" viewBox="0 0 24 24">${p}</svg>`
+const I = {
+  search: icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  home: icon('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  book: icon('<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5zM20 19v3H6"/>'),
+  plus: icon('<path d="M12 5v14M5 12h14"/>'),
+  cart: icon('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6.2"/>'),
+  me: icon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  back: icon('<path d="m9 6 6 6-6 6"/>'), heart: icon('<path d="M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-3 4.6 4.6 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'),
+  share: icon('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+  close: icon('<path d="M6 6l12 12M18 6 6 18"/>'), pause: icon('<path d="M8 5v14M16 5v14"/>'), clock: icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  play: icon('<path d="M7 4v16l13-8z"/>'),
+}
+const G = `<svg class="g" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`
+const img = (src, cls = 'photo', style = '') => `<div class="${cls}" style="${style}"><img src="${src}" alt=""></div>`
+const nav = on => `<nav class="nav">${[
+  ['home', 'מטבח', I.home], ['book', 'ספר מתכונים', I.book], ['add', 'הוספה', I.plus], ['cart', 'קניות', I.cart], ['me', 'אני', I.me],
+].map(([k, l, i]) => `<a class="${k === on ? 'on' : ''} ${k === 'add' ? 'add' : ''}"><span class="pill">${i}</span>${l}</a>`).join('')}</nav>`
+const dish = [
+  ['pom', 'שוקי עוף ברימונים וסילאן', '1:30 שעות', 'בשרי'],
+  ['paella', 'פאייה עוף וירקות', '55 דק׳', 'בשרי'],
+  ['stew', 'קציצות חומוס בתבשיל חגיגי', '1:10 שעות', 'פרווה'],
+  ['melon', 'סלט מלון אסייתי', '15 דק׳', 'פרווה'],
+  ['crumble', 'קראמבל תפוחים ופירות יער', '50 דק׳', 'חלבי'],
+  ['skewers', 'שיפודי עוף על קינואה וחמוציות', '40 דק׳', 'בשרי'],
+]
+const card = ([k, t, time, kind]) => `<div>${img(photos[k], 'photo', 'aspect-ratio:4/5')}<div class="card-title">${t}</div><div class="meta"><span>${time}</span><span>${kind}</span></div></div>`
+
+const screens = {
+  signin: () => `<main class="screen">
+    <div class="signin-photos">
+      <div class="lang"><span class="on">עברית</span><span>English</span></div>
+      <div class="mosaic">${img(photos.pom, '')}${img(photos.challah, '')}${img(photos.melon, '')}</div>
+      ${d === 'b' ? `<div class="scrim"></div><div class="over"><h1 class="t">המטבח של טוגי</h1></div>` : ''}
+    </div>
+    <section class="signin-body">
+      ${d === 'b' ? '' : `<h1 class="t">המטבח של טוגי</h1>`}
+      <p class="muted">המתכונים של המשפחה, רשימת הקניות והבישול של הערב, במקום אחד.</p>
+      <div style="height:8px"></div>
+      <button class="btn primary">${G}המשך עם Google</button>
+      <button class="btn plain">התחברות דרך הדפדפן</button>
+    </section>
+  </main>`,
+
+  home: () => {
+    const cont = `<div class="cont">${img(photos.pom)}<div style="flex:1"><span style="font-size:13px;font-weight:600">ממשיכים לבשל</span><b>שוקי עוף ברימונים וסילאן</b><span style="font-size:13.5px">שלב 3 מתוך 7, טיימר 18:42</span><div class="bar"><i></i></div></div></div>`
+    if (d === 'b') return `<main class="screen">
+      <div class="hero">${img(photos.paella, '')}<div class="scrim"></div>
+        <div class="top" style="position:absolute;top:28px;inset-inline:0;color:#fff"><span class="t" style="font-size:22px">המטבח של טוגי</span><span class="round">${I.search}</span></div>
+        <div class="over"><div class="kicker">מה מבשלים הערב</div><h2 class="t">פאייה עוף וירקות</h2><div style="font-size:15px;opacity:.9;margin-top:6px">55 דק׳, 6 מנות, בשרי</div></div></div>
+      <div class="pad" style="padding-top:20px;display:flex;flex-direction:column;gap:20px">
+        ${cont}
+        <div class="chips"><span class="chip on">הכול</span><span class="chip">ארוחת ערב</span><span class="chip">אפייה</span><span class="chip">סלטים</span><span class="chip">שבת</span></div>
+        <div><div class="section-h"><h2 class="t">נוספו לאחרונה</h2><a>הכול</a></div>
+        ${dish.slice(1, 5).map(([k, t, time, kind]) => `<div class="row">${img(photos[k])}<div><b>${t}</b><div class="meta"><span>${time}</span><span>${kind}</span></div></div></div>`).join('')}</div>
+      </div>${nav('home')}</main>`
+    if (d === 'c') return `<main class="screen">
+      <div class="status"></div>
+      <div class="top"><div><div class="muted" style="font-size:15px">ערב טוב, טוגי</div><div class="t" style="font-size:28px">מה מבשלים?</div></div><div class="avatar">ט</div></div>
+      <div class="pad" style="display:flex;flex-direction:column;gap:18px;padding-top:12px">
+        <div class="search">${I.search}חיפוש מתכון או מצרך</div>
+        ${cont}
+        <div class="chips"><span class="chip on">הכול</span><span class="chip">ארוחת ערב</span><span class="chip">אפייה</span><span class="chip">סלטים</span></div>
+        <div class="grid">${dish.map(([k, t, time, kind]) => `<div class="tile">${img(photos[k])}<div class="card-title">${t}</div><div class="meta"><span>${time}</span><span>${kind}</span></div></div>`).join('')}</div>
+      </div>${nav('home')}</main>`
+    return `<main class="screen">
+      <div class="status"></div>
+      <div class="top"><span class="t" style="font-size:24px">המטבח של טוגי</span><div class="avatar">ט</div></div>
+      <div class="pad" style="display:flex;flex-direction:column;gap:22px;padding-top:12px">
+        <div class="search">${I.search}חיפוש מתכון או מצרך</div>
+        ${cont}
+        <div><div class="section-h"><h2 class="t">השבוע במטבח</h2><a>לתכנון</a></div>
+          <div class="rail">${['paella', 'challah', 'butter'].map((k, i) => `<div style="width:150px;flex:none">${img(photos[k], 'photo', 'aspect-ratio:1')}<div class="card-title">${['ראשון', 'שישי', 'שבת'][i]}</div><div class="meta">${[dish[1][1], 'חלת תפוחים ודבש', 'באטר צ׳יקן'][i]}</div></div>`).join('')}</div></div>
+        <div><div class="section-h"><h2 class="t">כל המתכונים</h2><span class="muted" style="font-size:14px">128 מתכונים</span></div>
+          <div class="chips" style="margin-bottom:14px"><span class="chip on">הכול</span><span class="chip">ארוחת ערב</span><span class="chip">אפייה</span><span class="chip">סלטים</span></div>
+          <div class="grid">${dish.map(card).join('')}</div></div>
+      </div>${nav('home')}</main>`
+  },
+
+  recipe: () => `<main class="screen">
+    <div class="r-hero">${img(photos.pom, '')}<div class="tools"><span class="round">${I.back}</span><span style="display:flex;gap:8px"><span class="round">${I.share}</span><span class="round">${I.heart}</span></span></div></div>
+    <div class="r-sheet">
+      <div><h1 class="t">שוקי עוף ברימונים וסילאן</h1><p class="muted" style="margin-top:8px">שוקיים שמתקרמלות לאט בסיר אחד, עם מיץ רימונים, סילאן ובצל סגול. מנה לשישי בערב.</p></div>
+      <div class="facts"><div><b>20 דק׳</b>הכנה</div><div><b>1:10</b>בישול</div><div><b>6</b>מנות</div><div><b>בשרי</b>כשרות</div></div>
+      <div class="seg"><span class="on">מצרכים</span><span>הוראות</span><span>הערות</span></div>
+      <div class="serv"><span style="font-weight:600;font-size:17px">כמה סועדים?</span><span class="step-btn"><button>−</button><b>6</b><button>+</button></span></div>
+      <div>${[['שוקי עוף', '12 יחידות'], ['מיץ רימונים', '1 כוס'], ['סילאן', '3 כפות'], ['בצל סגול', '2, פרוסים'], ['שיני שום', '6'], ['פלפל אנגלי', '½ כפית'], ['גרגרי רימון', 'להגשה']].map(([n, a]) => `<div class="ing"><span>${n}</span><span>${a}</span></div>`).join('')}</div>
+    </div>
+    <div class="sticky"><button class="btn primary">${I.play}מתחילים לבשל</button></div>
+  </main>`,
+
+  cook: () => `<main class="screen cook">
+    <div class="cook-top"><span class="round" style="background:var(--surface)">${I.close}</span><span style="font-weight:600">שוקי עוף ברימונים וסילאן</span><span style="width:44px"></span></div>
+    <div class="prog"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i></div>
+    <div class="cook-step">
+      <span class="n">שלב 3 מתוך 7</span>
+      <p>מחזירים את השוקיים לסיר, יוצקים את מיץ הרימונים והסילאן ומביאים לרתיחה עדינה. מכסים ומבשלים על אש נמוכה.</p>
+      <div class="step-ing"><span><b>1 כוס</b> מיץ רימונים</span><span><b>3 כפות</b> סילאן</span><span><b>12</b> שוקי עוף</span></div>
+      <div class="timer"><div><div style="font-size:14px;font-weight:600">טיימר רץ</div><b>18:42</b></div><span class="round" style="background:rgba(0,0,0,.15);color:inherit">${I.pause}</span></div>
+    </div>
+    <div class="cook-nav"><button class="btn back">הקודם</button><button class="btn next">השלב הבא</button></div>
+  </main>`,
+}
+document.getElementById('app').innerHTML = screens[s]()
+</script>
+</body>
+</html>
