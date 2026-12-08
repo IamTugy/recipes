@@ -9,6 +9,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(app_update())
         .plugin(auth_tab())
+        .plugin(google_sign_in())
         .run(tauri::generate_context!())
         .expect("the app failed to start");
 }
@@ -31,6 +32,17 @@ fn auth_tab<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             _api.register_android_plugin("dev.tugy.recipes", "AuthTabPlugin")?;
+            Ok(())
+        })
+        .build()
+}
+
+// Native "Sign in with Google" through Android's Credential Manager (GoogleSignInPlugin.kt). Android only.
+fn google_sign_in<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("google-sign-in")
+        .setup(|_app, _api| {
+            #[cfg(target_os = "android")]
+            _api.register_android_plugin("dev.tugy.recipes", "GoogleSignInPlugin")?;
             Ok(())
         })
         .build()

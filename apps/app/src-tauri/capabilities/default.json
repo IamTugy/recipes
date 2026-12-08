@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The cookbook's window, on the website only: open links in the system browser, sign in in a Custom Tab and receive its link, schedule timer alarms and update the app.",
+  "description": "The cookbook's window, on the website only: open links in the system browser, sign in with Google natively (or in an Auth Tab) and receive its link, schedule timer alarms and update the app.",
   "windows": [
     "main"
   ],
@@ -11,7 +11,8 @@
     "deep-link:default",
     "notification:default",
     "app-update:default",
-    "auth-tab:default"
+    "auth-tab:default",
+    "google-sign-in:default"
   ],
   "remote": {
     "urls": [
