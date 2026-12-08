@@ -1,16 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Post, Req } from '@nestjs/common'
-import { Request } from 'express'
+import { Body, Controller, Delete, Get, Logger, Param, Post, Req, Res } from '@nestjs/common'
+import { Request, Response } from 'express'
 import { CookTogetherMutation, CookTogetherService } from './cook-together.service'
 import { CreateCookTogetherDto } from './dto/create-cook-together.dto'
+import { CookTogetherStream } from './cook-together.stream'
 import { ActivityLogService } from '../activity-log/activity-log.service'
 
 type AuthedRequest = Request & { userId: string }
 
 @Controller('cook-together')
 export class CookTogetherController {
+  private readonly logger = new Logger(CookTogetherController.name)
+
   constructor(
     private readonly cookTogetherService: CookTogetherService,
     private readonly activityLog: ActivityLogService,
+    private readonly stream: CookTogetherStream,
   ) {}
 
   @Get('current')
@@ -28,6 +32,37 @@ export class CookTogetherController {
   @Get(':code')
   async get(@Param('code') code: string, @Req() req: AuthedRequest) {
     return this.cookTogetherService.getRoom(code, req.userId)
+  }
+
+  // Server-sent events: the room now, then again after every change, until the room ends or the client goes away.
+  // Only someone in the room can open it (403/404 otherwise, before the stream starts). Read-only, so no activity log.
+  @Get(':code/events')
+  async events(@Param('code') code: string, @Req() req: AuthedRequest, @Res() res: Response) {
+    const room = await this.cookTogetherService.getRoom(code, req.userId)
+    res.status(200).set({
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      // no-transform keeps Cloudflare and nginx from compressing (and so holding back) the stream; X-Accel-Buffering
+      // turns off nginx's response buffering for this one response.
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    })
+    res.flushHeaders()
+    req.socket.setTimeout(0)
+    req.socket.setNoDelay(true)
+    try {
+      const close = await this.stream.open({
+        code: room.code,
+        userId: req.userId,
+        sink: { write: chunk => { res.write(chunk) }, end: () => { res.end() } },
+      })
+      req.on('close', close)
+      if (req.destroyed) close()
+    } catch (err) {
+      // The headers are out, so there's no error status to send: end the stream and let the client reconnect.
+      this.logger.error(`Failed to open the stream of room ${room.code}`, err instanceof Error ? err.stack : err)
+      res.end()
+    }
   }
 
   @Post(':code/join')
