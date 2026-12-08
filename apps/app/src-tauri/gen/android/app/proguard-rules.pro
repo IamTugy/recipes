@@ -25,3 +25,7 @@
 -keep class androidx.credentials.playservices.** {
   *;
 }
+# Sign-in failures are logged and shown by their exception's class name (GoogleSignInPlugin.kt): keep those names, so a
+# release build says GetCredentialCancellationException instead of a shrunk one like "cn".
+-keepnames class androidx.credentials.exceptions.** extends java.lang.Throwable
+-keepnames class com.google.android.libraries.identity.googleid.** extends java.lang.Throwable
