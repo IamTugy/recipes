@@ -7,6 +7,8 @@ import { RecipesService } from '../recipes/recipes.service'
 import { UsersService } from '../users/users.service'
 import { CookLogService } from '../cook-log/cook-log.service'
 import { CookTogetherPlanner } from './cook-together-planner.service'
+import { CookTogetherEvents } from './cook-together.events'
+import { CookTogetherChange } from '@recipes/contract'
 import { buildTasks, PlanStepGroup } from './cook-together.plan'
 import { assignPending, computeProgress, taskEstimate } from './cook-together.schedule'
 import { CookTogetherRoom, CookTogetherTask, CookTogetherView } from './cook-together.types'
@@ -58,6 +60,7 @@ export class CookTogetherService {
     private readonly usersService: UsersService,
     private readonly cookLogService: CookLogService,
     private readonly planner: CookTogetherPlanner,
+    private readonly events: CookTogetherEvents,
   ) {}
 
   // ---- reads ----
@@ -65,6 +68,14 @@ export class CookTogetherService {
   async getRoom(code: string, userId: string): Promise<CookTogetherView> {
     const room = await this.readRoom(code)
     this.requireParticipant(room, userId)
+    return this.toView(room, userId)
+  }
+
+  // The room as this user sees it now, or null once it's gone or they're no longer in it - what a live stream sends
+  // after each change.
+  async viewFor(code: string, userId: string): Promise<CookTogetherView | null> {
+    const room = await this.tryReadRoom(code)
+    if (!room || !room.participants.some(p => p.userId === userId)) return null
     return this.toView(room, userId)
   }
 
@@ -95,6 +106,7 @@ export class CookTogetherService {
       recipeTitle: recipe.title,
       recipeTitleHe: recipe.titleHe,
       hostId: userId,
+      revision: 0,
       status: 'lobby',
       createdAt: now,
       participants: [await this.newParticipant(userId, now)],
@@ -113,7 +125,7 @@ export class CookTogetherService {
     if (!existing) throw new NotFoundException('Cook-together room not found')
     const participant = await this.newParticipant(userId, new Date().toISOString())
 
-    const { room } = await this.mutate(normalized, current => {
+    const { room } = await this.mutate(normalized, 'joined', current => {
       if (current.participants.some(p => p.userId === userId)) return
       if (current.status === 'finished') throw new BadRequestException('This cook is already finished')
       if (current.participants.length >= MAX_PARTICIPANTS) {
@@ -150,7 +162,7 @@ export class CookTogetherService {
       snapshot.participants.map(p => p.userId),
     )
 
-    const { room } = await this.mutate(normalized, current => {
+    const { room } = await this.mutate(normalized, 'started', current => {
       this.requireHost(current, userId)
       if (current.status !== 'lobby') throw new BadRequestException('This cook has already started')
       current.tasks = plan.tasks
@@ -171,7 +183,7 @@ export class CookTogetherService {
   // things went differently than planned). Never touches finished or
   // in-progress tasks.
   async resplit(code: string, userId: string): Promise<CookTogetherView> {
-    const { room } = await this.mutate(this.normalizeCode(code), current => {
+    const { room } = await this.mutate(this.normalizeCode(code), 'resplit', current => {
       this.requireHost(current, userId)
       this.requireCooking(current)
       this.rebalance(current)
@@ -182,7 +194,7 @@ export class CookTogetherService {
   // Host only. Ends the session for everyone as finished - used when the
   // group is done but didn't tick off every step.
   async finish(code: string, userId: string): Promise<CookTogetherMutation> {
-    return this.mutateWithFinish(this.normalizeCode(code), current => {
+    return this.mutateWithFinish(this.normalizeCode(code), 'finished', current => {
       this.requireHost(current, userId)
       this.requireCooking(current)
     }, userId, true)
@@ -198,6 +210,7 @@ export class CookTogetherService {
       await client.del(roomKey(normalized))
       for (const p of room.participants) await this.clearPointer(p.userId, normalized)
     })
+    await this.events.publish({ code: normalized, change: 'cancelled' })
   }
 
   // ---- tasks ----
@@ -205,7 +218,7 @@ export class CookTogetherService {
   // Takes a task for yourself without starting it (e.g. to grab one that's
   // currently someone else's while they're busy).
   async claimTask(code: string, userId: string, taskId: string): Promise<CookTogetherView> {
-    const { room } = await this.mutate(this.normalizeCode(code), current => {
+    const { room } = await this.mutate(this.normalizeCode(code), 'task_claimed', current => {
       this.requireParticipant(current, userId)
       this.requireCooking(current)
       const task = this.findTask(current, taskId)
@@ -216,7 +229,7 @@ export class CookTogetherService {
   }
 
   async startTask(code: string, userId: string, taskId: string): Promise<CookTogetherView> {
-    const { room } = await this.mutate(this.normalizeCode(code), current => {
+    const { room } = await this.mutate(this.normalizeCode(code), 'task_started', current => {
       this.requireParticipant(current, userId)
       this.requireCooking(current)
       const task = this.findTask(current, taskId)
@@ -233,7 +246,7 @@ export class CookTogetherService {
   }
 
   async completeTask(code: string, userId: string, taskId: string): Promise<CookTogetherMutation> {
-    return this.mutateWithFinish(this.normalizeCode(code), current => {
+    return this.mutateWithFinish(this.normalizeCode(code), 'task_completed', current => {
       this.requireParticipant(current, userId)
       this.requireCooking(current)
       const task = this.findTask(current, taskId)
@@ -254,7 +267,7 @@ export class CookTogetherService {
 
   // Undo an accidental "done".
   async reopenTask(code: string, userId: string, taskId: string): Promise<CookTogetherView> {
-    const { room } = await this.mutate(this.normalizeCode(code), current => {
+    const { room } = await this.mutate(this.normalizeCode(code), 'task_reopened', current => {
       this.requireParticipant(current, userId)
       this.requireCooking(current)
       const task = this.findTask(current, taskId)
@@ -290,6 +303,7 @@ export class CookTogetherService {
   }
 
   private async saveRoom(room: CookTogetherRoom): Promise<void> {
+    room.revision = (room.revision ?? 0) + 1
     const ttl = room.status === 'finished' ? FINISHED_ROOM_TTL_SECONDS : ROOM_TTL_SECONDS
     await this.redis.getClient().set(roomKey(room.code), JSON.stringify(room), 'EX', ttl)
   }
@@ -339,18 +353,22 @@ export class CookTogetherService {
 
   private async mutate(
     code: string,
+    change: CookTogetherChange,
     fn: (room: CookTogetherRoom) => void,
   ): Promise<{ room: CookTogetherRoom }> {
-    return this.withLock(code, async () => {
+    const result = await this.withLock(code, async () => {
       const room = await this.readRoom(code)
       fn(room)
       await this.saveRoom(room)
       return { room }
     })
+    await this.events.publish({ code, change })
+    return result
   }
 
   private async mutateWithFinish(
     code: string,
+    change: CookTogetherChange,
     fn: (room: CookTogetherRoom) => void,
     userId: string,
     forceFinish: boolean,
@@ -363,6 +381,7 @@ export class CookTogetherService {
       await this.saveRoom(current)
       return { room: current, justFinished: before !== 'finished' && current.status === 'finished' }
     })
+    await this.events.publish({ code, change: justFinished ? 'finished' : change })
     const view = this.toView(room, userId)
     if (!justFinished) return { view }
 
@@ -430,6 +449,7 @@ export class CookTogetherService {
       await this.saveRoom(room)
       await this.clearPointer(userId, code)
     })
+    await this.events.publish({ code, change: 'left' })
   }
 
   private async clearPointer(userId: string, code: string): Promise<void> {
@@ -462,6 +482,7 @@ export class CookTogetherService {
   private toView(room: CookTogetherRoom, viewerId: string): CookTogetherView {
     return {
       ...room,
+      revision: room.revision ?? 0,
       viewerId,
       tasks: room.tasks.map(t => ({ ...t, estimatedMinutes: taskEstimate(t) })),
       progress: computeProgress(room, Date.now()),
