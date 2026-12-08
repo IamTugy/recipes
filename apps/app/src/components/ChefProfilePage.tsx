@@ -8,6 +8,7 @@ import RecipeCardSkeleton from './RecipeCardSkeleton'
 import Avatar from './Avatar'
 import { EmptyState } from './EmptyState'
 import { FollowButton } from './social/FollowButton'
+import { FriendButton } from './social/FriendButton'
 import { recipeGridClass } from './recipeGrid'
 import { t } from '../i18n'
 
@@ -32,7 +33,12 @@ export default function ChefProfilePage() {
             {loading ? tx.loading : `${recipes.length} ${tx.publishedRecipes} · ${tx.followers(followerCount)}`}
           </p>
         </div>
-        {!loading && <FollowButton userId={userId} className="phone:w-full phone:justify-center" />}
+        {!loading && (
+          <div className="flex gap-2 phone:w-full">
+            <FriendButton userId={userId} className="phone:flex-1" />
+            <FollowButton userId={userId} className="phone:flex-1 phone:justify-center" />
+          </div>
+        )}
       </header>
 
       {loading ? (

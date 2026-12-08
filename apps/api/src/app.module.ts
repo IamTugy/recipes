@@ -21,6 +21,7 @@ import { ShareModule } from './share/share.module'
 import { RankingModule } from './ranking/ranking.module'
 import { JobsModule } from './jobs/jobs.module'
 import { FollowsModule } from './follows/follows.module'
+import { FriendsModule } from './friends/friends.module'
 import { ReportsModule } from './reports/reports.module'
 import { NotificationsModule } from './notifications/notifications.module'
 import { TimersModule } from './timers/timers.module'
@@ -49,6 +50,7 @@ import { CookTogetherModule } from './cook-together/cook-together.module'
     RankingModule,
     JobsModule,
     FollowsModule,
+    FriendsModule,
     ReportsModule,
     NotificationsModule,
     TimersModule,

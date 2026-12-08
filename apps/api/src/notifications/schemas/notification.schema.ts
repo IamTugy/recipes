@@ -3,7 +3,7 @@ import { Document } from 'mongoose'
 
 // Kept as a union (not a bare string) so adding a new trigger is a type
 // error everywhere this needs updating, not a silent gap.
-export type NotificationType = 'new_follower' | 'new_rating'
+export type NotificationType = 'new_follower' | 'new_rating' | 'friend_request' | 'friend_accepted'
 
 export type NotificationDocument = Notification & Document
 
@@ -13,7 +13,7 @@ export class Notification {
   @Prop({ required: true, index: true })
   userId!: string
 
-  @Prop({ required: true, enum: ['new_follower', 'new_rating'] })
+  @Prop({ required: true, enum: ['new_follower', 'new_rating', 'friend_request', 'friend_accepted'] })
   type!: NotificationType
 
   // Whoever triggered it (the new follower / the rater) - resolved to a
