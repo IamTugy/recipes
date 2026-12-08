@@ -1071,7 +1071,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         </div>
 
         {/* Save stays under the thumb while the form scrolls (docs/DESIGN.md §0, principle 3). */}
-        <div className="sticky bottom-tab-bar z-20 -mx-5 flex items-center gap-3 bg-bg/95 px-5 py-3 pb-safe-bottom backdrop-blur-md tablet:-mx-8 tablet:px-8">
+        <div className="sticky bottom-above-bars z-20 -mx-5 flex items-center gap-3 bg-bg/95 px-5 py-3 pb-safe-bottom backdrop-blur-md tablet:-mx-8 tablet:px-8">
           <button type="submit" disabled={saving || (isEditing && !hasUnsavedChanges)} className="btn-primary h-14 flex-1 text-lg disabled:opacity-50 tablet:flex-none tablet:px-10">
             {saving
               ? (tx.saving)
