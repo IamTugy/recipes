@@ -110,14 +110,14 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
         onClick={e => e.stopPropagation()}
         aria-label={tx.activeTimers}
         title={tx.activeTimers}
-        className="relative w-8 h-8 flex items-center justify-center rounded-full text-ink/55 bg-transparent hover:text-cobalt transition-colors"
+        className="relative w-8 h-8 flex items-center justify-center rounded-full text-ink/55 bg-transparent hover:text-wine transition-colors"
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <circle cx="12" cy="13" r="8" />
           <path strokeLinecap="round" d="M12 9v4l3 2M9 2h6" />
         </svg>
         {sorted.length > 1 && (
-          <span className="absolute -top-1 -inset-e-1 min-w-[16px] h-4 px-1 rounded-full bg-cobalt text-[10px] font-bold text-bg flex items-center justify-center">
+          <span className="absolute -top-1 -inset-e-1 min-w-[16px] h-4 px-1 rounded-full bg-wine-fill text-[10px] font-bold text-bg flex items-center justify-center">
             {sorted.length}
           </span>
         )}
@@ -133,7 +133,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
             <ul className="space-y-1">
               {sorted.map(timer => (
                 <li key={timer.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-tint/5">
-                  <span className={`text-sm font-semibold tabular-nums shrink-0 ${timer.running ? 'text-cobalt' : 'text-ink/50'}`}>
+                  <span className={`text-sm font-semibold tabular-nums shrink-0 ${timer.running ? 'text-wine' : 'text-ink/50'}`}>
                     {formatDockDuration(timer.remainingSeconds)}
                   </span>
                   <span className="flex-1 min-w-0 text-sm text-ink/80 truncate">{timer.label}</span>
@@ -167,7 +167,7 @@ function ActiveTimersButton({ timers, lang, tx, onToggle, onRemove }: {
 
 // Round 44px controls in the cooking header: big enough to hit with a floury thumb.
 const dockIconButton =
-  'flex size-11 items-center justify-center rounded-full text-ink/80 transition-colors hover:bg-tint/5 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-cobalt'
+  'flex size-11 items-center justify-center rounded-full text-ink/80 transition-colors hover:bg-tint/5 hover:text-wine focus-visible:outline-2 focus-visible:outline-wine'
 
 export default function CookDock({
   lang, ingredients, checkedIngredients, onToggleIngredient, multiplier,
@@ -530,7 +530,7 @@ export default function CookDock({
                     const first = steps[wizardIndex]
                     if (first) onStepEntered(`${first.groupIdx}-${first.stepIdx}`, first.stepNum)
                   }}
-                  className="flex h-16 w-full items-center justify-center gap-2 rounded-full bg-cobalt text-lg font-semibold text-on-cobalt transition-opacity hover:opacity-90"
+                  className="flex h-16 w-full items-center justify-center gap-2 rounded-full bg-wine-fill text-lg font-semibold text-on-wine transition-opacity hover:opacity-90"
                 >
                   {tx.next}
                   <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />
@@ -560,7 +560,7 @@ export default function CookDock({
               >
                 <div key={stepKey} className="mx-auto flex max-w-3xl flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
                   <div className="flex items-end gap-3">
-                    <span className={`font-display text-8xl leading-none font-bold tabular-nums ${checked ? 'text-herb' : 'text-saffron'}`}>
+                    <span className={`text-7xl leading-none font-semibold tabular-nums ${checked ? 'text-herb' : 'text-saffron'}`}>
                       {checked ? <Check aria-hidden className="size-20" strokeWidth={3} /> : step.stepNum}
                     </span>
                     <span className="pb-2 text-lg text-ink/60">{tx.stepOf(wizardIndex + 1, steps.length)}</span>
@@ -649,7 +649,7 @@ export default function CookDock({
                 </button>
                 <button type="button"
                   onClick={goNext}
-                  className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-cobalt text-xl font-semibold text-on-cobalt transition-opacity hover:opacity-90"
+                  className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-wine-fill text-xl font-semibold text-on-wine transition-opacity hover:opacity-90"
                 >
                   {isLastStep ? tx.finish : tx.next}
                   {isLastStep ? <Check aria-hidden className="size-6" /> : <ArrowRight aria-hidden className="size-6 rtl:-scale-x-100" />}

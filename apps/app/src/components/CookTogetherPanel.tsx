@@ -124,7 +124,7 @@ function JoinForm({ cookTogether, tx }: { cookTogether: CookTogether; tx: Tx }) 
         autoCapitalize="characters"
         autoComplete="off"
         dir="ltr"
-        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl tracking-[0.4em] text-ink placeholder:text-ink/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-cobalt/50"
+        className="w-full rounded-xl bg-tint/5 border border-tint/10 px-4 py-3 text-center text-2xl tracking-[0.4em] text-ink placeholder:text-ink/20 placeholder:tracking-normal placeholder:text-base focus:outline-hidden focus:border-wine/50"
       />
       <button type="submit" disabled={!valid || cookTogether.busy} className="btn-primary w-full disabled:opacity-50">
         {tx.ctJoin}
@@ -142,7 +142,7 @@ function PersonRow({ p, room, tx, extra }: { p: CookTogetherParticipant; room: C
         {p.userId === room.viewerId && <span className="text-ink/40"> ({tx.ctYou})</span>}
       </span>
       {p.userId === room.hostId && (
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-cobalt border border-cobalt/30 rounded-full px-2 py-0.5">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-wine border border-wine/30 rounded-full px-2 py-0.5">
           {tx.ctHost}
         </span>
       )}
@@ -179,7 +179,7 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
         <div className="text-center space-y-2">
           <p className="text-xs uppercase tracking-wide text-ink/40">{tx.ctCodeLabel}</p>
-          <p dir="ltr" className="text-4xl tracking-[0.3em] text-cobalt select-all">{room.code}</p>
+          <p dir="ltr" className="text-4xl tracking-[0.3em] text-wine select-all">{room.code}</p>
           <div className="flex items-center justify-center gap-2 pt-1">
             <button type="button" onClick={share} className="btn-ghost text-xs">{tx.ctShare}</button>
             <button type="button" onClick={copy} className="btn-ghost text-xs">{tx.ctCopyCode}</button>
@@ -367,7 +367,7 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
 
   return (
     <li className={`rounded-xl border px-3 py-2.5 space-y-1.5 ${
-      task.status === 'in_progress' ? 'border-cobalt/40 bg-cobalt/6' : 'border-tint/8 bg-tint/2'
+      task.status === 'in_progress' ? 'border-wine/40 bg-wine/6' : 'border-tint/8 bg-tint/2'
     } ${task.status === 'done' ? 'opacity-60' : ''}`}>
       <div className="flex items-start gap-2">
         <span className="shrink-0 mt-0.5 text-[11px] font-semibold text-ink/40">{tx.ctStepN(task.stepNum)}</span>
@@ -379,7 +379,7 @@ function TaskRow({ task, room, cookTogether, tx, lang, now }: {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/40">
         <span>{tx.ctMin(task.activeMinutes + task.waitMinutes)}{task.waitMinutes > 0 && ` (${tx.ctPlusWait(task.waitMinutes)})`}</span>
         {task.status === 'in_progress' && (
-          <span className="text-cobalt">{tx.ctInProgress} · {formatDockDuration(elapsedSeconds)}</span>
+          <span className="text-wine">{tx.ctInProgress} · {formatDockDuration(elapsedSeconds)}</span>
         )}
         {blockedBy.length > 0 && <span>{tx.ctWaitingOn(Math.min(...blockedBy.map(b => b.stepNum)))}</span>}
       </div>

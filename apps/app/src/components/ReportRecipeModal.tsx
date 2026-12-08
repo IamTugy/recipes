@@ -35,7 +35,7 @@ export default function ReportRecipeModal({ open, lang, submitting, onSubmit, on
               name="report-reason"
               checked={reason === r}
               onChange={() => setReason(r)}
-              className="accent-cobalt"
+              className="accent-wine"
             />
             {tx.reportReasons[r]}
           </label>

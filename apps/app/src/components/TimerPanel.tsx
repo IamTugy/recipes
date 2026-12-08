@@ -23,7 +23,7 @@ function MiniRing({ timer, size = 36 }: { timer: TimerState; size?: number }) {
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgb(var(--tint)/0.1)" strokeWidth="3" />
       <circle
         cx={size/2} cy={size/2} r={r} fill="none"
-        stroke={timer.done ? 'rgb(var(--herb))' : timer.running ? 'rgb(var(--cobalt))' : 'rgb(var(--ink)/0.3)'}
+        stroke={timer.done ? 'rgb(var(--herb))' : timer.running ? 'rgb(var(--wine))' : 'rgb(var(--ink)/0.3)'}
         strokeWidth="3"
         strokeDasharray={`${circ * pct} ${circ}`}
         strokeLinecap="round"
@@ -150,7 +150,7 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
           className="absolute left-0 top-0 h-full transition-all duration-500"
           style={{
             width: `${progressTimer.done ? 100 : (progressTimer.remainingSeconds / progressTimer.totalSeconds) * 100}%`,
-            background: progressTimer.done ? 'rgb(var(--herb))' : 'rgb(var(--cobalt))',
+            background: progressTimer.done ? 'rgb(var(--herb))' : 'rgb(var(--wine))',
           }}
         />
       </div>

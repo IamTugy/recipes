@@ -41,7 +41,7 @@ export default function PostCookReviewModal({
             aria-label={`${n} ★`}
             className="text-2xl leading-none p-1"
           >
-            <span className={n <= (hoverRating ?? userRating ?? 0) ? 'text-cobalt' : 'text-ink/20'}>★</span>
+            <span className={n <= (hoverRating ?? userRating ?? 0) ? 'text-wine' : 'text-ink/20'}>★</span>
           </button>
         ))}
       </div>
@@ -52,7 +52,7 @@ export default function PostCookReviewModal({
         rows={2}
         maxLength={500}
         disabled={!userRating}
-        className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-cobalt/30 transition-colors resize-none disabled:opacity-50"
+        className="w-full bg-tint/3 border border-tint/10 rounded-lg p-3 text-sm text-ink/80 placeholder-ink/25 outline-hidden focus:border-wine/30 transition-colors resize-none disabled:opacity-50"
         dir={lang === 'he' ? 'rtl' : 'ltr'}
       />
       {reviewPhotoUrl && (

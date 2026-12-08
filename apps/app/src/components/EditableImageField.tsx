@@ -186,7 +186,7 @@ export default function EditableImageField({ image, onChange, uploadRecipeId, la
             <button
               type="button"
               onClick={() => { setModalOpen(false); setEnhanceOpen(true) }}
-              className="flex items-center justify-center gap-1.5 text-sm font-semibold text-cobalt hover:text-cobalt/80 transition-colors py-2"
+              className="flex items-center justify-center gap-1.5 text-sm font-semibold text-wine hover:text-wine/80 transition-colors py-2"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />

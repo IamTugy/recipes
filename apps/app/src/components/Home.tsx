@@ -310,7 +310,7 @@ export default function Home() {
       <header className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
           <p className="text-base text-ink/70">{tx.kitchenGreeting(partOfDay({ now: new Date() }), firstName)}</p>
-          <h1 className="font-display text-6xl leading-none font-bold text-ink roomy:text-7xl">{tx.homeTitle}</h1>
+          <h1 className="font-display text-3xl leading-tight font-bold text-ink roomy:text-4xl">{tx.homeTitle}</h1>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative max-w-xl flex-1">
@@ -323,7 +323,7 @@ export default function Home() {
               placeholder={tx.searchPlaceholder}
               aria-label={tx.searchPlaceholder}
               enterKeyHint="search"
-              className="h-14 w-full rounded-full bg-card ps-13 pe-5 text-base text-ink shadow-sm outline-none ring-cobalt placeholder:text-ink/50 focus:ring-2"
+              className="h-14 w-full rounded-full bg-card ps-13 pe-5 text-base text-ink shadow-sm outline-none ring-wine placeholder:text-ink/50 focus:ring-2"
             />
           </div>
           <button
@@ -332,7 +332,7 @@ export default function Home() {
             disabled={filtered.length === 0}
             title={tx.surpriseMe}
             aria-label={tx.surpriseMe}
-            className="flex size-14 shrink-0 items-center justify-center gap-2 rounded-full bg-card text-base font-medium text-ink/80 shadow-sm transition-colors hover:text-cobalt disabled:opacity-40 roomy:w-auto roomy:px-5"
+            className="flex size-14 shrink-0 items-center justify-center gap-2 rounded-full bg-card text-base font-medium text-ink/80 shadow-sm transition-colors hover:text-wine disabled:opacity-40 roomy:w-auto roomy:px-5"
           >
             <Dices aria-hidden className="size-5" />
             <span className="hidden roomy:inline">{tx.surpriseMe}</span>
@@ -393,7 +393,7 @@ export default function Home() {
           return (
             <div className="flex items-center gap-3 text-sm text-ink/70">
               <span>{tx.showingDishGroup(name, filtered.length)}</span>
-              <button type="button" onClick={() => setActiveGroupId(null)} className="font-medium text-cobalt hover:underline">
+              <button type="button" onClick={() => setActiveGroupId(null)} className="font-medium text-wine hover:underline">
                 {tx.clearGroupFilter}
               </button>
             </div>

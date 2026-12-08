@@ -22,7 +22,7 @@ export default function CookHistoryPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:pt-24">
-      <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.cookHistory}</h1>
+      <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.cookHistory}</h1>
 
       {loading ? (
         <div className="flex flex-col gap-4">
@@ -60,8 +60,8 @@ export default function CookHistoryPage() {
                     labelFormatter={label => monthLabel(String(label))}
                     contentStyle={{ background: 'rgb(var(--card))', border: '1px solid rgb(var(--tint) / 0.1)', borderRadius: 12, color: 'rgb(var(--ink))' }}
                   />
-                  {/* SVG fill attributes ignore CSS variables: the bars take the cobalt token through currentColor. */}
-                  <Bar dataKey="count" fill="currentColor" className="text-cobalt" radius={[8, 8, 0, 0]} />
+                  {/* SVG fill attributes ignore CSS variables: the bars take the wine token through currentColor. */}
+                  <Bar dataKey="count" fill="currentColor" className="text-wine" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </section>
@@ -78,9 +78,9 @@ export default function CookHistoryPage() {
                       <Link to="/cook-history/$recipeId" params={{ recipeId: r.recipeId }} className="group flex flex-col gap-2">
                         <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
                           {recipe && <RecipePhoto recipe={recipe} width={320} />}
-                          <span className="absolute end-2 bottom-2 rounded-full bg-cobalt px-2.5 py-1 text-xs font-semibold text-bg">{tx.timesCooked(r.count)}</span>
+                          <span className="absolute end-2 bottom-2 rounded-full bg-wine-fill px-2.5 py-1 text-xs font-semibold text-bg">{tx.timesCooked(r.count)}</span>
                         </div>
-                        <span className="line-clamp-2 text-sm font-medium text-ink group-hover:text-cobalt">{r.recipeTitle}</span>
+                        <span className="line-clamp-2 text-sm font-medium text-ink group-hover:text-wine">{r.recipeTitle}</span>
                       </Link>
                     </li>
                   )
@@ -125,7 +125,7 @@ export default function CookHistoryPage() {
 function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-3xl border border-tint/10 bg-card p-4 [&_svg]:size-5">
-      <span className="text-cobalt">{icon}</span>
+      <span className="text-wine">{icon}</span>
       <dt className="order-last text-sm text-ink/60">{label}</dt>
       <dd className="text-2xl leading-tight font-semibold text-ink tablet:text-3xl">{value}</dd>
     </div>

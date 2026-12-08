@@ -28,7 +28,7 @@ export function LanguageSwitch({ onPick, className }: { onPick?: (pick: { lang: 
             onPick?.({ lang: option.lang })
           }}
           className={cn(
-            'h-10 flex-1 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
+            'h-10 flex-1 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-wine',
             lang === option.lang ? 'bg-ink text-bg' : 'text-ink/70 hover:text-ink',
           )}
         >

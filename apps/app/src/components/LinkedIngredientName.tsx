@@ -23,7 +23,7 @@ export default function LinkedIngredientName({ recipeId, lang }: LinkedIngredien
     <Link
       to="/recipes/$id" params={{ id: recipeId }}
       onClick={e => e.stopPropagation()}
-      className="underline decoration-dotted underline-offset-2 hover:text-cobalt transition-colors"
+      className="underline decoration-dotted underline-offset-2 hover:text-wine transition-colors"
     >
       {lang === 'he' ? (recipe.titleHe || recipe.title) : recipe.title}
     </Link>

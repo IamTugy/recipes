@@ -26,7 +26,7 @@ export default function RecipePhoto({ recipe, width, alt = '', className, loadin
     )
   }
   return (
-    <div aria-hidden className="flex size-full items-center justify-center bg-linear-to-br from-cobalt/15 via-surface to-surface">
+    <div aria-hidden className="flex size-full items-center justify-center bg-linear-to-br from-wine/15 via-surface to-surface">
       <span className="text-5xl opacity-70 phone:text-4xl">{categoryEmoji[recipe.category]}</span>
     </div>
   )

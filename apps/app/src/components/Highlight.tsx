@@ -16,7 +16,7 @@ export default function Highlight({ text, query }: HighlightProps) {
     <>
       {parts.map((part, i) =>
         matchRegex.test(part) ? (
-          <mark key={i} className="bg-cobalt/30 text-ink rounded-sm px-0.5">
+          <mark key={i} className="bg-wine/30 text-ink rounded-sm px-0.5">
             {part}
           </mark>
         ) : (

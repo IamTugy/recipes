@@ -31,8 +31,8 @@ export function ThisWeek({ recipes }: { recipes: Recipe[] }) {
 
   if (planned.length === 0) {
     return (
-      <Link to="/meal-plan" className="flex min-h-20 items-center gap-4 rounded-3xl bg-card p-4 transition-colors hover:bg-cobalt/5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-cobalt/12 text-cobalt">
+      <Link to="/meal-plan" className="flex min-h-20 items-center gap-4 rounded-3xl bg-card p-4 transition-colors hover:bg-wine/5">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-wine/12 text-wine">
           <CalendarPlus aria-hidden className="size-6" />
         </span>
         <span className="flex flex-1 flex-col gap-0.5">
@@ -48,7 +48,7 @@ export function ThisWeek({ recipes }: { recipes: Recipe[] }) {
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
         <h2 className="text-2xl font-semibold text-ink">{tx.kitchenThisWeek}</h2>
-        <Link to="/meal-plan" className="text-sm font-medium text-cobalt">{tx.kitchenOpenPlan}</Link>
+        <Link to="/meal-plan" className="text-sm font-medium text-wine">{tx.kitchenOpenPlan}</Link>
       </div>
       <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 no-scrollbar tablet:-mx-8 tablet:scroll-px-8 tablet:px-8 roomy:mx-0 roomy:px-0">
         {planned.map(({ entry, recipe }) => {
@@ -66,7 +66,7 @@ export function ThisWeek({ recipes }: { recipes: Recipe[] }) {
                     {today ? tx.kitchenToday : day.toLocaleDateString(locale, { weekday: 'long' })}
                   </span>
                 </div>
-                <span className="line-clamp-2 text-sm leading-snug font-medium text-ink group-hover:text-cobalt">
+                <span className="line-clamp-2 text-sm leading-snug font-medium text-ink group-hover:text-wine">
                   {lang === 'he' ? (recipe.titleHe ?? recipe.title) : recipe.title}
                 </span>
               </Link>

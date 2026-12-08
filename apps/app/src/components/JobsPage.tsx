@@ -14,7 +14,7 @@ const STATUS_LABEL_KEY: Record<Job['status'], 'jobStatusQueued' | 'jobStatusRunn
 
 const STATUS_CLASS: Record<Job['status'], string> = {
   queued: 'bg-tint/10 text-ink/50',
-  running: 'bg-cobalt/10 text-cobalt',
+  running: 'bg-wine/10 text-wine',
   done: 'bg-herb/10 text-herb',
   failed: 'bg-red-500/10 text-red-400',
 }
@@ -46,12 +46,12 @@ export default function JobsPage() {
               {job.status === 'done' && match(job.resultRecipeIds)
                 .with([], () => null)
                 .with([P.string], ([id]) => (
-                  <Link to="/recipes/$id/edit" params={{ id }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
+                  <Link to="/recipes/$id/edit" params={{ id }} className="text-xs text-wine hover:text-wine/80 transition-colors">
                     {tx.viewResult}
                   </Link>
                 ))
                 .otherwise(ids => (
-                  <Link to="/my-recipes" className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
+                  <Link to="/my-recipes" className="text-xs text-wine hover:text-wine/80 transition-colors">
                     {tx.jobDoneBatch(ids.length)}
                   </Link>
                 ))}

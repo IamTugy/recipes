@@ -17,13 +17,13 @@ export const clerkAppearance = {
     colorForeground: token('ink'),
     colorMutedForeground: token('ink'),
     colorNeutral: token('ink'),
-    colorPrimary: token('cobalt'),
+    colorPrimary: token('wine'),
     colorPrimaryForeground: token('bg'),
     colorDanger: token('tomato'),
     colorSuccess: token('herb'),
     colorInput: token('card'),
     colorInputForeground: token('ink'),
-    colorRing: token('cobalt'),
+    colorRing: token('wine'),
     colorShadow: 'transparent',
     fontFamily: 'inherit',
     fontFamilyButtons: 'inherit',
@@ -57,16 +57,16 @@ export const signInAppearance = {
     // Clerk pins "Last used" over the label, which cuts it off. Hang it on the button's top edge instead, so the label
     // keeps the full width on the narrowest phone.
     lastAuthenticationStrategyBadge:
-      'absolute -top-2.5 inset-e-4 inset-s-auto translate-x-0 translate-y-0 rounded-full bg-cobalt px-2 py-0.5 text-xs font-semibold text-on-cobalt shadow-none',
+      'absolute -top-2.5 inset-e-4 inset-s-auto translate-x-0 translate-y-0 rounded-full bg-wine-fill px-2 py-0.5 text-xs font-semibold text-on-wine shadow-none',
     dividerLine: 'bg-tint/10',
     dividerText: 'text-sm text-ink/50',
     formFieldLabel: 'text-sm font-medium text-ink/70',
     formFieldInput:
-      'h-14 rounded-2xl border border-tint/10 bg-card px-4 text-base text-ink shadow-none placeholder:text-ink/40 focus:border-cobalt',
+      'h-14 rounded-2xl border border-tint/10 bg-card px-4 text-base text-ink shadow-none placeholder:text-ink/40 focus:border-wine',
     formButtonPrimary:
-      'h-14 rounded-full bg-cobalt bg-none text-base font-semibold text-on-cobalt shadow-none hover:bg-cobalt/90',
+      'h-14 rounded-full bg-wine-fill bg-none text-base font-semibold text-on-wine shadow-none hover:bg-wine/90',
     // The arrow says "forward". Clerk mirrors it in RTL itself (a transform); adding a flip here would cancel that.
-    footerActionLink: 'font-medium text-cobalt',
+    footerActionLink: 'font-medium text-wine',
     identityPreview: 'rounded-2xl border-tint/10 bg-card',
     otpCodeFieldInput: 'border-tint/20 text-ink',
     alert: 'rounded-2xl',

@@ -51,9 +51,9 @@ export default function ShoppingPage() {
       <PageHeader title={tx.tabShopping} subtitle={items.length > 0 ? tx.shoppingToBuy(toBuy) : undefined} />
 
       {lastCleared && lastCleared.length > 0 && (
-        <div role="status" className="flex items-center justify-between gap-2 rounded-2xl bg-cobalt/10 px-4 py-3 text-sm">
+        <div role="status" className="flex items-center justify-between gap-2 rounded-2xl bg-wine/10 px-4 py-3 text-sm">
           <span className="text-ink/80">{tx.shoppingRemoved(lastCleared.length)}</span>
-          <button type="button" onClick={undoClear} className="font-semibold text-cobalt">{tx.undo}</button>
+          <button type="button" onClick={undoClear} className="font-semibold text-wine">{tx.undo}</button>
         </div>
       )}
 

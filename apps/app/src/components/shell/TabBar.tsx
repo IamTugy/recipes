@@ -9,7 +9,7 @@ import { AddSheet } from './AddSheet'
 import { useNavLinks, type NavLink } from './navLinks'
 
 const tab =
-  'group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-xs font-medium text-ink/60 transition-colors focus-visible:outline-2 focus-visible:outline-cobalt data-[status=active]:text-ink'
+  'group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-xs font-medium text-ink/60 transition-colors focus-visible:outline-2 focus-visible:outline-wine data-[status=active]:text-ink'
 
 // A phone's way around the app, under the thumb (docs/DESIGN.md §1): Kitchen, Cookbook, Add, Shopping, Me. Hidden on
 // tablet and desktop, where the side rail does the same job. Publishes its height as --tab-bar-height so bottom
@@ -52,7 +52,7 @@ export function TabBar() {
             className={tab}
             data-status={addOpen ? 'active' : undefined}
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-cobalt text-on-cobalt shadow-lg transition-transform motion-safe:group-active:scale-95">
+            <span className="flex size-12 items-center justify-center rounded-full bg-wine-fill text-on-wine shadow-lg transition-transform motion-safe:group-active:scale-95">
               <Plus aria-hidden className="size-6" strokeWidth={2.5} />
             </span>
             <span className="sr-only">{tx.tabAdd}</span>
@@ -69,8 +69,8 @@ function Tab({ link }: { link: NavLink }) {
   const { Icon } = link
   return (
     <Link to={link.to} onClick={tick} className={tab} activeOptions={{ exact: link.to === '/' }}>
-      {/* The active place sits in a cobalt pill, like the rim of the enamel pot. */}
-      <span className="relative flex h-8 w-14 items-center justify-center rounded-full transition-colors group-data-[status=active]:bg-cobalt/15 group-data-[status=active]:text-cobalt">
+      {/* The active place sits in a soft pill, its icon in wine. */}
+      <span className="relative flex h-8 w-14 items-center justify-center rounded-full transition-colors group-data-[status=active]:bg-wine/15 group-data-[status=active]:text-wine">
         <Icon aria-hidden className="size-6" />
         {link.badge > 0 && <CountBadge count={link.badge} className="-top-1 end-1" />}
       </span>

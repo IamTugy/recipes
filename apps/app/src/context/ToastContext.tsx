@@ -19,7 +19,7 @@ function ToastList() {
         toast.type === 'error'
           ? 'bg-red-500/10 border-red-500/30 text-red-400'
           : toast.type === 'info'
-            ? 'bg-cobalt/10 border-cobalt/30 text-cobalt'
+            ? 'bg-wine/10 border-wine/30 text-wine'
             : 'bg-herb/10 border-herb/30 text-herb'
       }`}
     >

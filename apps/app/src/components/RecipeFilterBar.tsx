@@ -50,7 +50,7 @@ interface RecipeFilterBarProps {
 }
 
 const chip = (active: boolean) => cn(
-  'flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cobalt',
+  'flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-wine',
   active ? 'bg-ink text-bg' : 'bg-card text-ink/80 shadow-sm hover:text-ink',
 )
 
@@ -81,7 +81,7 @@ export default function RecipeFilterBar({
           <SlidersHorizontal aria-hidden className="size-4" />
           {tx.filters}
           {sheetActiveCount > 0 && (
-            <span className="flex size-5 items-center justify-center rounded-full bg-cobalt text-xs text-bg">{sheetActiveCount}</span>
+            <span className="flex size-5 items-center justify-center rounded-full bg-wine-fill text-xs text-bg">{sheetActiveCount}</span>
           )}
         </button>
         <button type="button" onClick={onClearCategories} className={chip(activeCategories.size === 0)}>
@@ -104,7 +104,7 @@ export default function RecipeFilterBar({
         <p className="min-w-0 flex-1 truncate text-sm text-ink/70">
           {hasActiveFilters ? `${resultCount} / ${totalCount}` : totalCount} {tx.recipes}
           {hasActiveFilters && (
-            <button type="button" onClick={onClearAll} className="ms-3 font-medium text-cobalt hover:underline">
+            <button type="button" onClick={onClearAll} className="ms-3 font-medium text-wine hover:underline">
               {tx.clearFilters}
             </button>
           )}
@@ -129,7 +129,7 @@ export default function RecipeFilterBar({
               aria-pressed={viewMode === mode}
               className={cn(
                 'flex h-full w-10 items-center justify-center rounded-full transition-colors',
-                viewMode === mode ? 'bg-cobalt/15 text-cobalt' : 'text-ink/50 hover:text-ink',
+                viewMode === mode ? 'bg-wine/15 text-wine' : 'text-ink/50 hover:text-ink',
               )}
             >
               <Icon aria-hidden className="size-4" />
@@ -169,7 +169,7 @@ export default function RecipeFilterBar({
           <button
             type="button"
             onClick={() => setSheetOpen(false)}
-            className="mt-auto h-14 w-full shrink-0 rounded-2xl bg-cobalt text-base font-semibold text-bg transition-opacity hover:opacity-90"
+            className="mt-auto h-14 w-full shrink-0 rounded-2xl bg-wine-fill text-base font-semibold text-bg transition-opacity hover:opacity-90"
           >
             {tx.showResults(resultCount)}
           </button>

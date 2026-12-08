@@ -83,7 +83,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.mealPlan}</h1>
+        <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.mealPlan}</h1>
         <div className="flex items-center gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
           <button type="button" onClick={() => setWeekOffset(w => w - 1)} aria-label={tx.prevWeek} className={weekButton}>
             <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
@@ -92,7 +92,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
             type="button"
             onClick={() => setWeekOffset(0)}
             aria-label={tx.thisWeek}
-            className={cn('h-11 min-w-36 rounded-xl px-3 text-base font-medium', weekOffset === 0 ? 'text-cobalt' : 'text-ink hover:bg-tint/5')}
+            className={cn('h-11 min-w-36 rounded-xl px-3 text-base font-medium', weekOffset === 0 ? 'text-wine' : 'text-ink hover:bg-tint/5')}
           >
             {weekOffset === 0 ? tx.thisWeek : range}
           </button>
@@ -114,7 +114,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
           const today = isToday(day)
           return (
             <li key={isoDate(day)} className="flex gap-4 p-4">
-              <div className={cn('flex w-12 shrink-0 flex-col items-center pt-1', today ? 'text-cobalt' : 'text-ink/70')}>
+              <div className={cn('flex w-12 shrink-0 flex-col items-center pt-1', today ? 'text-wine' : 'text-ink/70')}>
                 <span className="text-sm font-medium">{day.toLocaleDateString(locale, { weekday: 'short' })}</span>
                 <span className="text-3xl leading-none font-semibold">{day.getDate()}</span>
               </div>
@@ -136,7 +136,7 @@ export default function MealPlanPage({ onAddToShoppingList }: MealPlanPageProps)
                 <button
                   type="button"
                   onClick={() => setPickerDay(day)}
-                  className="flex h-11 items-center gap-1.5 self-start rounded-xl px-2 text-base font-medium text-cobalt transition-colors hover:bg-cobalt/10"
+                  className="flex h-11 items-center gap-1.5 self-start rounded-xl px-2 text-base font-medium text-wine transition-colors hover:bg-wine/10"
                 >
                   <Plus aria-hidden className="size-5" />
                   {tx.addRecipe}
@@ -176,7 +176,7 @@ function PlannedMeal({ entry, recipe, lang, mealLabel, removeLabel, onRemove }: 
         </div>
         <div className="flex min-w-0 flex-col">
           <span className="text-sm text-ink/60">{mealLabel}</span>
-          <span className="truncate text-base font-medium text-ink group-hover:text-cobalt">{title}</span>
+          <span className="truncate text-base font-medium text-ink group-hover:text-wine">{title}</span>
         </div>
       </Link>
       <button
@@ -224,7 +224,7 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
               role="radio"
               aria-checked={mealType === type}
               onClick={() => setMealType(type)}
-              className={cn('h-10 flex-1 rounded-xl text-sm font-medium transition-colors', mealType === type ? 'bg-cobalt text-bg' : 'text-ink/70 hover:text-ink')}
+              className={cn('h-10 flex-1 rounded-xl text-sm font-medium transition-colors', mealType === type ? 'bg-wine-fill text-bg' : 'text-ink/70 hover:text-ink')}
             >
               {mealTypeLabel[type]}
             </button>

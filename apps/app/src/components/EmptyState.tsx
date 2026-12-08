@@ -15,7 +15,7 @@ export function EmptyState({ icon, title, description, action }: Props) {
   return (
     <Empty className="gap-6 border-0 py-12">
       <EmptyHeader className="gap-3">
-        <EmptyMedia className="mb-1 size-14 rounded-2xl bg-cobalt/12 text-cobalt [&_svg:not([class*='size-'])]:size-7">
+        <EmptyMedia className="mb-1 size-14 rounded-2xl bg-wine/12 text-wine [&_svg:not([class*='size-'])]:size-7">
           {icon}
         </EmptyMedia>
         <EmptyTitle className="text-2xl font-semibold text-ink">{title}</EmptyTitle>

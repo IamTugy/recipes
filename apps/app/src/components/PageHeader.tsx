@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, children }: { title: ReactNode; su
   return (
     <header className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-5xl leading-none font-bold text-ink">{title}</h1>
+        <h1 className="font-display text-3xl leading-tight font-bold text-ink">{title}</h1>
         {subtitle && <p className="max-w-2xl text-base text-ink/70">{subtitle}</p>}
       </div>
       {children}

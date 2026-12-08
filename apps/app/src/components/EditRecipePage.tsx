@@ -65,7 +65,7 @@ export default function EditRecipePage() {
       <p className="text-sm font-semibold text-ink mb-1">{tx.duplicateBlockedTitle}</p>
       <p className="text-xs text-ink/60 mb-3">{tx.duplicateBlockedIntro(recipe.duplicateReview.matchedRecipeTitle)}</p>
       <div className="flex items-center gap-3">
-        <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-cobalt hover:text-cobalt/80 transition-colors">
+        <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-wine hover:text-wine/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
         <Link to="/recipes/$id" params={{ id: recipe.id }} className="text-xs text-ink/40 hover:text-ink/70 transition-colors">

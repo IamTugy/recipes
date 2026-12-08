@@ -114,7 +114,7 @@ function RegenerateButton({ lang, busy, onClick }: { lang: 'he' | 'en'; busy: bo
       onClick={onClick}
       disabled={busy}
       title={tx.regenerateTranslation}
-      className="shrink-0 flex items-center gap-1 text-xs font-medium text-ink/40 hover:text-cobalt disabled:opacity-40 transition-colors"
+      className="shrink-0 flex items-center gap-1 text-xs font-medium text-ink/40 hover:text-wine disabled:opacity-40 transition-colors"
     >
       <svg className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -181,7 +181,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
     setHighlightedField(field)
   }
   function fieldHighlightClass(field: string) {
-    return highlightedField === field ? 'ring-2 ring-cobalt rounded-lg transition-shadow' : ''
+    return highlightedField === field ? 'ring-2 ring-wine rounded-lg transition-shadow' : ''
   }
   // Arrived here via a finding's "go to location" button on the recipe
   // page rather than by clicking within this form - scroll once the form
@@ -538,7 +538,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
   }
 
   // text-base and up, or phones zoom the page when a field takes focus.
-  const inputClass = 'w-full min-h-12 bg-bg border border-tint/10 rounded-2xl px-4 py-3 text-base text-ink placeholder:text-ink/40 outline-hidden focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 transition-colors resize-none'
+  const inputClass = 'w-full min-h-12 bg-bg border border-tint/10 rounded-2xl px-4 py-3 text-base text-ink placeholder:text-ink/40 outline-hidden focus:border-wine focus:ring-2 focus:ring-wine/20 transition-colors resize-none'
   const labelClass = 'block text-sm font-medium text-ink/70 mb-1.5'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
@@ -560,7 +560,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
               ]
         } />
         <div className="flex items-center justify-between gap-3">
-          <h1 className="font-display text-5xl leading-none font-bold text-ink">
+          <h1 className="font-display text-3xl leading-tight font-bold text-ink">
             {isEditing
               ? (displayTitle || tx.editRecipe2)
               : (tx.newRecipe2)}
@@ -592,7 +592,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         </div>
 
         {reviewFindings && reviewFindings.length > 0 && (
-          <div className="card p-4 border border-cobalt/20 space-y-2">
+          <div className="card p-4 border border-wine/20 space-y-2">
             <p className="text-sm font-semibold text-ink">
               {tx.fromTheLastAIReview}
             </p>
@@ -605,7 +605,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                       <span className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                         autoFixed ? 'bg-herb/10 text-herb'
                         : f.severity === 'critical' ? 'bg-red-500/10 text-red-400'
-                        : f.severity === 'major' ? 'bg-cobalt/10 text-cobalt'
+                        : f.severity === 'major' ? 'bg-wine/10 text-wine'
                         : 'bg-tint/10 text-ink/50'
                       }`}>
                         {autoFixed ? (tx.autoFixed) : f.severity}
@@ -632,7 +632,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         )}
 
         {aiGenerated && (
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt bg-cobalt/10 border border-cobalt/20 rounded-full px-3 py-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-wine bg-wine/10 border border-wine/20 rounded-full px-3 py-1">
             <span>{tx.aICoAuthored}</span>
             <FilterInfoPopover text={tx.thisRecipeWasCoAuthoredWith2}
             />
@@ -746,7 +746,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                 type="button"
                 onClick={handleEstimateNutrition}
                 disabled={estimatingNutrition}
-                className="text-xs text-cobalt hover:text-cobalt/80 disabled:opacity-40"
+                className="text-xs text-wine hover:text-wine/80 disabled:opacity-40"
               >
                 {estimatingNutrition
                   ? (tx.estimating)
@@ -859,7 +859,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                                       <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.qty2} />
                                       <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.unit} />
                                       {!item.linkedRecipeId && (
-                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tint/5 hover:text-cobalt">
+                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tint/5 hover:text-wine">
                                           🔗
                                         </button>
                                       )}
@@ -890,7 +890,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
+                      <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-wine hover:bg-wine/10">
                         + {tx.addIngredient}
                       </button>
                     </>
@@ -1015,7 +1015,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                           ))}
                         </SortableContext>
                       </DndContext>
-                      <button type="button" onClick={() => addStepItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
+                      <button type="button" onClick={() => addStepItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-wine hover:bg-wine/10">
                         + {tx.addStep}
                       </button>
                     </>
@@ -1036,7 +1036,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
             <ul className="space-y-1.5">
               {sources.map(s => (
                 <li key={s.url} className="text-sm">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-cobalt hover:text-cobalt/80 underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-wine hover:text-wine/80 underline">
                     {s.title}
                   </a>
                 </li>
@@ -1063,7 +1063,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                   </button>
                 </div>
               ))}
-              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-cobalt hover:bg-cobalt/10">
+              <button type="button" onClick={() => setSources(prev => [...prev, { title: '', url: '' }])} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-wine hover:bg-wine/10">
                 + {tx.addSource}
               </button>
             </>

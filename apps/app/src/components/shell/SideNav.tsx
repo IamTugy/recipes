@@ -19,7 +19,7 @@ export function SideNav() {
       <div className="p-3">
         <Link
           to="/recipes/new"
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-cobalt text-base font-semibold text-on-cobalt shadow-lg transition-opacity hover:opacity-90"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-wine-fill text-base font-semibold text-on-wine shadow-lg transition-opacity hover:opacity-90"
         >
           <Plus aria-hidden className="size-6" strokeWidth={2.5} />
           <span className="sr-only roomy:not-sr-only">{tx.newRecipe2}</span>
@@ -35,7 +35,7 @@ export function SideNav() {
 }
 
 const item =
-  'relative flex h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-medium text-ink/70 transition-colors hover:bg-tint/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-cobalt data-[status=active]:bg-cobalt/15 data-[status=active]:text-cobalt roomy:h-12 roomy:flex-row roomy:justify-start roomy:gap-3 roomy:rounded-full roomy:px-4 roomy:text-start roomy:text-base'
+  'relative flex h-16 w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-medium text-ink/70 transition-colors hover:bg-tint/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-wine data-[status=active]:bg-wine/15 data-[status=active]:text-wine roomy:h-12 roomy:flex-row roomy:justify-start roomy:gap-3 roomy:rounded-full roomy:px-4 roomy:text-start roomy:text-base'
 
 function Item({ link, quiet }: { link: NavLink; quiet?: boolean }) {
   const { Icon } = link

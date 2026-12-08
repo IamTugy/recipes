@@ -46,7 +46,7 @@ export default function AppSignInPage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-ink">
-      <Smartphone aria-hidden className="size-12 text-cobalt" />
+      <Smartphone aria-hidden className="size-12 text-wine" />
       <div className="flex max-w-sm flex-col gap-2">
         <h1 className="text-3xl font-semibold">{ticket.isError ? tx.appSignInFailed : tx.appSignInOpening}</h1>
         <p className="text-base text-ink/70">{ticket.isError ? tx.appSignInFailedHint : tx.appSignInOpeningHint}</p>

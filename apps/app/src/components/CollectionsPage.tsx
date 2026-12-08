@@ -78,7 +78,7 @@ export default function CollectionsPage({ onAddToShoppingList }: CollectionsPage
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-8 bg-bg px-4 pt-20 pb-24 print:hidden tablet:px-6 roomy:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-5xl leading-none font-bold text-ink">{tx.myCollections}</h1>
+        <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.myCollections}</h1>
         <form
           className="flex max-w-xl gap-2"
           onSubmit={event => { event.preventDefault(); handleCreate() }}
@@ -189,7 +189,7 @@ function CollectionTile({ recipe, lang, removeLabel, onRemove }: {
             className="motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105"
           />
         </div>
-        <p className="line-clamp-2 text-sm leading-snug font-medium text-ink transition-colors group-hover:text-cobalt">
+        <p className="line-clamp-2 text-sm leading-snug font-medium text-ink transition-colors group-hover:text-wine">
           <TranslatedText
             primary={lang === 'he' ? recipe.titleHe : recipe.title}
             secondary={lang === 'he' ? recipe.title : recipe.titleHe}
