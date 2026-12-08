@@ -145,7 +145,8 @@ export default function TimerPanel({ timers, hiddenTimerId, onToggle, onRemove, 
   const progressTimer = sorted.find(t => t.running && !t.done) ?? sorted[0]
 
   return (
-    <div ref={panel} className="print:hidden fixed bottom-0 left-0 right-0 z-65" style={{ bottom: 'calc(var(--cook-dock-bar-height, 0px) + var(--tab-bar-height, 0px))' }}>
+    // Above the tab bar (z-40), under sheets, menus and dialogs (z-50): it used to cover their last rows.
+    <div ref={panel} className="print:hidden fixed bottom-0 left-0 right-0 z-45" style={{ bottom: 'calc(var(--cook-dock-bar-height, 0px) + var(--tab-bar-height, 0px))' }}>
       {/* Progress bar */}
       <div className="h-0.5 bg-tint/6 relative">
         <div

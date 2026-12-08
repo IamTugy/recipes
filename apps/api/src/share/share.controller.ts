@@ -1,5 +1,6 @@
 import { Controller, Get, Logger, Param, Query, Res } from '@nestjs/common'
 import type { Response } from 'express'
+import { z } from 'zod'
 import { RecipesService } from '../recipes/recipes.service'
 import { Public } from '../auth/public.decorator'
 import { ShareImageService, ALLOWED_WIDTHS } from './share-image.service'
@@ -7,6 +8,10 @@ import { ShareImageService, ALLOWED_WIDTHS } from './share-image.service'
 const APP_URL = 'https://recipes.tugy.dev'
 // The app icon: a link with no recipe photo shows the cookbook's mark, never a stock or generated dish.
 const FALLBACK_IMAGE = `${APP_URL}/favicon.png`
+
+// The sharer's language (the app adds ?lang=); Hebrew first, like the app. Title and description come from the same
+// language: `title`/`descriptionEn` are English, `titleHe`/`description` Hebrew.
+const shareLang = z.enum(['he', 'en']).catch('he')
 
 function escapeHtml(value: string): string {
   return value
@@ -31,7 +36,13 @@ export class ShareController {
 
   @Public()
   @Get('recipes/:id')
-  async shareRecipe(@Param('id') id: string, @Query('rev') rev: string | undefined, @Res() res: Response) {
+  async shareRecipe(
+    @Param('id') id: string,
+    @Query('rev') rev: string | undefined,
+    @Res() res: Response,
+    @Query('lang') langParam?: string,
+  ) {
+    const lang = shareLang.parse(langParam)
     const appPath = rev
       ? `/recipes/${encodeURIComponent(id)}?rev=${encodeURIComponent(rev)}`
       : `/recipes/${encodeURIComponent(id)}`
@@ -59,8 +70,10 @@ export class ShareController {
       ? (await this.recipesService.listRevisions(id, false)).find(r => r.id === rev)?.snapshot ?? recipe
       : recipe
 
-    const title = escapeHtml(String(content.title ?? ''))
-    const description = escapeHtml(String(content.description || content.descriptionEn || ''))
+    const title = escapeHtml(String((lang === 'he' ? content.titleHe || content.title : content.title || content.titleHe) ?? ''))
+    const description = escapeHtml(String(
+      (lang === 'he' ? content.description || content.descriptionEn : content.descriptionEn || content.description) ?? '',
+    ))
     const rawImage = String(content.image || FALLBACK_IMAGE)
     // Recipe photos are uploaded at full camera resolution - crawlers like
     // WhatsApp's silently drop oversized og:images, so route our own hosted
@@ -74,7 +87,7 @@ export class ShareController {
       : encodeURI(rawImage)
 
     res.type('html').send(`<!doctype html>
-<html>
+<html lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>

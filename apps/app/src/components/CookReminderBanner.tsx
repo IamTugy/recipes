@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useAuth } from '@clerk/react'
-import { getCookReminders } from '../lib/cookSessions'
-import { toastManager } from '../context/toastContextObject'
+import { getCookReminders, type CookReminder } from '../lib/cookSessions'
+import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from '../i18n'
 
@@ -23,6 +24,19 @@ function markShown(recipeId: string): void {
   }
 }
 
+// Rendered inside the toaster, so it follows the language when the account's own choice arrives after the toast
+// went up (a fresh sign-in starts in the device language).
+function ReminderText({ reminder }: { reminder: CookReminder }) {
+  const { lang } = useLanguage()
+  const title = lang === 'he' ? (reminder.recipeTitleHe ?? reminder.recipeTitle) : reminder.recipeTitle
+  return <>{t[lang].reminderToReview(title)}</>
+}
+
+function ReminderAction() {
+  const { lang } = useLanguage()
+  return <>{t[lang].reminderOpenRecipe}</>
+}
+
 // Global, mounted once outside the page-routed tree (see main.tsx), same
 // pattern as JobsWatcher - checks once per app load (not a recurring poll)
 // whether the user has any finished-but-unreviewed cook older than 24h,
@@ -32,9 +46,8 @@ function markShown(recipeId: string): void {
 // either way.
 export default function CookReminderBanner() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
-  const { lang } = useLanguage()
-  const tx = t[lang]
   const checkedRef = useRef(false)
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || checkedRef.current) return
@@ -44,14 +57,12 @@ export default function CookReminderBanner() {
       const unshown = reminders.find(r => !wasAlreadyShown(r.recipeId))
       if (!unshown) return
       markShown(unshown.recipeId)
-      toastManager.add({
-        description: tx.reminderToReview(unshown.recipeTitle),
-        type: 'info',
-        timeout: 10000,
-        data: { href: `/recipes/${unshown.recipeId}` },
+      toast.info(<ReminderText reminder={unshown} />, {
+        duration: 10000,
+        action: { label: <ReminderAction />, onClick: () => void navigate({ to: '/recipes/$id', params: { id: unshown.recipeId } }) },
       })
     })
-  }, [isLoaded, isSignedIn, getToken, tx])
+  }, [isLoaded, isSignedIn, getToken, navigate])
 
   return null
 }
