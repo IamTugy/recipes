@@ -124,6 +124,29 @@ describe('ShareController', () => {
     expect(html).toContain('og:image" content="https://assets.tugy.dev/recipes/p%C3%A3o-de-queijo-2/photo.jpg"')
   })
 
+  it('gives title and description in one language: Hebrew by default, English with ?lang=en', async () => {
+    recipesService.findById.mockResolvedValue({
+      title: 'Macaron tart',
+      titleHe: 'טארט מקארון',
+      description: 'טארט מקארון לאוהבי מרציפן',
+      descriptionEn: 'Macaron tart for marzipan lovers',
+      image: 'https://assets.tugy.dev/x.jpg',
+    })
+    const controller = makeController()
+
+    const he = makeRes()
+    await controller.shareRecipe('6a75d719acabc64c19daa913', undefined, he as any)
+    const heHtml = he.send.mock.calls[0][0] as string
+    expect(heHtml).toContain('og:title" content="טארט מקארון"')
+    expect(heHtml).toContain('og:description" content="טארט מקארון לאוהבי מרציפן"')
+
+    const en = makeRes()
+    await controller.shareRecipe('6a75d719acabc64c19daa913', undefined, en as any, 'en')
+    const enHtml = en.send.mock.calls[0][0] as string
+    expect(enHtml).toContain('og:title" content="Macaron tart"')
+    expect(enHtml).toContain('og:description" content="Macaron tart for marzipan lovers"')
+  })
+
   it('escapes HTML in the title and description', async () => {
     recipesService.findById.mockResolvedValue({
       title: '<script>alert(1)</script>',
