@@ -60,7 +60,7 @@ export function TimerButton({ timer, onToggle, size = 'md' }: {
       >
         {match(state)
           .with('running', () => <Pause aria-hidden className="size-4" fill="currentColor" />)
-          .with('paused', () => <Play aria-hidden className="size-4 rtl:-scale-x-100" fill="currentColor" />)
+          .with('paused', () => <Play aria-hidden className="size-4" fill="currentColor" />)
           .with('done', () => <Check aria-hidden className="size-5" strokeWidth={3} />)
           .exhaustive()}
       </span>
@@ -93,7 +93,7 @@ export function TimerRow({ timer, onToggle, onReset, onRemove, extra }: {
           {state === 'paused' && <span className="text-sm text-ink/60">{tx.timerPaused}</span>}
           {extra}
         </p>
-        <p className="truncate text-sm text-ink/70">{timer.label}</p>
+        <p dir="auto" className="line-clamp-2 text-start text-sm leading-snug text-ink/70">{timer.label}</p>
       </div>
       {state !== 'done' && (
         <button type="button" onClick={() => onReset(timer.id)} aria-label={tx.resetTimer} title={tx.resetTimer} className={roundButton}>
@@ -153,7 +153,7 @@ export function StepTimerChip({ timer, minutes, onStart, onToggle }: {
       <span className="relative flex items-center gap-2">
         {match(state)
           .with('running', () => <Pause aria-hidden className="size-4" fill="currentColor" />)
-          .with('paused', () => <Play aria-hidden className="size-4 rtl:-scale-x-100" fill="currentColor" />)
+          .with('paused', () => <Play aria-hidden className="size-4" fill="currentColor" />)
           .with('done', () => <Check aria-hidden className="size-4" strokeWidth={3} />)
           .exhaustive()}
         {state === 'done' ? tx.timerDone : formatSeconds(timer.remainingSeconds)}
