@@ -10,7 +10,14 @@ const WORDS_THAT_DESCRIBE = new Set([
   'red', 'green', 'yellow', 'white', 'black', 'fresh', 'large', 'small', 'big', 'chopped', 'ground', 'dried', 'whole',
   'אדום', 'אדומה', 'ירוק', 'ירוקה', 'צהוב', 'לבן', 'לבנה', 'שחור', 'טרי', 'טרייה', 'גדול', 'גדולה', 'קטן', 'קטנה',
   'קצוץ', 'קצוצה', 'טחון', 'טחונה', 'מיובש', 'מיובשת', 'שלם', 'שלמה', 'שיני',
+  // How it's kept or what form it's in: "cold butter", "food colouring", "raw marzipan" are found by their noun.
+  'cold', 'soft', 'softened', 'melted', 'raw', 'food', 'powdered',
+  'קר', 'קרה', 'רך', 'רכה', 'מומס', 'מומסת', 'גולמי', 'גולמית', 'מאכל',
 ])
+
+// The part of a name after a comma or in brackets says how to prepare it ("butter, cut into cubes",
+// "marzipan (50% almonds)"): matching on those words would tie the item to any step that cuts or melts something.
+const nameOnly = (name: string) => name.split(/[,(]/)[0] ?? name
 
 const HEBREW_PREFIXES = '[והבלמשכ]{0,2}'
 const BEFORE = '(?:^|[\\s,.;:()"\'\\-־/])'
@@ -22,7 +29,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 function mentions({ text, name }: { text: string; name: string }): boolean {
   const haystack = normalizeForSearch(text)
-  const words = normalizeForSearch(name).split(/\s+/).filter(Boolean)
+  const words = normalizeForSearch(nameOnly(name)).split(/\s+/).filter(Boolean)
   if (words.length === 0) return false
   const phrase = words.join(' ')
   const keys = [phrase, ...words.filter(word => word.length >= 3 && !WORDS_THAT_DESCRIBE.has(word))]
