@@ -225,6 +225,12 @@ export function placeholderPhoto({ hue }: { hue: number }): string {
 // Every sample shows a drawn plate: the preview carries no photos, so a design is never judged on a generated dish.
 const photoFor = ({ hue }: { hue: number }) => `/preview-photos/${hue}.svg`
 
+// Two of Noa's own: one never published (a draft), one published with newer changes (the owner's draft on top).
+const ownDrafts: Record<string, { status: 'draft' | 'published'; currentRevision: number; publishedRevision: number | null; title?: string; titleHe?: string }> = {
+  sabich: { status: 'draft', currentRevision: 1, publishedRevision: null },
+  schnitzel: { status: 'draft', currentRevision: 2, publishedRevision: 1, title: 'Crispy schnitzel with lemon', titleHe: 'שניצל פריך עם לימון' },
+}
+
 export const previewRecipes = samples.map(({ slug, hue, ...recipe }, index) => ({
   ...recipe,
   id: slug,
@@ -237,5 +243,16 @@ export const previewRecipes = samples.map(({ slug, hue, ...recipe }, index) => (
   status: 'published' as const,
   // Published, as live recipes are: the recipe page shows favourites, ratings and reviews only on published content.
   currentRevision: 1,
-  publishedRevision: 1,
-}))
+  publishedRevision: 1 as number | null,
+})).map(recipe => ({ ...recipe, ...ownDrafts[recipe.id] }))
+
+// A recipe's revisions as the API lists them: the published one carries what everyone sees.
+export function previewRevisions({ id }: { id: string }) {
+  const recipe = previewRecipes.find(r => r.id === id)
+  const sample = samples.find(r => r.slug === id)
+  if (!recipe || !sample || recipe.currentRevision === 1) return []
+  return [
+    { id: `${id}-r2`, revisionNumber: 2, authorId: recipe.ownerId, snapshot: { title: recipe.title, titleHe: recipe.titleHe }, published: false, publishedAt: '2026-12-07T10:00:00Z' },
+    { id: `${id}-r1`, revisionNumber: 1, authorId: recipe.ownerId, snapshot: { title: sample.title, titleHe: sample.titleHe }, published: true, publishedAt: '2026-11-20T10:00:00Z' },
+  ]
+}
