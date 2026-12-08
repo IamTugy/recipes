@@ -530,7 +530,7 @@ export default function CookDock({
                     const first = steps[wizardIndex]
                     if (first) onStepEntered(`${first.groupIdx}-${first.stepIdx}`, first.stepNum)
                   }}
-                  className="flex h-16 w-full items-center justify-center gap-2 rounded-full bg-wine-fill text-lg font-semibold text-on-wine transition-opacity hover:opacity-90"
+                  className="flex h-16 w-full items-center justify-center gap-2 rounded-full bg-ink text-lg font-semibold text-bg transition-opacity hover:opacity-90"
                 >
                   {tx.next}
                   <ArrowRight aria-hidden className="size-5 rtl:-scale-x-100" />
@@ -565,7 +565,7 @@ export default function CookDock({
                     </span>
                     <span className="pb-2 text-lg text-ink/60">{tx.stepOf(wizardIndex + 1, steps.length)}</span>
                   </div>
-                  <p className="text-3xl leading-snug font-medium text-ink tablet:text-5xl tablet:leading-tight">
+                  <p className="font-display text-3xl leading-snug font-medium text-ink tablet:text-5xl tablet:leading-tight">
                     <TranslatedText
                       primary={lang === 'he' ? step.instructionHe : step.instructionEn}
                       secondary={lang === 'he' ? step.instructionEn : step.instructionHe}
@@ -649,7 +649,7 @@ export default function CookDock({
                 </button>
                 <button type="button"
                   onClick={goNext}
-                  className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-wine-fill text-xl font-semibold text-on-wine transition-opacity hover:opacity-90"
+                  className="flex h-16 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-xl font-semibold text-bg transition-opacity hover:opacity-90"
                 >
                   {isLastStep ? tx.finish : tx.next}
                   {isLastStep ? <Check aria-hidden className="size-6" /> : <ArrowRight aria-hidden className="size-6 rtl:-scale-x-100" />}
