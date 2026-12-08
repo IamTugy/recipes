@@ -131,7 +131,7 @@ export function NativeSignIn() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button size="touch" className="h-14 w-full gap-3 text-lg" onClick={() => void signInWithGoogle()} disabled={busy}>
+      <Button size="touch" className="h-14 w-full gap-3 rounded-full text-lg" onClick={() => void signInWithGoogle()} disabled={busy}>
         <img src={googleMark} alt="" className="size-6 rounded-full bg-card p-0.5" />
         {status === 'signing-in' ? tx.appSignInSigningIn : tx.appSignInWithGoogle}
       </Button>
