@@ -1479,7 +1479,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
                   if (recipe) cookSession.openWizard(recipe, multiplier, checkedSteps, checkedIngredients)
                 }}
                 disabled={cookSession.startingCook}
-                className="relative flex h-16 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-wine-fill px-8 text-lg font-semibold text-on-wine shadow-lg transition-colors hover:bg-wine/90 disabled:cursor-not-allowed disabled:opacity-60 phone:fixed phone:inset-x-5 phone:bottom-tab-bar phone:z-30 phone:mb-3 phone:w-auto tablet:w-auto roomy:w-auto"
+                className="relative flex h-16 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-wine-fill px-8 text-lg font-semibold text-on-wine shadow-lg transition-colors hover:bg-wine/90 disabled:cursor-not-allowed disabled:opacity-60 phone:fixed phone:inset-x-5 phone:bottom-above-bars phone:z-30 phone:mb-3 phone:w-auto tablet:w-auto roomy:w-auto"
               >
                 <ChefHat aria-hidden className="size-5" />
                 {tx.startCooking}

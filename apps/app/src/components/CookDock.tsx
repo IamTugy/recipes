@@ -402,7 +402,7 @@ export default function CookDock({
             >
               <ChevronDown aria-hidden className="size-6" />
             </button>
-            <span className="min-w-0 flex-1 truncate text-2xl font-semibold tabular-nums text-saffron">{formatDockDuration(elapsedSeconds)}</span>
+            <span className="flex-1 whitespace-nowrap text-2xl font-semibold tabular-nums text-saffron">{formatDockDuration(elapsedSeconds)}</span>
             <div className="flex items-center gap-1 shrink-0">
               <ActiveTimersButton timers={timers} lang={lang} tx={tx} onToggle={onToggleTimer} onRemove={onRemoveTimer} />
               {onEnterPip && typeof document !== 'undefined' && document.pictureInPictureEnabled && (
@@ -432,10 +432,13 @@ export default function CookDock({
               </button>
               <button type="button"
                 onClick={e => { e.stopPropagation(); onStop() }}
-                className="flex h-11 items-center gap-2 rounded-full border border-tint/10 px-4 text-sm font-medium text-ink/80 transition-colors hover:border-tomato/40 hover:text-tomato"
+                aria-label={tx.stopCooking}
+                title={tx.stopCooking}
+                className="flex h-11 items-center gap-2 rounded-full border border-tint/10 px-4 text-sm font-medium text-ink/80 transition-colors hover:border-tomato/40 hover:text-tomato phone:px-3"
               >
                 <Square aria-hidden className="size-4" />
-                {tx.stopCooking}
+                {/* On a phone the clock, the timers, float, pause and stop don't all fit with this label: the clock got cut to "…7". */}
+                <span className="phone:sr-only">{tx.stopCooking}</span>
               </button>
             </div>
           </div>
@@ -575,7 +578,7 @@ export default function CookDock({
                     <ul aria-label={tx.ingredients} className="flex flex-wrap gap-2">
                       {stepIngredients.map(({ key, item }) => (
                         <li key={key} className="flex items-baseline gap-2 rounded-full bg-surface px-4 py-2 text-lg text-ink">
-                          {item.amount ? <span className="font-semibold tabular-nums text-saffron">{amountText(item)}</span> : null}
+                          {item.amount ? <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-saffron">{amountText(item)}</span> : null}
                           <TranslatedText
                             primary={lang === 'he' ? item.name : item.nameEn}
                             secondary={lang === 'he' ? item.nameEn : item.name}
@@ -608,13 +611,12 @@ export default function CookDock({
                           {formatDockDuration(stepTimer.remainingSeconds)}
                         </TimerRing>
                       </button>
-                      <p className="max-w-xs text-center text-sm text-ink/60">{tx.timerFor(stepTimer.label)}</p>
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-3">
                     {step.timerMinutes && !(existingTimer && !existingTimer.done) && (
                       <button type="button"
-                        onClick={() => onStartTimer(step.instruction.slice(0, 40), step.timerMinutes!, step.groupIdx, step.stepIdx)}
+                        onClick={() => onStartTimer(`${step.stepNum}: ${step.instruction}`, step.timerMinutes!, step.groupIdx, step.stepIdx)}
                         className="flex h-14 items-center gap-2 rounded-full bg-saffron px-6 text-lg font-semibold text-on-saffron transition-opacity hover:opacity-90"
                       >
                         <TimerIcon aria-hidden className="size-5" />
