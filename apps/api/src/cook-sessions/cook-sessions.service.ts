@@ -45,6 +45,7 @@ export interface CurrentCookSessionView {
 export interface CookReminderView {
   recipeId: string
   recipeTitle: string
+  recipeTitleHe?: string
   finishedAt: string
 }
 
@@ -275,23 +276,24 @@ export class CookSessionsService {
 
     // Private (never-published) recipes can be cooked but not reviewed, so
     // they're left out of the review nudge.
-    let recipes: { _id: unknown; title: string }[] = []
+    let recipes: { _id: unknown; title: string; titleHe?: string }[] = []
     try {
-      recipes = await this.recipeModel.find({ _id: { $in: unreviewedRecipeIds }, publishedRevision: { $ne: null } }).select('title').lean().exec()
+      recipes = await this.recipeModel.find({ _id: { $in: unreviewedRecipeIds }, publishedRevision: { $ne: null } }).select('title titleHe').lean().exec()
     } catch (err) {
       this.logger.error('Failed to look up recipe titles for reminders', err instanceof Error ? err.stack : err)
     }
-    const titleByRecipeId = new Map(recipes.map(r => [String(r._id), r.title]))
+    const recipeById = new Map(recipes.map(r => [String(r._id), r]))
 
     const reminders: CookReminderView[] = []
     for (const recipeId of unreviewedRecipeIds) {
       const session = finishedSessions.find(s => s.recipeId === recipeId)
       if (!session) continue
-      const recipeTitle = titleByRecipeId.get(recipeId)
-      if (!recipeTitle) continue
+      const recipe = recipeById.get(recipeId)
+      if (!recipe) continue
       reminders.push({
         recipeId,
-        recipeTitle,
+        recipeTitle: recipe.title,
+        ...(recipe.titleHe ? { recipeTitleHe: recipe.titleHe } : {}),
         finishedAt: session.finishedAt.toISOString(),
       })
     }

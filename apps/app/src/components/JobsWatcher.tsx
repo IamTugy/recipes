@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { useAuth } from '@clerk/react'
 import { usePolling } from '../hooks/usePolling'
 import { fetchActiveJobs, fetchJobs } from '../lib/jobs'
-import { toastManager } from '../context/toastContextObject'
+import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { useLanguage } from '../hooks/useLanguage'
 import { t } from '../i18n'
 
@@ -17,7 +18,8 @@ export default function JobsWatcher() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
   const { lang } = useLanguage()
   const tx = t[lang]
-  const toastIdByJobId = useRef(new Map<string, string>())
+  const toastIdByJobId = useRef(new Map<string, string | number>())
+  const navigate = useNavigate()
   const pollInFlight = useRef(false)
 
   async function poll() {
@@ -46,11 +48,7 @@ export default function JobsWatcher() {
 
     for (const job of active) {
       if (toastIdByJobId.current.has(job.id)) continue
-      const toastId = toastManager.add({
-        description: job.label ? `${tx.jobInProgress}: ${job.label}` : tx.jobInProgress,
-        type: 'info',
-        timeout: 0,
-      })
+      const toastId = toast.loading(job.label ? `${tx.jobInProgress}: ${job.label}` : tx.jobInProgress, { duration: Infinity })
       toastIdByJobId.current.set(job.id, toastId)
     }
 
@@ -78,18 +76,14 @@ export default function JobsWatcher() {
       if (!job) continue
       if (job.status === 'done') {
         const href = job.resultRecipeIds.length === 1 ? `/recipes/${job.resultRecipeIds[0]}/edit` : '/my-recipes'
-        toastManager.update(toastId, {
-          description: job.resultRecipeIds.length === 1 ? tx.jobDoneSingle : tx.jobDoneBatch(job.resultRecipeIds.length),
-          type: 'success',
-          timeout: 5000,
-          data: { href },
+        toast.success(job.resultRecipeIds.length === 1 ? tx.jobDoneSingle : tx.jobDoneBatch(job.resultRecipeIds.length), {
+          id: toastId,
+          duration: 5000,
+          action: { label: tx.viewResult, onClick: () => void navigate({ href }) },
         })
       } else if (job.status === 'failed') {
-        toastManager.update(toastId, {
-          description: job.error ?? tx.jobFailed,
-          type: 'error',
-          timeout: 5000,
-        })
+        // job.error is the raw service error (often JSON, in English): the jobs tab keeps it, the toast says what failed.
+        toast.error(tx.jobFailed, { id: toastId, duration: 5000 })
       }
     }
   }
