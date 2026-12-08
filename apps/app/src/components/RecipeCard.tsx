@@ -19,6 +19,8 @@ interface RecipeCardProps {
   editable?: boolean
   imageLoading?: 'eager' | 'lazy'
   imageFetchPriority?: 'high' | 'auto'
+  // From My recipes: open the owner's latest version (the draft), not the published one.
+  version?: 'draft'
 }
 
 const photoButton =
@@ -27,7 +29,7 @@ const photoButton =
 // A recipe in a grid: the photo carries it, the title under it, then time, difficulty and rating. The
 // description shows once a card is wide enough to read it (tablet and up).
 export default function RecipeCard({
-  recipe, index, searchQuery, isFavorite, onToggleFavorite, statusBadge, editable, imageLoading, imageFetchPriority,
+  recipe, index, searchQuery, isFavorite, onToggleFavorite, statusBadge, editable, imageLoading, imageFetchPriority, version,
 }: RecipeCardProps) {
   const navigate = useNavigate()
   const { lang } = useLanguage()
@@ -48,6 +50,7 @@ export default function RecipeCard({
     <Link
       to="/recipes/$id"
       params={{ id: recipe.id }}
+      search={{ version }}
       className="group flex h-full flex-col gap-3 rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-3xl bg-surface">

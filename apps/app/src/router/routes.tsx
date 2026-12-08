@@ -94,8 +94,9 @@ function RecipeScreen() {
 const recipeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/recipes/$id',
-  // `rev` pins a shared link to the revision it was shared from.
-  validateSearch: z.object({ rev: text }),
+  // `rev` pins a shared link to the revision it was shared from. A recipe opens on its published version, also for its
+  // owner; `version=draft` (from My recipes and the editor) opens the owner's latest version instead.
+  validateSearch: z.object({ rev: text, version: z.enum(['draft']).optional().catch(undefined) }),
   component: RecipeScreen,
 })
 

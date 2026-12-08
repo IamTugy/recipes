@@ -523,11 +523,11 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
       if (isEditing) {
         await updateRecipe(existing!.id, input, getToken)
-        navigate({ to: '/recipes/$id', params: { id: existing!.id } })
+        navigate({ to: '/recipes/$id', params: { id: existing!.id }, search: { version: 'draft' } })
         showToast(tx.recipeUpdated)
       } else {
         const newId = await createRecipe(input, getToken)
-        navigate({ to: '/recipes/$id', params: { id: newId } })
+        navigate({ to: '/recipes/$id', params: { id: newId }, search: { version: 'draft' } })
         showToast(tx.recipeCreated)
       }
     } catch {

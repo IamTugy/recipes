@@ -69,7 +69,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   const { id } = route.useParams()
   const navigate = useNavigate()
   const router = useRouter()
-  const { rev: revisionParam } = route.useSearch()
+  const { rev: revisionParam, version: versionParam } = route.useSearch()
   const { lang } = useLanguage()
   const tx = t[lang]
   const { recipe, loading: recipeLoading, reload: reloadRecipe } = useRecipe(id)
@@ -514,8 +514,24 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   // at exactly what the viewer is looking at - not just whatever's live now.
   function selectRevision(rev: RecipeRevision | null) {
     setViewingRevision(rev)
-    void navigate({ to: '/recipes/$id', params: { id }, search: { rev: rev?.id }, replace: true, resetScroll: false })
+    // Leaving a revision for the latest one is the owner asking for their draft.
+    void navigate({ to: '/recipes/$id', params: { id }, search: { rev: rev?.id, version: rev ? undefined : 'draft' }, replace: true, resetScroll: false })
   }
+
+  // The owner sees their latest version by default from the API. Opened from anywhere but My recipes or the editor,
+  // a recipe that is published shows what everyone sees: its published version, with a way to the draft.
+  const publishedOnly = !revisionParam && versionParam !== 'draft' && canEdit && recipe?.publishedRevision != null
+    && recipe.publishedRevision !== recipe.currentRevision
+  useEffect(() => {
+    if (!publishedOnly || !recipe) return
+    let cancelled = false
+    void loadRevisions().then(revs => {
+      const published = revs.find(r => r.revisionNumber === recipe.publishedRevision)
+      if (!cancelled && published) setViewingRevision(published)
+    })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per recipe and published revision; loadRevisions is a new function every render
+  }, [publishedOnly, recipe?.id, recipe?.publishedRevision])
 
   // A recipe opened via a shared link that includes ?rev= should land
   // directly on that revision's content, not the live one.
@@ -1051,7 +1067,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
         </button>
         <div className="print:hidden absolute top-3 end-3 flex items-center gap-2">
-          {canEdit && (recipe.currentRevision !== recipe.publishedRevision || recipe.status === 'pending_review') && (
+          {canEdit && !isViewingNonLatestRevision && (recipe.currentRevision !== recipe.publishedRevision || recipe.status === 'pending_review') && (
             <button type="button"
               onClick={() => setPublishConfirmOpen(true)}
               disabled={submitting || recipe.status === 'pending_review'}
@@ -1162,12 +1178,20 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             <span id="field-difficulty" className={`tag font-semibold ${difficultyColor[displayRecipe.difficulty]} ${fieldHighlightClass('difficulty')}`}>
               {tx.difficulty[displayRecipe.difficulty]}
             </span>
-            {isViewingNonLatestRevision && (
+            {isViewingNonLatestRevision && viewingRevision!.revisionNumber === recipe.publishedRevision && (
+              <span className="tag font-semibold bg-herb/10 text-herb">{tx.publishedVersion}</span>
+            )}
+            {isViewingNonLatestRevision && viewingRevision!.revisionNumber !== recipe.publishedRevision && (
               <span className="tag font-semibold bg-wine/10 text-wine">
                 {lang === 'he' ? `צופה בגרסה v${viewingRevision!.revisionNumber}` : `Viewing v${viewingRevision!.revisionNumber}`}
               </span>
             )}
-            {recipe.status && recipe.status !== 'published' && canEdit && (
+            {isViewingNonLatestRevision && canEdit && (
+              <button type="button" onClick={() => selectRevision(null)} className="tag font-semibold bg-wine-fill text-on-wine">
+                {tx.openMyDraft}
+              </button>
+            )}
+            {recipe.status && recipe.status !== 'published' && canEdit && !isViewingNonLatestRevision && (
               <span className={`tag font-semibold ${
                 recipe.status === 'draft'
                   ? 'bg-tint/10 text-ink/40'
