@@ -7,12 +7,13 @@ import RecipePlaceholder from './RecipePlaceholder'
 interface RecipeTilesProps {
   recipes: Recipe[]
   lang: 'he' | 'en'
+  version?: 'draft'
 }
 
 // Instagram-style dense 3-column grid of square thumbnails - the middle ground
 // between the large RecipeCard grid and the tiny list rows. Kept at 3 columns
 // on every breakpoint so it reads the same on mobile and desktop.
-export default function RecipeTiles({ recipes, lang }: RecipeTilesProps) {
+export default function RecipeTiles({ recipes, lang, version }: RecipeTilesProps) {
   const navigate = useNavigate()
 
   return (
@@ -23,7 +24,7 @@ export default function RecipeTiles({ recipes, lang }: RecipeTilesProps) {
           <button
             key={r.id}
             type="button"
-            onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id } })}
+            onClick={() => navigate({ to: '/recipes/$id', params: { id: r.id }, search: { version } })}
             aria-label={title}
             className="group relative block aspect-square overflow-hidden bg-card"
           >
