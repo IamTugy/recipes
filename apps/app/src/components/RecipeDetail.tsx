@@ -2302,7 +2302,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           <button type="button"
             onClick={() => setLightboxUrl(null)}
             aria-label={tx.close}
-            className="absolute top-4 right-4 h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            className="absolute top-4 end-4 mt-device-top h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
           >
             ✕
           </button>
