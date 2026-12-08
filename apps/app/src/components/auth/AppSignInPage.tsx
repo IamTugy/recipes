@@ -11,12 +11,12 @@ import { APP_SIGN_IN_PATH, appReturnLink, appSignInPath } from '@/lib/nativeApp'
 import { buttonVariants } from '../ui/button'
 import { SignInScreen } from './SignInScreen'
 
-// Opened by the Android app in a Custom Tab. Signs in with Clerk as on the website, then hands a one-time ticket back
+// Opened by the Android app in an Auth Tab or Custom Tab, its fallback when native Google sign-in can't run. Signs in with Clerk as on the website, then hands a one-time ticket back
 // to the app through its link (which closes the tab), and the app signs in as the same person. The ticket is also
 // parked under the app's PKCE challenge, so the app can claim it should the browser not open the link.
 export default function AppSignInPage() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
-  const { challenge, app, lang: appLang } = useSearch({ from: APP_SIGN_IN_PATH })
+  const { challenge, app, lang: appLang, tab } = useSearch({ from: APP_SIGN_IN_PATH })
   const { lang, setLang } = useLanguage()
   const tx = t[lang]
   const ticket = useQuery({
@@ -27,7 +27,7 @@ export default function AppSignInPage() {
     gcTime: 0,
     retry: false,
   })
-  const link = ticket.data ? appReturnLink({ ticket: ticket.data, app }) : null
+  const link = ticket.data ? appReturnLink({ ticket: ticket.data, app, tab }) : null
 
   useEffect(() => {
     if (link) window.location.assign(link)
@@ -42,7 +42,7 @@ export default function AppSignInPage() {
 
   // Clerk comes back here after Google with the same search, so the ticket still reaches the app that asked. Built
   // from the parsed search: the router's searchStr was still empty when Clerk's SignIn took its props.
-  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={appSignInPath({ challenge, app, lang: appLang })} />
+  if (isLoaded && !isSignedIn) return <SignInScreen afterSignInUrl={appSignInPath({ challenge, app, lang: appLang, tab })} />
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg px-6 pt-safe-top pb-safe-bottom text-center text-ink">

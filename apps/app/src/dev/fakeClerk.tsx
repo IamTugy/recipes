@@ -16,8 +16,17 @@ export function ClerkProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-// `localStorage.previewSignedOut = '1'` shows the signed-out screens, for checking the sign-in design.
+// `localStorage.previewSignedOut = '1'` (or opening any page with `?previewSignedOut=1`, handy in the Android app's
+// WebView) shows the signed-out screens, for checking the sign-in design.
+const signedOutParam = new URLSearchParams(window.location.search).get('previewSignedOut')
+if (signedOutParam) localStorage.setItem('previewSignedOut', signedOutParam)
 const signedIn = () => localStorage.getItem('previewSignedOut') !== '1'
+
+// Signing in, as the app's native Google sign-in and ticket hand-off do it: any token signs the preview user back in.
+const signInAgain = async () => {
+  localStorage.removeItem('previewSignedOut')
+  window.location.assign('/')
+}
 
 export function useAuth() {
   return { isLoaded: true, isSignedIn: signedIn(), userId: previewUser.id, getToken }
@@ -28,7 +37,14 @@ export function useUser() {
 }
 
 export function useClerk() {
-  return { signOut: async () => undefined, openUserProfile: () => undefined }
+  return {
+    signOut: async () => undefined,
+    openUserProfile: () => undefined,
+    user: signedIn() ? previewUser : null,
+    client: { signIn: { create: async () => ({ createdSessionId: 'preview' }) } },
+    authenticateWithGoogleOneTap: async () => ({ status: 'complete', createdSessionId: 'preview' }),
+    setActive: signInAgain,
+  }
 }
 
 // A stand-in for Clerk's form with the same parts (Google, a divider, email, continue), so the screen around it can be

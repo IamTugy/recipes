@@ -25,6 +25,8 @@ export const appSignInSearch = z.object({
   app: appIdSchema.optional().catch(undefined),
   // The app's language: the tab has its own storage, so it would otherwise follow the browser's.
   lang: z.enum(['he', 'en']).optional().catch(undefined),
+  // 'auth': an Auth Tab, which waits for the plain app link and closes itself on it (AuthTabPlugin.kt).
+  tab: z.enum(['auth']).optional().catch(undefined),
 })
 export type AppSignInSearch = z.infer<typeof appSignInSearch>
 
@@ -52,21 +54,28 @@ export function appAuthLink({ ticket }: { ticket: string }): string {
   return `${APP_AUTH_URL}?${new URLSearchParams({ ticket })}`
 }
 
-// The link that hands the ticket back to the app. Naming the package (an Android intent link) opens that app
-// straight away, with no "open with" chooser when the debug build shares the scheme; the result is the same link.
-export function appReturnLink({ ticket, app }: { ticket: string; app?: AppId }): string {
-  if (!app) return appAuthLink({ ticket })
+// The link that hands the ticket back to the app. An Auth Tab waits for the plain link. Otherwise naming the package
+// (an Android intent link) opens that app straight away, with no "open with" chooser when the debug build shares the
+// scheme; the result is the same link.
+export function appReturnLink({ ticket, app, tab }: { ticket: string; app?: AppId; tab?: 'auth' }): string {
+  if (!app || tab === 'auth') return appAuthLink({ ticket })
   return `intent://auth?${new URLSearchParams({ ticket })}#Intent;scheme=${APP_AUTH_SCHEME};package=${app};end`
 }
 
 // /app-sign-in with the app's challenge and package, as a path (Clerk's return after Google) or a full URL.
-export function appSignInPath({ challenge, app, lang }: AppSignInSearch): string {
-  const search = new URLSearchParams(pickBy({ challenge, app, lang }, isDefined)).toString()
+export function appSignInPath({ challenge, app, lang, tab }: AppSignInSearch): string {
+  const search = new URLSearchParams(pickBy({ challenge, app, lang, tab }, isDefined)).toString()
   return search ? `${APP_SIGN_IN_PATH}?${search}` : APP_SIGN_IN_PATH
 }
 
-export function appSignInUrl({ origin, challenge, app, lang }: { origin: string; challenge: string; app: AppId; lang: Lang }): string {
-  return `${origin}${appSignInPath({ challenge, app, lang })}`
+export function appSignInUrl({ origin, challenge, app, lang, tab }: {
+  origin: string
+  challenge: string
+  app: AppId
+  lang: Lang
+  tab?: 'auth'
+}): string {
+  return `${origin}${appSignInPath({ challenge, app, lang, tab })}`
 }
 
 export const parseAppId = (value: unknown): AppId | undefined => appIdSchema.safeParse(value).data

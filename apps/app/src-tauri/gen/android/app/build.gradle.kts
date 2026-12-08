@@ -98,8 +98,12 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
-    // Sign-in opens in a Custom Tab (AuthTabPlugin.kt).
-    implementation("androidx.browser:browser:1.8.0")
+    // Native "Sign in with Google": Credential Manager and Google's ID token option (GoogleSignInPlugin.kt).
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    // The browser fallback: an Auth Tab that closes itself on the app's link, else a Custom Tab (AuthTabPlugin.kt).
+    implementation("androidx.browser:browser:1.9.0")
     // Installs from Google Play update through Play (AppUpdatePlugin.kt, docs/DESIGN.md "Android updates and signing").
     implementation("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")
