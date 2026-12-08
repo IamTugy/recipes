@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { BookOpen, Pencil, Plus, Search, SearchX } from 'lucide-react'
+import { BookOpen, ChevronDown, Globe, Pencil, Plus, Search, SearchX } from 'lucide-react'
+import { match } from 'ts-pattern'
+import { z } from 'zod'
 import { EmptyState } from './EmptyState'
 import { Button } from './ui/button'
 import RecipePhoto from './RecipePhoto'
 import { recipeGridClass } from './recipeGrid'
 import type { MY_RECIPES_TABS } from '../router/routes'
 import { useAuth } from '@clerk/react'
-import type { Category, Difficulty } from '../types'
+import type { Category, Difficulty, Recipe } from '../types'
 import { useMyRecipes, useDuplicateDisputes } from '../hooks/useRecipes'
 import { useFavorites } from '../hooks/useFavorites'
 import { useJobs } from '../hooks/useJobs'
@@ -59,6 +61,13 @@ const statusClass: Record<StatusFilter, string> = {
 }
 
 const PAGE_SIZE = 24
+
+const PUBLISHED_OPEN_KEY = 'my-recipes-published-open'
+function readPublishedOpen(): boolean {
+  try {
+    return z.enum(['0', '1']).catch('1').parse(localStorage.getItem(PUBLISHED_OPEN_KEY)) === '1'
+  } catch { return true }
+}
 
 export default function MyRecipesPage() {
   const { lang } = useLanguage()
@@ -155,6 +164,17 @@ export default function MyRecipesPage() {
   }, [recipes, search, activeCategories, activeDifficulties, activeDietary, activeKosher, activeStatus, sortBy])
 
   const paged = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
+  // Two groups: what I'm working on, and what I published for everyone (with or without newer changes), apart and
+  // folding away. Whether it is open is remembered on this device.
+  const working = paged.filter(r => r.publishedRevision == null)
+  const published = paged.filter(r => r.publishedRevision != null)
+  const [publishedOpen, setPublishedOpen] = useState(readPublishedOpen)
+  function togglePublished() {
+    setPublishedOpen(open => {
+      try { localStorage.setItem(PUBLISHED_OPEN_KEY, open ? '0' : '1') } catch { /* storage unavailable */ }
+      return !open
+    })
+  }
   const hasMore = visibleCount < filtered.length
   const sentinelRef = useInfiniteScroll(useCallback(() => {
     setVisibleCount(v => Math.min(v + PAGE_SIZE, filtered.length))
@@ -270,70 +290,30 @@ export default function MyRecipesPage() {
             />
           ) : filtered.length === 0 ? (
             <EmptyState icon={<SearchX aria-hidden />} title={tx.noResultsTitle} description={tx.noResultsHint} />
-          ) : viewMode === 'tiles' ? (
-            <RecipeTiles recipes={paged} lang={lang} />
-          ) : viewMode === 'list' ? (
-            <ul className="flex flex-col divide-y divide-tint/10 overflow-hidden rounded-3xl border border-tint/10 bg-card">
-              {paged.map(r => {
-                const status = (r.status ?? 'published') as StatusFilter
-                const showBadge = !(status === 'published' && r.currentRevision === r.publishedRevision)
-                return (
-                  <li key={r.id} className="flex items-center gap-2 pe-2 transition-colors hover:bg-tint/5">
-                    <Link to="/recipes/$id" params={{ id: r.id }} className="flex min-w-0 flex-1 items-center gap-4 p-3">
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface">
-                        <RecipePhoto recipe={r} width={160} />
-                      </div>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <p className="truncate text-lg font-semibold text-ink">
-                          <TranslatedText
-                            primary={lang === 'he' ? r.titleHe : r.title}
-                            secondary={lang === 'he' ? r.title : r.titleHe}
-                          />
-                        </p>
-                        <p className="flex items-center gap-2 text-sm text-ink/70">
-                          <span>{tx.categories[r.category]} · {tx.difficulty[r.difficulty]}</span>
-                          {showBadge && (
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass[status]}`}>
-                              {statusLabel[status][lang]}
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    </Link>
-                    {status !== 'pending_review' && (
-                      <Link
-                        to="/recipes/$id/edit"
-                        params={{ id: r.id }}
-                        aria-label={tx.editRecipe}
-                        className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-tint/5 hover:text-ink"
-                      >
-                        <Pencil aria-hidden className="size-5" />
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
           ) : (
-            <div className={recipeGridClass}>
-              {paged.map((r, i) => {
-                const status = (r.status ?? 'published') as StatusFilter
-                return (
-                  <RecipeCard
-                    key={r.id}
-                    recipe={r}
-                    index={i}
-                    searchQuery={search}
-                    isFavorite={favoriteSlugs.has(r.id)}
-                    onToggleFavorite={toggleFavorite}
-                    statusBadge={status === 'published' && r.currentRevision === r.publishedRevision
-                      ? undefined
-                      : { label: statusLabel[status][lang], className: statusClass[status] }}
-                    editable={status !== 'pending_review'}
-                  />
-                )
-              })}
-            </div>
+            <>
+              {working.length > 0 && (
+                <MyRecipeList recipes={working} viewMode={viewMode} search={search} favoriteSlugs={favoriteSlugs} onToggleFavorite={toggleFavorite} />
+              )}
+              {published.length > 0 && (
+                <section aria-labelledby="my-published" className="flex flex-col gap-4">
+                  <button
+                    type="button"
+                    id="my-published"
+                    aria-expanded={publishedOpen}
+                    onClick={() => togglePublished()}
+                    className="flex min-h-12 items-center gap-3 self-stretch rounded-2xl px-1 text-start transition-colors hover:bg-tint/5"
+                  >
+                    <Globe aria-hidden className="size-5 text-herb" />
+                    <span className="flex-1 text-xl font-semibold text-ink">{tx.myPublishedRecipes(published.length)}</span>
+                    <ChevronDown aria-hidden className={`size-5 text-ink/60 transition-transform ${publishedOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {publishedOpen && (
+                    <MyRecipeList recipes={published} viewMode={viewMode} search={search} favoriteSlugs={favoriteSlugs} onToggleFavorite={toggleFavorite} />
+                  )}
+                </section>
+              )}
+            </>
           )}
 
           {!loading && hasMore && (
@@ -346,4 +326,84 @@ export default function MyRecipesPage() {
       )}
     </div>
   )
+}
+
+// One group of my recipes in the chosen view. Opens each on my latest version (the draft), not the published one.
+function MyRecipeList({ recipes, viewMode, search, favoriteSlugs, onToggleFavorite }: {
+  recipes: Recipe[]
+  viewMode: ViewMode
+  search: string
+  favoriteSlugs: Set<string>
+  onToggleFavorite: (id: string) => void
+}) {
+  const { lang } = useLanguage()
+  const tx = t[lang]
+  return match(viewMode)
+    .with('tiles', () => <RecipeTiles recipes={recipes} lang={lang} version="draft" />)
+    .with('list', () => (
+      <ul className="flex flex-col divide-y divide-tint/10 overflow-hidden rounded-3xl border border-tint/10 bg-card">
+        {recipes.map(r => {
+          const status = (r.status ?? 'published') as StatusFilter
+          const showBadge = !(status === 'published' && r.currentRevision === r.publishedRevision)
+          return (
+            <li key={r.id} className="flex items-center gap-2 pe-2 transition-colors hover:bg-tint/5">
+              <Link to="/recipes/$id" params={{ id: r.id }} search={{ version: 'draft' }} className="flex min-w-0 flex-1 items-center gap-4 p-3">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface">
+                  <RecipePhoto recipe={r} width={160} />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <p className="truncate text-lg font-semibold text-ink">
+                    <TranslatedText
+                      primary={lang === 'he' ? r.titleHe : r.title}
+                      secondary={lang === 'he' ? r.title : r.titleHe}
+                    />
+                  </p>
+                  <p className="flex items-center gap-2 text-sm text-ink/70">
+                    <span>{tx.categories[r.category]} · {tx.difficulty[r.difficulty]}</span>
+                    {showBadge && (
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass[status]}`}>
+                        {statusLabel[status][lang]}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </Link>
+              {status !== 'pending_review' && (
+                <Link
+                  to="/recipes/$id/edit"
+                  params={{ id: r.id }}
+                  aria-label={tx.editRecipe}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-tint/5 hover:text-ink"
+                >
+                  <Pencil aria-hidden className="size-5" />
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    ))
+    .with('grid', () => (
+      <div className={recipeGridClass}>
+        {recipes.map((r, i) => {
+          const status = (r.status ?? 'published') as StatusFilter
+          return (
+            <RecipeCard
+              key={r.id}
+              recipe={r}
+              index={i}
+              searchQuery={search}
+              isFavorite={favoriteSlugs.has(r.id)}
+              onToggleFavorite={onToggleFavorite}
+              statusBadge={status === 'published' && r.currentRevision === r.publishedRevision
+                ? undefined
+                : { label: statusLabel[status][lang], className: statusClass[status] }}
+              editable={status !== 'pending_review'}
+                version="draft"
+            />
+          )
+        })}
+      </div>
+    ))
+    .exhaustive()
 }

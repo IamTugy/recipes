@@ -67,18 +67,19 @@ broadsheet.
 
 ## 1. Navigation model
 
-Five places, the same on every device. On a phone they are a bottom bar; on a tablet and desktop a side rail.
+Five places, the same on every device. Two worlds of recipes: what people published for everyone (Discover) and
+my own (My recipes). On a phone they are a bottom bar; on a tablet and desktop a side rail.
 
 | Place | Hebrew | What is there |
 |---|---|---|
-| Kitchen (`/`) | מטבח | Cook in progress, this week's plan, what the family cooked, then search and browse with filters |
-| Cookbook (`/my-recipes`) | ספר מתכונים | Saved, my recipes and collections, as one screen with segments |
+| Discover (`/`) | גלו | Recipes people published for everyone: search, what the family cooks, browse with filters |
+| My recipes (`/my-recipes`) | המתכונים שלי | My own recipes and drafts, my published ones apart; submissions and imports |
 | Add (center button) | הוספה | A bottom sheet: paste a link, scan a photo, ask AI, write from scratch |
 | Shopping (`/shopping`) | קניות | The shopping list grouped by aisle, with the count on the tab |
-| Me (`/me`) | אני | Profile and stats, cook history, meal plan, people, and settings |
+| Me (`/me`) | אני | Profile and stats, Request a feature first, then cook history, meal plan, people, and settings |
 
 - **Top bar** shows the screen's own title and at most two actions. Notifications and cooking together live in the bar
-  of Kitchen only.
+  of every screen.
 - **Back** is the system back (Android gesture or button) and a start-side arrow on pushed screens.
 - **Recipe and cooking mode are pushed screens** that cover the bar. Cooking mode is full screen, keeps the screen
   on, and leaves only by its own close button or back.
@@ -87,12 +88,12 @@ Five places, the same on every device. On a phone they are a bottom bar; on a ta
 
 | Screen | Route | Notes |
 |---|---|---|
-| Kitchen | `/` | Greeting by time of day, "continue cooking", this week strip, recent, browse grid with search and filters |
+| Discover | `/` | Title, search, what the family cooks, browse grid with filters. No week plan here (it lives under Me) |
 | Recipe | `/recipes/:id` | Full-bleed photo, title in display type, facts row, servings stepper, ingredients and steps; sticky "Start cooking" |
 | Cooking mode | dock over any screen | Full screen, one step at a time, step ingredients, timers, swipe |
 | Add | `/recipes/new` (sheet on phone) | Four large choices; import, generate and blank form keep their routes |
 | Edit | `/recipes/:id/edit`, `/recipes/new/blank` | Sections as cards, sticky save bar |
-| Cookbook | `/my-recipes` | Segments: saved, mine, collections, submissions, jobs |
+| My recipes | `/my-recipes` | Segments: recipes, submissions, jobs |
 | Collection | `/collections` | Photo rows |
 | Shopping | `/shopping` | Aisles, swipe to check, share, clear |
 | Meal plan | `/meal-plan` | The week, Friday highlighted |

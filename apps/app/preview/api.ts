@@ -1,6 +1,6 @@
 import type { Connect, Plugin } from 'vite'
 import { toGuestRecipe } from '@recipes/contract'
-import { placeholderPhoto, previewRecipes } from './recipes'
+import { placeholderPhoto, previewRecipes, previewRevisions } from './recipes'
 
 // `pnpm dev:preview`: the web app with a fake signed-in person (src/dev/fakeClerk.tsx) and this in-memory API, so
 // every screen can be opened and screenshotted on a laptop with no Mongo, Redis or Clerk. Reads come from
@@ -32,7 +32,7 @@ const previewMealPlan = () => [
 const reads: Route[] = [
   { pattern: /^\/collections\/?$/, reply: () => previewCollections },
   { pattern: /^\/meal-plan\/?$/, reply: () => previewMealPlan() },
-  { pattern: /^\/recipes\/?$/, reply: () => previewRecipes },
+  { pattern: /^\/recipes\/?$/, reply: () => previewRecipes.filter(r => r.publishedRevision != null) },
   { pattern: /^\/recipes\/(trending|following)$/, reply: () => previewRecipes.slice(0, 5) },
   { pattern: /^\/recipes\/mine$/, reply: () => previewRecipes.filter(r => r.ownerId === 'user_preview') },
   { pattern: /^\/recipes\/(submissions|pending|disputes)$/, reply: () => [] },
@@ -46,7 +46,7 @@ const reads: Route[] = [
       followerCount: 12,
     }),
   },
-  { pattern: /^\/recipes\/([^/]+)\/revisions$/, reply: () => [] },
+  { pattern: /^\/recipes\/([^/]+)\/revisions$/, reply: ([, id]) => previewRevisions({ id }) },
   { pattern: /^\/recipes\/([^/]+)$/, reply: ([, id]) => recipe(id) },
   { pattern: /^\/favorites$/, reply: () => previewRecipes.slice(1, 3).map(r => r.id) },
   { pattern: /^\/ratings\/([^/]+)\/distribution$/, reply: () => ({ 5: 20, 4: 8, 3: 2, 2: 1, 1: 1 }) },

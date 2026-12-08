@@ -68,7 +68,7 @@ export default function EditRecipePage() {
         <Link to="/recipes/$id" params={{ id: recipe.duplicateReview.matchedRecipeId }} className="text-xs text-wine hover:text-wine/80 transition-colors">
           {tx.viewSimilarRecipe}
         </Link>
-        <Link to="/recipes/$id" params={{ id: recipe.id }} className="text-xs text-ink/40 hover:text-ink/70 transition-colors">
+        <Link to="/recipes/$id" params={{ id: recipe.id }} search={{ version: 'draft' }} className="text-xs text-ink/40 hover:text-ink/70 transition-colors">
           {tx.manageDisputeOnRecipePage}
         </Link>
       </div>
