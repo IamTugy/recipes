@@ -59,6 +59,7 @@ export const heUnits: Record<string, string> = Object.fromEntries(
 export const t = {
   he: {
     siteTitle: "המטבח של טוגי",
+    dragToReorder: "גרירה לשינוי הסדר",
     appSignInWithGoogle: "המשך עם Google",
     appSignInGoogleHint: "עם חשבון Google שכבר בטלפון, בלי דפדפן.",
     appSignInWithBrowser: "התחברות דרך הדפדפן",
@@ -686,6 +687,7 @@ export const t = {
 },
   en: {
     siteTitle: "Tugy's Cookbook",
+    dragToReorder: "Drag to reorder",
     appSignInWithGoogle: "Continue with Google",
     appSignInGoogleHint: "With a Google account already on this phone, no browser.",
     appSignInWithBrowser: "Sign in in the browser",
