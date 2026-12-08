@@ -110,7 +110,7 @@ export async function downloadRecipePdf(recipe: Recipe, lang: Lang, multiplier: 
     import('@react-pdf/renderer'),
     import('../components/pdf/RecipePdfDocument'),
   ])
-  const shareUrl = `${window.location.origin}/share/recipes/${recipe.id}`
+  const shareUrl = `${window.location.origin}/share/recipes/${recipe.id}?lang=${lang}`
   const qrDataUrl = await QRCode.toDataURL(shareUrl, { margin: 1, width: 128 })
   const data = buildPdfRecipeData(recipe, lang, multiplier, qrDataUrl)
   const blob = await pdf(<RecipePdfDocument data={data} />).toBlob()
