@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import LinkedIngredientName from './LinkedIngredientName'
 import RecipeDetailSkeleton from './RecipeDetailSkeleton'
@@ -631,6 +632,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
   const lightboxRef = useRef<HTMLDivElement>(null)
   useFocusTrap(lightboxRef, !!lightboxUrl)
   useFocusTrap(actionsMenuRef, actionsMenuOpen && !isMobileMenu)
+  useBackToClose({ open: !!lightboxUrl, onClose: () => setLightboxUrl(null) })
+  useBackToClose({ open: actionsMenuOpen, onClose: () => { setActionsMenuOpen(false); setActionsMenuView('root') } })
 
   useEffect(() => {
     if (!lightboxUrl) return
@@ -2302,7 +2305,7 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
           <button type="button"
             onClick={() => setLightboxUrl(null)}
             aria-label={tx.close}
-            className="absolute top-4 right-4 h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            className="absolute top-4 end-4 mt-device-top h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
           >
             ✕
           </button>

@@ -213,7 +213,7 @@ function RecipePickerSheet({ day, recipes, lang, mealTypeLabel, onClose, onPick 
       <SheetContent
         side={device.kind === 'phone' ? 'bottom' : sheetSide({ edge: 'end', lang })}
         dir={lang === 'he' ? 'rtl' : 'ltr'}
-        className="max-h-dvh gap-4 border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
+        className="max-h-dvh gap-4 border-tint/10 bg-bg p-6 phone:rounded-t-3xl phone:p-4"
       >
         <SheetTitle className="text-2xl font-semibold text-ink">{tx.addToDay(dayName)}</SheetTitle>
         <div role="radiogroup" aria-label={tx.mealType} className="flex gap-1 rounded-2xl border border-tint/10 bg-card p-1">

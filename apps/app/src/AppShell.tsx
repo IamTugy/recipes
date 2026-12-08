@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useMatches, useNavigate } from '@tanstack/react-router'
+import { useBackToClose } from '@/hooks/useBackToClose'
+import { Outlet, useMatches, useNavigate, useRouter } from '@tanstack/react-router'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '@clerk/react'
 import { SignInScreen } from './components/auth/SignInScreen'
@@ -77,12 +78,14 @@ export function AppShell() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
   const [cookDockBarHeight, setCookDockBarHeight] = useState(0)
   const navigate = useNavigate()
+  const router = useRouter()
   const { setMode } = useTheme()
   const tx = t[lang]
   const guestMode = useGuestMode()
   const [signInReason, setSignInReason] = useState<AccountReason | null>(null)
   const route = useMatches({ select: matches => matches.at(-1)?.fullPath })
   const guestGate = !isSignedIn && guestMode ? guestGateFor({ route }) : null
+  useBackToClose({ open: !!cookSession.lightboxUrl, onClose: () => cookSession.setLightboxUrl(null) })
 
   // Signing in ends guest mode, and the sign-in sheet closes over the same screen. The shopping list is kept on the
   // device either way, so what the guest put on it is still there.
@@ -127,6 +130,18 @@ export function AppShell() {
     if (!target) return
     void navigate({ to: '/', search: {}, replace: true }).then(() => navigate({ href: target }))
   }, [isLoaded, isSignedIn, guestMode, navigate])
+
+  // Opened straight onto a screen other than Home (a notification, a link, a restored tab), the app puts Home under
+  // it, so back goes to Home instead of out of the app. Share links do the same above.
+  useEffect(() => {
+    if (!isLoaded || !(isSignedIn || guestMode)) return
+    if (resolveShareTarget(window.location.search) || window.location.pathname === '/') return
+    if (!router.history.location.state.__TSR_index) {
+      const here = router.history.location.href
+      void navigate({ to: '/', search: {}, replace: true }).then(() => navigate({ href: here }))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the app first knows who is using it
+  }, [isLoaded])
 
   // Tapping a share link while the installed PWA is already open (even just
   // backgrounded) doesn't remount this app - manifest's launch_handler:
@@ -287,7 +302,7 @@ export function AppShell() {
           <button type="button"
             onClick={() => cookSession.setLightboxUrl(null)}
             aria-label={tx.close}
-            className="absolute top-4 right-4 h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+            className="absolute top-4 end-4 mt-device-top h-10 w-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
           >
             ✕
           </button>

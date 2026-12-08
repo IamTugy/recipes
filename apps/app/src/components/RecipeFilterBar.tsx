@@ -142,7 +142,7 @@ export default function RecipeFilterBar({
         <SheetContent
           side={device.kind === 'phone' ? 'bottom' : sheetSide({ edge: 'end', lang })}
           dir={lang === 'he' ? 'rtl' : 'ltr'}
-          className="max-h-dvh gap-6 overflow-y-auto border-tint/10 bg-bg p-6 pb-safe-bottom phone:rounded-t-3xl phone:p-4"
+          className="max-h-dvh gap-6 overflow-y-auto border-tint/10 bg-bg p-6 phone:rounded-t-3xl phone:p-4"
         >
           <SheetTitle className="text-2xl font-semibold text-ink">{tx.filters}</SheetTitle>
           {advancedExtra}

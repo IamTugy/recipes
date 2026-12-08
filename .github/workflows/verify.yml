@@ -39,6 +39,21 @@ jobs:
           pnpm --silent pr:draft | sed 's/TODO[^|]*/done/g' > "$RUNNER_TEMP/pr.md"
           pnpm --silent check:pr-body --body-file "$RUNNER_TEMP/pr.md"
 
+  # The real layout in a phone-sized Chromium (apps/app/e2e): nothing under the status bar or the navigation bar.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - run: pnpm install --frozen-lockfile
+      - name: Chromium
+        working-directory: apps/app
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Layout checks
+        working-directory: apps/app
+        run: pnpm e2e
+
   api:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
@@ -147,7 +162,7 @@ jobs:
 
   verify:
     if: ${{ always() }}
-    needs: [web, api, mcp, images, apk]
+    needs: [web, e2e, api, mcp, images, apk]
     runs-on: ubuntu-latest
     permissions:
       statuses: write

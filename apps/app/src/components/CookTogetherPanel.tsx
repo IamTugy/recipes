@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBackToClose } from '@/hooks/useBackToClose'
 import { Dialog } from '@base-ui/react/dialog'
 import { useLanguage } from '../hooks/useLanguage'
 import { useToast } from '../hooks/useToast'
@@ -43,6 +44,7 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
   const tx = t[lang]
   const { room, panelOpen, closePanel } = cookTogether
   const [confirm, setConfirm] = useState<'finish' | 'end' | null>(null)
+  useBackToClose({ open: panelOpen, onClose: closePanel })
 
   return (
     <>
@@ -54,7 +56,7 @@ export default function CookTogetherPanel({ cookTogether }: CookTogetherPanelPro
               className={`fixed top-0 h-full w-full sm:w-104 bg-card shadow-2xl flex flex-col transition-transform duration-150 ${lang === 'he' ? 'left-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full' : 'right-0 data-starting-style:translate-x-full data-ending-style:translate-x-full'}`}
               dir={lang === 'he' ? 'rtl' : 'ltr'}
             >
-              <div className="flex items-center justify-between px-5 h-14 border-b border-tint/6 shrink-0">
+              <div className="flex items-center justify-between px-5 h-14 box-content pt-safe-top border-b border-tint/6 shrink-0">
                 <Dialog.Title className="text-lg font-medium text-ink truncate">
                   👥 {room ? (lang === 'he' ? (room.recipeTitleHe ?? room.recipeTitle) : room.recipeTitle) : tx.ctTitle}
                 </Dialog.Title>
@@ -196,7 +198,7 @@ function Lobby({ room, cookTogether, tx, lang }: { room: CookTogetherRoom; cookT
         <p className="text-sm text-ink/50">{tx.ctIntro}</p>
       </div>
 
-      <div className="px-5 py-3 border-t border-tint/6 space-y-2 shrink-0">
+      <div className="px-5 pt-3 pb-safe-bottom border-t border-tint/6 space-y-2 shrink-0">
         {isHost ? (
           <>
             {room.participants.length === 1 && <p className="text-xs text-ink/40 text-center">{tx.ctWaitingForPeople}</p>}
@@ -292,7 +294,7 @@ function Cooking({ room, cookTogether, tx, lang, onConfirm }: {
         </div>
       </div>
 
-      <div className="px-5 py-3 border-t border-tint/6 space-y-2 shrink-0">
+      <div className="px-5 pt-3 pb-safe-bottom border-t border-tint/6 space-y-2 shrink-0">
         {isHost && (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void cookTogether.resplit()} disabled={cookTogether.busy} className="btn-ghost text-xs flex-1">
@@ -429,7 +431,7 @@ function Finished({ room, cookTogether, tx }: { room: CookTogetherRoom; cookToge
           })}
         </ul>
       </div>
-      <div className="px-5 py-3 border-t border-tint/6 shrink-0">
+      <div className="px-5 pt-3 pb-safe-bottom border-t border-tint/6 shrink-0">
         <button type="button" onClick={() => void cookTogether.leave()} disabled={cookTogether.busy} className="btn-primary w-full">
           {tx.ctClose}
         </button>

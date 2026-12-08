@@ -1,12 +1,14 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { useBackClosableRoot } from "@/hooks/useBackToClose"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+  const root = useBackClosableRoot<SheetPrimitive.Root.Actions>({ open: props.open })
+  return <SheetPrimitive.Root data-slot="sheet" {...props} {...root} />
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
@@ -56,14 +58,18 @@ function SheetContent({
         )}
         {...props}
       >
+        {/* The status bar and the navigation bar draw over the screen's edges: a sheet keeps its content clear of them
+            whatever padding the caller gives it, and the room scrolls with the content. */}
+        {side !== "bottom" && <div aria-hidden className="-mb-4 h-safe-top shrink-0" />}
         {children}
+        {side !== "top" && <div aria-hidden className="-mt-4 h-safe-bottom shrink-0" />}
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 end-3"
+                className={cn("absolute top-3 end-3", side !== "bottom" && "mt-safe-top")}
                 size="icon-sm"
               />
             }

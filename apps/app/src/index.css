@@ -95,6 +95,9 @@
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
   --spacing-safe-left: env(safe-area-inset-left, 0px);
   --spacing-safe-right: env(safe-area-inset-right, 0px);
+  /* A centred dialog's distance from the screen's edges: a gap, plus the status bar or the navigation bar. */
+  --spacing-clear-top: calc(var(--spacing-safe-top) + 1rem);
+  --spacing-clear-bottom: calc(var(--spacing-safe-bottom) + 1rem);
   /* The phone tab bar's measured height (TabBar.tsx), 0 where there is none: pb-tab-bar, bottom-tab-bar. */
   --spacing-tab-bar: var(--tab-bar-height, 0px);
   /* The tab bar plus the running timers bar above it (TimerPanel.tsx): bottom-above-bars keeps a fixed button in view. */
