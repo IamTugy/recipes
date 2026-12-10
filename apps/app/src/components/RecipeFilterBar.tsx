@@ -76,6 +76,8 @@ export default function RecipeFilterBar({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Bleeds to the screen edges through the page's own gutter (px-5, tablet:px-8): a page with a narrower gutter
+          would make the whole screen scroll sideways. */}
       <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar tablet:-mx-8 tablet:px-8 roomy:mx-0 roomy:flex-wrap roomy:px-0">
         <button type="button" onClick={() => setSheetOpen(true)} className={chip(sheetActiveCount > 0)}>
           <SlidersHorizontal aria-hidden className="size-4" />
