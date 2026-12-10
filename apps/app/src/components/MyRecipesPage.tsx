@@ -110,7 +110,7 @@ export default function MyRecipesPage() {
     setSharedSort(sortBy)
   }, [activeCategories, activeDifficulties, activeDietary, activeKosher, sortBy])
 
-  function toggleInSet<T>(setter: React.Dispatch<React.SetStateAction<Set<T>>>, value: T) {
+  function toggleInSet<T>({ setter, value }: { setter: React.Dispatch<React.SetStateAction<Set<T>>>; value: T }) {
     setter(prev => {
       const next = new Set(prev)
       if (next.has(value)) next.delete(value)
@@ -188,7 +188,7 @@ export default function MyRecipesPage() {
   ]
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-4 pt-20 pb-24 tablet:px-6 roomy:px-8 roomy:pt-24">
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col gap-6 bg-bg px-5 pt-20 pb-24 tablet:px-8 roomy:pt-24">
       <header className="flex flex-col gap-4">
         <h1 className="font-display text-3xl leading-tight font-bold text-ink">{tx.myRecipes}</h1>
         <div role="tablist" className="flex gap-1 self-start rounded-2xl border border-tint/10 bg-card p-1">
@@ -241,14 +241,14 @@ export default function MyRecipesPage() {
           lang={lang}
           categories={categories}
           activeCategories={activeCategories}
-          onToggleCategory={cat => toggleInSet(setActiveCategories, cat)}
+          onToggleCategory={cat => toggleInSet({ setter: setActiveCategories, value: cat })}
           onClearCategories={() => setActiveCategories(new Set())}
           activeDifficulties={activeDifficulties}
-          onToggleDifficulty={d => toggleInSet(setActiveDifficulties, d)}
+          onToggleDifficulty={d => toggleInSet({ setter: setActiveDifficulties, value: d })}
           activeDietary={activeDietary}
-          onToggleDietary={d => toggleInSet(setActiveDietary, d)}
+          onToggleDietary={d => toggleInSet({ setter: setActiveDietary, value: d })}
           activeKosher={activeKosher}
-          onToggleKosher={k => toggleInSet(setActiveKosher, k)}
+          onToggleKosher={k => toggleInSet({ setter: setActiveKosher, value: k })}
           canGroup={false}
           groupByDish={false}
           onToggleGroup={() => {}}

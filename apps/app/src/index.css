@@ -385,6 +385,10 @@
 @layer base {
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
+  /* Backstop only: nothing should be wider than the screen (e2e/no-sideways-scroll.spec.ts finds what is). If something
+     ever is, clip it so the page can't pan sideways or zoom out to fit, which drags the fixed app bar and tab bar with
+     it. On <body> too: on <html> alone Chromium still widens the page. `clip`, unlike `hidden`, keeps sticky working. */
+  html, body { overflow-x: clip; }
   body {
     background-color: rgb(var(--bg));
     color: rgb(var(--ink));
