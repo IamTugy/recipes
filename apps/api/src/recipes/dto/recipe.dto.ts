@@ -146,9 +146,10 @@ export class SourceDto {
   @MinLength(1)
   title!: string
 
+  @IsOptional()
   @IsString()
   @MinLength(1)
-  url!: string
+  url?: string
 }
 
 export class RecipeDto {
