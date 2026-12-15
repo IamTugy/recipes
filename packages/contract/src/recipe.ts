@@ -68,7 +68,8 @@ export const nutritionSchema = z.object({
 }).describe('Nutrition per 100 g, estimated from the ingredients')
 export type Nutrition = z.infer<typeof nutritionSchema>
 
-export const sourceSchema = z.object({ title: text.min(1), url: text.min(1) })
+// A source may have no link: a course or a book, or a site that has since gone offline.
+export const sourceSchema = z.object({ title: text.min(1), url: text.min(1).optional() })
 export type Source = z.infer<typeof sourceSchema>
 
 // Everything a person edits. Complete: what a recipe must have to be submitted for review.

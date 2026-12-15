@@ -23,6 +23,7 @@ import FilterInfoPopover from './FilterInfoPopover'
 import AiDraftsPanel from './AiDraftsPanel'
 import RecipeLinkPicker from './RecipeLinkPicker'
 import LinkedIngredientDisplay from './LinkedIngredientDisplay'
+import SourceLink from './SourceLink'
 
 interface RecipeFormProps {
   existing?: Recipe
@@ -159,7 +160,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
   const [tips, setTips] = useState((prefill?.tips ?? []).join('\n'))
   const [tipsEn, setTipsEn] = useState((prefill?.tipsEn ?? []).join('\n'))
   const aiGenerated = prefill?.aiGenerated ?? false
-  const [sources, setSources] = useState(prefill?.sources ?? [])
+  // Edited as two text fields each; a source without a link keeps an empty url here and leaves it out when saved.
+  const [sources, setSources] = useState((prefill?.sources ?? []).map(source => ({ title: source.title, url: source.url ?? '' })))
   const [ingredientGroups, setIngredientGroups] = useState<LocalIngredientGroup[]>(
     prefill?.ingredients?.length ? prefill.ingredients.map(keyIngredientGroup) : [emptyIngredientGroup()]
   )
@@ -514,7 +516,9 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
         tips: tips.split('\n').map(s => s.trim()).filter(Boolean),
         tipsEn: tipsEn.split('\n').map(s => s.trim()).filter(Boolean),
         aiGenerated,
-        sources: sources.filter(s => s.title.trim() && s.url.trim()),
+        sources: sources
+          .filter(s => s.title.trim())
+          .map(({ title, url }) => (url.trim() ? { title, url: url.trim() } : { title })),
         ingredients: stripIngredientKeys(
           ingredientGroups
             .map(g => ({ ...g, items: g.items.filter(item => item.name.trim() !== '' || item.linkedRecipeId) }))
@@ -1052,10 +1056,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
           {aiGenerated ? (
             <ul className="space-y-1.5">
               {sources.map(s => (
-                <li key={s.url} className="text-sm">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-wine hover:text-wine/80 underline">
-                    {s.title}
-                  </a>
+                <li key={s.title} className="text-sm">
+                  <SourceLink source={s} />
                 </li>
               ))}
             </ul>
@@ -1072,7 +1074,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                   <input
                     value={s.url}
                     onChange={e => setSources(prev => prev.map((x, xi) => xi === i ? { ...x, url: e.target.value } : x))}
-                    placeholder="https://..."
+                    placeholder={tx.sourceLinkOptional}
+                    dir="ltr"
                     className={`${inputClass} flex-1`}
                   />
                   <button type="button" onClick={() => setSources(prev => prev.filter((_, xi) => xi !== i))} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tomato/10 hover:text-tomato">
