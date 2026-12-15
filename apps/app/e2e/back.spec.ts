@@ -70,3 +70,14 @@ test('a screen opened directly goes back to Home', async ({ page }) => {
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
 })
+
+test('edit in the recipe actions opens the editor, and back returns to the recipe', async ({ page }) => {
+  await openRecipeFromHome(page)
+  await button(page, /more actions/i).click()
+  await page.getByRole('menu').getByRole('button', { name: /^edit$/i }).click()
+  await expect(page).toHaveURL(/\/recipes\/shakshuka\/edit$/)
+  await expect(page.getByRole('menu')).toHaveCount(0)
+
+  await page.goBack()
+  await expect(page).toHaveURL(/\/recipes\/shakshuka$/)
+})

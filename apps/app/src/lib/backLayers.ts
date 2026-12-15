@@ -43,10 +43,5 @@ export function closeBackLayer({ id }: { id: number }) {
   const index = layers.findIndex(layer => layer.id === id)
   if (index === -1) return
   layers.splice(index, 1)
-  // Checked a task later: a menu item that closes its layer and navigates in one click (Edit in the recipe menu) has
-  // the router queue its pushState in a microtask, so right now history still shows the layer's entry, and going back
-  // here would undo that navigation.
-  setTimeout(() => {
-    if (layerOf(window.history.state) === id) window.history.back()
-  })
+  if (layerOf(window.history.state) === id) window.history.back()
 }
