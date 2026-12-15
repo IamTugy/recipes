@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useAuth } from '@clerk/react'
-import { X } from 'lucide-react'
+import { Link2, X } from 'lucide-react'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { Category, Difficulty, IngredientGroup, IngredientItem, KosherType, Nutrition, QualityFinding, Recipe, StepGroup, StepItem } from '../types'
@@ -12,6 +12,7 @@ import { useToast } from '../hooks/useToast'
 import { translateText } from '../lib/translate'
 import { estimateNutrition } from '../lib/recipeNutrition'
 import { useHistoryStack } from '../hooks/useHistoryStack'
+import { cn } from '@/lib/utils'
 import ConfirmDialog from './ConfirmDialog'
 import SortableRow from './SortableRow'
 import DragHandle from './DragHandle'
@@ -107,7 +108,8 @@ function omitKey<T extends { _key: string }>(item: T): Omit<T, '_key'> {
   return copy as Omit<T, '_key'>
 }
 
-function RegenerateButton({ lang, busy, onClick }: { lang: 'he' | 'en'; busy: boolean; onClick: () => void }) {
+// `iconOnly` for a tight row (an ingredient line): a 44px tap target that names itself to screen readers instead.
+function RegenerateButton({ lang, busy, onClick, iconOnly }: { lang: 'he' | 'en'; busy: boolean; onClick: () => void; iconOnly?: boolean }) {
   const tx = t[lang]
   return (
     <button
@@ -115,12 +117,16 @@ function RegenerateButton({ lang, busy, onClick }: { lang: 'he' | 'en'; busy: bo
       onClick={onClick}
       disabled={busy}
       title={tx.regenerateTranslation}
-      className="shrink-0 flex items-center gap-1 text-xs font-medium text-ink/40 hover:text-wine disabled:opacity-40 transition-colors"
+      aria-label={iconOnly ? tx.regenerateTranslation : undefined}
+      className={cn(
+        'shrink-0 flex items-center gap-1 text-xs font-medium text-ink/40 hover:text-wine disabled:opacity-40 transition-colors',
+        iconOnly && 'size-11 justify-center rounded-xl hover:bg-tint/5',
+      )}
     >
-      <svg className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <svg className={cn(iconOnly ? 'size-4' : 'w-3.5 h-3.5', busy && 'animate-spin')} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>
-      {tx.translate}
+      {!iconOnly && tx.translate}
     </button>
   )
 }
@@ -543,6 +549,8 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
 
   // text-base and up, or phones zoom the page when a field takes focus.
   const inputClass = 'w-full min-h-12 bg-bg border border-tint/10 rounded-2xl px-4 py-3 text-base text-ink placeholder:text-ink/40 outline-hidden focus:border-wine focus:ring-2 focus:ring-wine/20 transition-colors resize-none'
+  // For rows of many short fields (ingredient lines): the same field, 44px tall and tighter.
+  const denseInputClass = 'w-full min-w-0 h-11 bg-bg border border-tint/10 rounded-xl px-3 text-base text-ink placeholder:text-ink/40 outline-hidden focus:border-wine focus:ring-2 focus:ring-wine/20 transition-colors'
   const labelClass = 'block text-sm font-medium text-ink/70 mb-1.5'
 
   const displayTitle = (lang === 'he' ? titleHe : title) || title || titleHe
@@ -818,7 +826,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
           <DndContext sensors={sensors} onDragEnd={reorderIngredientGroups}>
             <SortableContext items={ingredientGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {ingredientGroups.map((group, gi) => (
-                <SortableRow key={group._key} id={group._key} className="border border-tint/10 rounded-xl p-4 space-y-3">
+                <SortableRow key={group._key} id={group._key} className="border border-tint/10 rounded-xl p-4 phone:p-3 space-y-3">
                   {({ attributes, listeners }) => (
                     <>
                       <div className="flex items-start gap-2">
@@ -853,45 +861,54 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
                       </div>
                       <DndContext sensors={sensors} onDragEnd={event => reorderIngredientItems(gi, event)}>
                         <SortableContext items={group.items.map(item => item._key)} strategy={verticalListSortingStrategy}>
+                          <div className="divide-y divide-tint/10">
                           {group.items.map((item, ii) => (
                             <SortableRow key={item._key} id={item._key}>
                               {({ attributes: itemAttrs, listeners: itemListeners }) => (
-                                <div id={`field-ingredients.${gi}.${ii}`} className={`flex items-start gap-2 ${fieldHighlightClass(`ingredients.${gi}.${ii}`)}`}>
-                                  <DragHandle attributes={itemAttrs} listeners={itemListeners} className="mt-2.5" />
-                                  <div className="flex flex-col gap-2 flex-1 min-w-0">
-                                    <div className="flex gap-2">
-                                      <input type="number" step="any" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.qty2} />
-                                      <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={`${inputClass} w-16! shrink-0`} placeholder={tx.unit} />
-                                      {!item.linkedRecipeId && (
-                                        <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/60 hover:bg-tint/5 hover:text-wine">
-                                          🔗
-                                        </button>
-                                      )}
-                                      <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-tomato/80 hover:bg-tomato/10 hover:text-tomato" aria-label={tx.removeItem}><X aria-hidden className="size-5" /></button>
-                                    </div>
+                                // One ingredient, two lines: amount, unit and the Hebrew name, then the English name
+                                // with its tools. On a tablet it all fits one line.
+                                <div id={`field-ingredients.${gi}.${ii}`} className={cn('flex items-start gap-2 py-2', fieldHighlightClass(`ingredients.${gi}.${ii}`))}>
+                                  <DragHandle attributes={itemAttrs} listeners={itemListeners} className="mt-3.5" />
+                                  <div className="grid min-w-0 flex-1 grid-cols-[3.5rem_3.5rem_minmax(0,1fr)] gap-2 tablet:grid-cols-[4rem_4rem_minmax(0,1fr)_minmax(0,1fr)_auto]">
+                                    <input type="number" step="any" inputMode="decimal" value={item.amount ?? ''} onChange={e => updateIngredientItem(gi, ii, { amount: Number(e.target.value) })} className={cn(denseInputClass, 'text-center')} placeholder={tx.qty2} aria-label={tx.qty2} />
+                                    <input value={item.unit ?? ''} onChange={e => updateIngredientItem(gi, ii, { unit: e.target.value })} className={cn(denseInputClass, 'text-center')} placeholder={tx.unit} aria-label={tx.unit} />
                                     {item.linkedRecipeId ? (
-                                      <LinkedIngredientDisplay
-                                        recipeId={item.linkedRecipeId}
-                                        onUnlink={() => updateIngredientItem(gi, ii, { linkedRecipeId: undefined })}
-                                      />
-                                    ) : (
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                        <input {...fieldBindings(`ing-${item._key}`, item.name, v => updateIngredientItem(gi, ii, { name: v }), `ingEn-${item._key}`, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { nameEn: v }), 'en')} className={inputClass} placeholder={tx.nameHebrew} dir="rtl" />
-                                        <input {...fieldBindings(`ingEn-${item._key}`, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { nameEn: v }), `ing-${item._key}`, item.name, v => updateIngredientItem(gi, ii, { name: v }), 'he')} className={inputClass} placeholder={tx.nameEnglish} />
+                                      <div className="tablet:col-span-2">
+                                        <LinkedIngredientDisplay
+                                          recipeId={item.linkedRecipeId}
+                                          onUnlink={() => updateIngredientItem(gi, ii, { linkedRecipeId: undefined })}
+                                        />
                                       </div>
+                                    ) : (
+                                      <input {...fieldBindings(`ing-${item._key}`, item.name, v => updateIngredientItem(gi, ii, { name: v }), `ingEn-${item._key}`, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { nameEn: v }), 'en')} className={denseInputClass} placeholder={tx.nameHebrew} aria-label={tx.nameHebrew} dir="rtl" />
                                     )}
+                                    <div className="col-span-3 flex items-center gap-1 tablet:contents">
+                                      {!item.linkedRecipeId && (
+                                        <input {...fieldBindings(`ingEn-${item._key}`, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { nameEn: v }), `ing-${item._key}`, item.name, v => updateIngredientItem(gi, ii, { name: v }), 'he')} className={cn(denseInputClass, 'flex-1 text-ink/80')} placeholder={tx.nameEnglish} aria-label={tx.nameEnglish} dir="ltr" />
+                                      )}
+                                      <div className="ms-auto flex shrink-0 items-center">
+                                        {!item.linkedRecipeId && (
+                                          <>
+                                            <RegenerateButton
+                                              lang={lang}
+                                              iconOnly
+                                              busy={regenerating.has(`ing-${item._key}`)}
+                                              onClick={() => regenerateTranslation(`ing-${item._key}`, item.name, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { name: v }), v => updateIngredientItem(gi, ii, { nameEn: v }))}
+                                            />
+                                            <button type="button" onClick={() => setLinkPickerFor({ gi, ii })} title={tx.linkToRecipe} aria-label={tx.linkToRecipe} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/40 hover:bg-tint/5 hover:text-wine">
+                                              <Link2 aria-hidden className="size-4" />
+                                            </button>
+                                          </>
+                                        )}
+                                        <button type="button" onClick={() => removeIngredientItem(gi, ii)} className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/40 hover:bg-tomato/10 hover:text-tomato" aria-label={tx.removeItem}><X aria-hidden className="size-4" /></button>
+                                      </div>
+                                    </div>
                                   </div>
-                                  {!item.linkedRecipeId && (
-                                    <RegenerateButton
-                                      lang={lang}
-                                      busy={regenerating.has(`ing-${item._key}`)}
-                                      onClick={() => regenerateTranslation(`ing-${item._key}`, item.name, item.nameEn ?? '', v => updateIngredientItem(gi, ii, { name: v }), v => updateIngredientItem(gi, ii, { nameEn: v }))}
-                                    />
-                                  )}
                                 </div>
                               )}
                             </SortableRow>
                           ))}
+                          </div>
                         </SortableContext>
                       </DndContext>
                       <button type="button" onClick={() => addIngredientItem(gi)} className="flex h-11 items-center gap-1 rounded-xl px-3 text-base font-medium text-wine hover:bg-wine/10">
@@ -925,7 +942,7 @@ export default function RecipeForm({ existing, reviewFindings, appliedFindingInd
           <DndContext sensors={sensors} onDragEnd={reorderStepGroups}>
             <SortableContext items={stepGroups.map(g => g._key)} strategy={verticalListSortingStrategy}>
               {stepGroups.map((group, gi) => (
-                <SortableRow key={group._key} id={group._key} className="border border-tint/10 rounded-xl p-4 space-y-3">
+                <SortableRow key={group._key} id={group._key} className="border border-tint/10 rounded-xl p-4 phone:p-3 space-y-3">
                   {({ attributes, listeners }) => (
                     <>
                       <div className="flex items-start gap-2">
