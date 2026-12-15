@@ -6,6 +6,7 @@ import { PortionPicker, presetLabels, presetMultipliers } from './PortionPicker'
 import { useBackToClose } from '@/hooks/useBackToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import LinkedIngredientName from './LinkedIngredientName'
+import SourceLink from './SourceLink'
 import RecipeDetailSkeleton from './RecipeDetailSkeleton'
 import Breadcrumbs from './Breadcrumbs'
 import RecipeSectionNav from './RecipeSectionNav'
@@ -1934,10 +1935,8 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
             </h2>
             <ul className="space-y-1.5">
               {displayRecipe.sources.map(s => (
-                <li key={s.url} className="text-sm">
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-wine hover:text-wine/80 underline">
-                    {s.title}
-                  </a>
+                <li key={s.title} className="text-sm">
+                  <SourceLink source={s} />
                 </li>
               ))}
             </ul>

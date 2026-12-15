@@ -72,7 +72,7 @@ export interface Recipe {
   aiGenerated?: boolean
   // Citations shown in an "extra info" section. Editable for regular
   // recipes, hidden when empty; read-only once aiGenerated is true.
-  sources?: { title: string; url: string }[]
+  sources?: { title: string; url?: string }[]
   hidden?: boolean
   tips?: string[]        // Hebrew tips
   tipsEn?: string[]      // English tips

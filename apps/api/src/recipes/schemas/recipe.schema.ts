@@ -89,7 +89,7 @@ export class Recipe {
   // read-only "Sources" section for AI recipes; for regular recipes the
   // same field is a normal editable field (hidden in view mode when empty).
   @Prop({ type: [{ title: String, url: String }], default: [] })
-  sources?: { title: string; url: string }[]
+  sources?: { title: string; url?: string }[]
 
   @Prop({ default: false })
   hidden?: boolean

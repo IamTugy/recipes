@@ -74,3 +74,8 @@ test('a guest reads the recipe and its counts, never its owner or review trail',
   })
   assert.deepEqual(guest, { id: 'r1', title: 'Shakshuka', steps: [], averageRating: 4.5, status: 'published' })
 })
+
+test('a source may have no link, but never an empty one', () => {
+  assert.deepEqual(recipeDraftInputSchema.parse({ title: 'Maamoul', sources: [{ title: 'A baking course' }] }).sources, [{ title: 'A baking course' }])
+  assert.throws(() => recipeDraftInputSchema.parse({ title: 'Maamoul', sources: [{ title: 'A baking course', url: '' }] }))
+})

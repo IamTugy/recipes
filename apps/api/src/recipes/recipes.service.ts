@@ -38,11 +38,11 @@ function isCastError(err: unknown): boolean {
 // output - this catches sources that made it past that first dedup pass,
 // e.g. from re-running research or merging citations another way). Falls
 // back to the URL when the title is empty.
-function dedupeSources(sources?: { title: string; url: string }[]): { title: string; url: string }[] | undefined {
+function dedupeSources(sources?: { title: string; url?: string }[]): { title: string; url?: string }[] | undefined {
   if (!sources) return sources
   const seen = new Set<string>()
   return sources.filter(s => {
-    const key = (s.title.trim() || s.url.trim()).toLowerCase()
+    const key = (s.title.trim() || (s.url ?? '').trim()).toLowerCase()
     if (seen.has(key)) return false
     seen.add(key)
     return true
