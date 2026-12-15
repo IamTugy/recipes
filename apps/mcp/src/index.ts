@@ -28,6 +28,9 @@ function randomToken(bytes: number): string {
 // The recipe fields an agent can write, straight from the shared contract the API validates with.
 const recipeFieldsSchema = recipeDraftInputSchema.shape
 
+// Every recipe route in the API is keyed by the recipe's id; a title slug answers 404.
+const recipeIdSchema = z.string().min(1).describe("The recipe's id: `_id` in list_my_recipes, or what create_recipe returned")
+
 function textResult(text: string) {
   return { content: [{ type: 'text' as const, text }] }
 }
@@ -48,7 +51,7 @@ function createServer(bearerToken?: string): McpServer {
     },
     async () => {
       try {
-        return textResult(JSON.stringify(await listMyRecipes(bearerToken), null, 2))
+        return textResult(JSON.stringify(await listMyRecipes({ bearer: bearerToken }), null, 2))
       } catch (err) {
         return errorResult(err)
       }
@@ -59,12 +62,12 @@ function createServer(bearerToken?: string): McpServer {
     'get_my_recipe',
     {
       title: 'Get one of my recipes',
-      description: 'Fetches a single recipe you own by its slug, including drafts, pending review, and rejected ones.',
-      inputSchema: { slug: z.string() },
+      description: 'Fetches a single recipe you own by its id, including drafts, pending review, and rejected ones.',
+      inputSchema: { id: recipeIdSchema },
     },
-    async ({ slug }) => {
+    async ({ id }) => {
       try {
-        return textResult(JSON.stringify(await getMyRecipe(slug, bearerToken), null, 2))
+        return textResult(JSON.stringify(await getMyRecipe({ id, bearer: bearerToken }), null, 2))
       } catch (err) {
         return errorResult(err)
       }
@@ -90,12 +93,12 @@ function createServer(bearerToken?: string): McpServer {
     'get_recipe',
     {
       title: 'Get a published recipe',
-      description: 'Fetches a single published recipe by its slug. No login required.',
-      inputSchema: { slug: z.string() },
+      description: 'Fetches a single published recipe by its id. No login required.',
+      inputSchema: { id: recipeIdSchema },
     },
-    async ({ slug }) => {
+    async ({ id }) => {
       try {
-        return textResult(JSON.stringify(await getPublicRecipe(slug), null, 2))
+        return textResult(JSON.stringify(await getPublicRecipe({ id }), null, 2))
       } catch (err) {
         return errorResult(err)
       }
@@ -106,13 +109,13 @@ function createServer(bearerToken?: string): McpServer {
     'create_recipe',
     {
       title: 'Create a recipe draft',
-      description: 'Creates a new private draft recipe owned by the authenticated user. Only title is required, but fill in as much as you can from the source (e.g. a photo of a recipe) - always provide BOTH the Hebrew and English fields (title/titleHe, description/descriptionEn, tags/tagsEn, and nameEn/instructionEn on every ingredient and step) rather than leaving one language blank, and always follow up with upload_recipe_photo before calling submit_recipe_for_review - a recipe cannot go live without a real photo.',
+      description: 'Creates a new private draft recipe owned by the authenticated user. Only title is required, but fill in as much as you can from the source (e.g. a photo of a recipe) - always provide BOTH the Hebrew and English fields (title/titleHe, description/descriptionEn, tags/tagsEn, and nameEn/instructionEn on every ingredient and step) rather than leaving one language blank. Also fill nutrition: estimate it yourself from the ingredients (per 100 g, plus the weight of one serving), so the owner never has to run the estimate again. Always follow up with upload_recipe_photo before calling submit_recipe_for_review - a recipe cannot go live without a real photo.',
       inputSchema: recipeFieldsSchema,
     },
     async (fields) => {
       try {
-        const recipe = await createRecipe(fields, bearerToken)
-        return textResult(`Created draft recipe with slug "${recipe.slug}". Use upload_recipe_photo to attach a photo, then submit_recipe_for_review when ready.`)
+        const { id } = await createRecipe({ body: fields, bearer: bearerToken })
+        return textResult(`Created draft recipe with id "${id}". Use upload_recipe_photo to attach a photo, then submit_recipe_for_review when ready.`)
       } catch (err) {
         return errorResult(err)
       }
@@ -123,13 +126,13 @@ function createServer(bearerToken?: string): McpServer {
     'update_recipe',
     {
       title: 'Update a recipe',
-      description: 'Updates an existing recipe owned by the authenticated user. Only provided fields are changed; the recipe must not be pending review. If the recipe is missing a photo or the English (or Hebrew) translation of any field, fill those in here rather than leaving them blank.',
-      inputSchema: { slug: z.string(), ...recipeDraftInputSchema.partial().shape },
+      description: 'Updates an existing recipe owned by the authenticated user. Only provided fields are changed; the recipe must not be pending review. If the recipe is missing a photo or the English (or Hebrew) translation of any field, fill those in here rather than leaving them blank, and the same for nutrition.',
+      inputSchema: { id: recipeIdSchema, ...recipeDraftInputSchema.partial().shape },
     },
-    async ({ slug, ...fields }) => {
+    async ({ id, ...fields }) => {
       try {
-        await updateRecipe(slug, fields, bearerToken)
-        return textResult(`Updated recipe "${slug}".`)
+        await updateRecipe({ id, body: fields, bearer: bearerToken })
+        return textResult(`Updated recipe "${id}".`)
       } catch (err) {
         return errorResult(err)
       }
@@ -142,21 +145,21 @@ function createServer(bearerToken?: string): McpServer {
       title: 'Upload a recipe photo',
       description: 'Uploads a photo for a recipe from base64-encoded image data and sets it as the recipe\'s image. A published-quality photo is required before a recipe can be submitted for review.',
       inputSchema: {
-        slug: z.string(),
+        id: recipeIdSchema,
         imageBase64: z.string().describe('Base64-encoded image bytes, no data: URI prefix'),
         contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
       },
     },
-    async ({ slug, imageBase64, contentType }) => {
+    async ({ id, imageBase64, contentType }) => {
       try {
-        const publicUrl = await presignAndUploadPhoto(slug, imageBase64, contentType, bearerToken)
-        await updateRecipe(slug, { image: publicUrl }, bearerToken)
+        const publicUrl = await presignAndUploadPhoto({ id, imageBase64, contentType, bearer: bearerToken })
+        await updateRecipe({ id, body: { image: publicUrl }, bearer: bearerToken })
         // Echo the photo back as an image content block, not just a URL -
         // clients that render tool results inline (Claude, and increasingly
         // others) show the actual uploaded photo in the chat as confirmation.
         return {
           content: [
-            { type: 'text' as const, text: `Uploaded photo and set it on recipe "${slug}": ${publicUrl}` },
+            { type: 'text' as const, text: `Uploaded photo and set it on recipe "${id}": ${publicUrl}` },
             { type: 'image' as const, data: imageBase64, mimeType: contentType },
           ],
         }
@@ -171,12 +174,12 @@ function createServer(bearerToken?: string): McpServer {
     {
       title: 'Submit a recipe for review',
       description: 'Submits a complete draft recipe for admin review. All fields must be filled in (both Hebrew and English) and a real photo uploaded via upload_recipe_photo, or this fails listing what is missing - call upload_recipe_photo and update_recipe first if it does.',
-      inputSchema: { slug: z.string() },
+      inputSchema: { id: recipeIdSchema },
     },
-    async ({ slug }) => {
+    async ({ id }) => {
       try {
-        await submitForReview(slug, bearerToken)
-        return textResult(`Submitted "${slug}" for review.`)
+        await submitForReview({ id, bearer: bearerToken })
+        return textResult(`Submitted "${id}" for review.`)
       } catch (err) {
         return errorResult(err)
       }
