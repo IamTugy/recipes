@@ -928,7 +928,9 @@ export default function RecipeDetail({ onAddTimer, timers, onAddToShoppingList, 
         {canEdit && (
           <div className="pb-1 mb-1 border-b border-tint/10">
             <button type="button"
-              onClick={() => { closeActionsMenu(); navigate({ to: '/recipes/$id/edit', params: { id: id } }) }}
+              // No closeActionsMenu first: closing takes the menu's history entry back off, and that back would land
+              // after the router's queued push and undo it. Leaving the screen unmounts the menu anyway.
+              onClick={() => { void navigate({ to: '/recipes/$id/edit', params: { id } }) }}
               disabled={recipe.status === 'pending_review'}
               title={recipe.status === 'pending_review' ? (tx.lockedWhilePendingAIReview) : undefined}
               className="flex items-center gap-3 w-full text-start px-3 py-[13.5px] rounded-lg text-sm font-medium text-ink/80 hover:bg-tint/6 transition-colors disabled:opacity-40"
