@@ -60,12 +60,12 @@ export type StepGroup = z.infer<typeof stepGroupSchema>
 
 // Per 100g, usually estimated by AI; servingWeight is grams per serving.
 export const nutritionSchema = z.object({
-  calories: z.number().min(0).optional(),
-  protein: z.number().min(0).optional(),
-  carbs: z.number().min(0).optional(),
-  fat: z.number().min(0).optional(),
-  servingWeight: z.number().min(0).optional(),
-})
+  calories: z.number().min(0).optional().describe('kcal per 100 g'),
+  protein: z.number().min(0).optional().describe('Grams of protein per 100 g'),
+  carbs: z.number().min(0).optional().describe('Grams of carbohydrate per 100 g'),
+  fat: z.number().min(0).optional().describe('Grams of fat per 100 g'),
+  servingWeight: z.number().min(0).optional().describe('Grams in one serving'),
+}).describe('Nutrition per 100 g, estimated from the ingredients')
 export type Nutrition = z.infer<typeof nutritionSchema>
 
 export const sourceSchema = z.object({ title: text.min(1), url: text.min(1) })

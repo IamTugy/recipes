@@ -25,7 +25,7 @@ interface RecipeCardProps {
 
 // 36px to the eye, 44px to the finger (the ::after ring).
 const photoButton =
-  'relative flex size-9 items-center after:absolute after:-inset-1 after:content-[\'\'] justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-wine'
+  'relative flex size-9 shrink-0 items-center after:absolute after:-inset-1 after:content-[\'\'] justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-wine'
 
 // A recipe in a grid: the photo carries it, the title under it, then time, difficulty and rating. The
 // description shows once a card is wide enough to read it (tablet and up).
@@ -63,29 +63,33 @@ export default function RecipeCard({
           loading={imageLoading ?? (index < 4 ? 'eager' : 'lazy')}
           fetchPriority={imageFetchPriority ?? (index === 0 ? 'high' : 'auto')}
         />
-        <div className="absolute inset-x-2 top-2 flex items-start gap-2">
-          {isNew && <span className="rounded-full bg-wine-fill px-2.5 py-1 text-xs font-semibold text-on-wine">{tx.newRecipe}</span>}
-          {statusBadge && <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', statusBadge.className)}>{statusBadge.label}</span>}
-          <span className="flex-1" />
-          {editable && (
+        {/* Badges stack down the start edge so a narrow phone card never squeezes the buttons. */}
+        <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-1">
+            {isNew && <span className="rounded-full bg-wine-fill px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-on-wine">{tx.newRecipe}</span>}
+            {statusBadge && <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap', statusBadge.className)}>{statusBadge.label}</span>}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            {editable && (
+              <button
+                type="button"
+                onClick={event => { event.preventDefault(); navigate({ to: '/recipes/$id/edit', params: { id: recipe.id } }) }}
+                className={photoButton}
+                aria-label={tx.editRecipe}
+              >
+                <Pencil aria-hidden className="size-4" />
+              </button>
+            )}
             <button
               type="button"
-              onClick={event => { event.preventDefault(); navigate({ to: '/recipes/$id/edit', params: { id: recipe.id } }) }}
-              className={photoButton}
-              aria-label={tx.editRecipe}
+              onClick={event => { event.preventDefault(); onToggleFavorite(recipe.id) }}
+              className={cn(photoButton, isFavorite && 'bg-tomato text-white hover:bg-tomato')}
+              aria-label={isFavorite ? tx.removeFromFavorites : tx.addToFavorites}
+              aria-pressed={isFavorite}
             >
-              <Pencil aria-hidden className="size-4" />
+              <Heart aria-hidden className="size-4" fill={isFavorite ? 'currentColor' : 'none'} />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={event => { event.preventDefault(); onToggleFavorite(recipe.id) }}
-            className={cn(photoButton, isFavorite && 'bg-tomato text-white hover:bg-tomato')}
-            aria-label={isFavorite ? tx.removeFromFavorites : tx.addToFavorites}
-            aria-pressed={isFavorite}
-          >
-            <Heart aria-hidden className="size-4" fill={isFavorite ? 'currentColor' : 'none'} />
-          </button>
+          </div>
         </div>
       </div>
 

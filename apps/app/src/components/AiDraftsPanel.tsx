@@ -1,73 +1,43 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { useAuth } from '@clerk/react'
-import { usePendingDrafts, deleteRecipe } from '../hooks/useRecipes'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { usePendingDrafts } from '../hooks/useRecipes'
 import { useLanguage } from '../hooks/useLanguage'
-import { useToast } from '../hooks/useToast'
-import { ApiError } from '../lib/api'
-import { t } from "../i18n";
+import { t } from '../i18n'
 
-// Shown above the recipe editor whenever more than one bulk-AI-generated
-// draft is still pending review (not yet saved by the user). See the
-// Global Constraints note in the implementation plan for why this is a
-// horizontal strip rather than a true side column - RecipeForm's
-// single-column layout doesn't have room for one without a page rewrite.
+const stepButton =
+  'flex size-11 shrink-0 items-center justify-center rounded-xl text-ink/70 transition-colors hover:bg-tint/5 hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent'
+
+// Above the editor while more than one draft waits to be saved: one row that says where you are among them and steps
+// to the previous or next one. A row, not a list of every draft, so a big import doesn't push the form off the screen.
 export default function AiDraftsPanel() {
   const { lang } = useLanguage()
-        const tx = t[lang]
+  const tx = t[lang]
   const navigate = useNavigate()
-  const { getToken } = useAuth()
   // Shown on the editor, whose recipe is the current draft.
   const { id: currentId } = useParams({ strict: false })
-  const { recipes, loading, reload } = usePendingDrafts()
-  const { showToast } = useToast()
+  const { recipes, loading } = usePendingDrafts()
 
   if (loading || recipes.length <= 1) return null
 
-  async function handleRemove(id: string, e: React.MouseEvent) {
-    e.preventDefault()
-    e.stopPropagation()
-    try {
-      await deleteRecipe(id, getToken)
-    } catch (err) {
-      const message = err instanceof ApiError ? err.message : (tx.failedToDeleteTheRecipe)
-      showToast(message, 'error')
-      return
-    }
-    await reload()
-    if (id !== currentId) return
-    const next = recipes.find(r => r.id !== id)
-    void (next ? navigate({ to: '/recipes/$id/edit', params: { id: next.id } }) : navigate({ to: '/my-recipes' }))
+  const index = recipes.findIndex(recipe => recipe.id === currentId)
+  const previous = index > 0 ? recipes[index - 1] : undefined
+  const next = recipes[index + 1]
+
+  function open({ id }: { id: string }) {
+    void navigate({ to: '/recipes/$id/edit', params: { id } })
   }
 
   return (
-    <div className="max-w-3xl mx-auto mb-4">
-      <div className="card p-3 space-y-1.5">
-        <p className="text-xs font-semibold text-ink/50 px-1">
-          {tx.draftsInProgress(recipes.length)}
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {recipes.map(r => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => navigate({ to: '/recipes/$id/edit', params: { id: r.id } })}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                r.id === currentId ? 'bg-wine/10 text-wine' : 'text-ink/70 hover:bg-tint/5'
-              }`}
-            >
-              <span className="max-w-40 truncate">{r.title || (tx.untitled)}</span>
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={e => handleRemove(r.id, e)}
-                className="text-ink/30 hover:text-red-400"
-              >
-                ✕
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+    <nav aria-label={tx.draftsNavigation} className="mx-auto mb-4 flex max-w-3xl items-center gap-1 rounded-2xl border border-tint/10 bg-card p-1">
+      <button type="button" disabled={!previous} onClick={() => previous && open(previous)} aria-label={tx.previousDraft} className={stepButton}>
+        <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
+      </button>
+      <p className="min-w-0 flex-1 truncate text-center text-sm text-ink/70">
+        {index === -1 ? tx.draftsInProgress(recipes.length) : tx.draftPosition(index + 1, recipes.length)}
+      </p>
+      <button type="button" disabled={!next} onClick={() => next && open(next)} aria-label={tx.nextDraft} className={stepButton}>
+        <ChevronRight aria-hidden className="size-5 rtl:rotate-180" />
+      </button>
+    </nav>
   )
 }
