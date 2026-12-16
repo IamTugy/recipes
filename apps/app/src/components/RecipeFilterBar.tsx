@@ -90,7 +90,7 @@ export default function RecipeFilterBar({
           {tx.categories.all}
         </button>
         {extraChips?.map(extra => (
-          <button type="button" key={extra.key} onClick={extra.onClick} className={chip(extra.active)}>
+          <button type="button" key={extra.key} onClick={extra.onClick} aria-pressed={extra.active} className={chip(extra.active)}>
             {extra.label}
           </button>
         ))}

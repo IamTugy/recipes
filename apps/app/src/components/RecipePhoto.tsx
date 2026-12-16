@@ -1,5 +1,5 @@
 import { categoryEmoji } from '@/i18n'
-import { resizedImage, type ImageWidth } from '@/lib/image'
+import { isShownPhoto, resizedImage, type ImageWidth } from '@/lib/image'
 import { cn } from '@/lib/utils'
 import type { Recipe } from '@/types'
 import SkeletonImage from './SkeletonImage'
@@ -30,9 +30,4 @@ export default function RecipePhoto({ recipe, width, alt = '', className, loadin
       <span className="text-5xl opacity-70 phone:text-4xl">{categoryEmoji[recipe.category]}</span>
     </div>
   )
-}
-
-// Our own uploads (and same-origin files) only: older recipes point at third-party pages that no longer serve the image.
-function isShownPhoto(url: string): boolean {
-  return url.includes('assets.tugy.dev') || url.startsWith('/')
 }

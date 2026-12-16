@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { BookOpen, ChevronDown, Globe, Pencil, Plus, Search, SearchX } from 'lucide-react'
+import { BookOpen, ChevronDown, Globe, Image as ImageIcon, Pencil, Plus, Search, SearchX } from 'lucide-react'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
 import { EmptyState } from './EmptyState'
@@ -32,6 +32,7 @@ import {
   getSharedKosher, setSharedKosher,
   getSharedSort, setSharedSort,
 } from '../lib/sharedRecipeFilters'
+import { isShownPhoto } from '../lib/image'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import TranslatedText from './TranslatedText'
 
@@ -75,9 +76,14 @@ export default function MyRecipesPage() {
   const navigate = useNavigate()
   const { userId } = useAuth()
   const isOwner = userId === OWNER_USER_ID
-  const activeTab: PageTab = route.useSearch().tab ?? 'recipes'
+  const { tab, photo } = route.useSearch()
+  const activeTab: PageTab = tab ?? 'recipes'
+  const withPhotoOnly = photo === '1'
+  function setSearchParams(next: { tab?: PageTab; photo?: '1' }) {
+    void navigate({ to: '/my-recipes', search: { tab, photo, ...next }, replace: true, resetScroll: false })
+  }
   function setActiveTab(next: PageTab) {
-    void navigate({ to: '/my-recipes', search: { tab: next === 'recipes' ? undefined : next }, replace: true, resetScroll: false })
+    setSearchParams({ tab: next === 'recipes' ? undefined : next })
   }
   const { recipes, loading } = useMyRecipes()
   const { favoriteSlugs, toggle: toggleFavorite } = useFavorites()
@@ -95,7 +101,7 @@ export default function MyRecipesPage() {
   const [sortBy, setSortBy] = useState<SortOption>(() => (getSharedSort() as SortOption) || 'rating')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-  const filtersKey = JSON.stringify([search, [...activeCategories], [...activeDifficulties], [...activeDietary], [...activeKosher], activeStatus, sortBy])
+  const filtersKey = JSON.stringify([search, [...activeCategories], [...activeDifficulties], [...activeDietary], [...activeKosher], activeStatus, withPhotoOnly, sortBy])
   const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey)
   if (filtersKey !== prevFiltersKey) {
     setPrevFiltersKey(filtersKey)
@@ -120,7 +126,7 @@ export default function MyRecipesPage() {
   }
 
   const hasActiveFilters = !!search || activeCategories.size > 0 || activeDifficulties.size > 0
-    || activeDietary.size > 0 || activeKosher.size > 0 || !!activeStatus
+    || activeDietary.size > 0 || activeKosher.size > 0 || !!activeStatus || withPhotoOnly
 
   function clearAllFilters() {
     setActiveCategories(new Set())
@@ -128,11 +134,13 @@ export default function MyRecipesPage() {
     setActiveDietary(new Set())
     setActiveKosher(new Set())
     setActiveStatus(null)
+    setSearchParams({ photo: undefined })
   }
 
   const filtered = useMemo(() => {
     let list = recipes
     if (activeStatus) list = list.filter(r => (r.status ?? 'published') === activeStatus)
+    if (withPhotoOnly) list = list.filter(r => !!r.image && isShownPhoto(r.image))
     if (activeCategories.size) list = list.filter(r => activeCategories.has(r.category))
     if (activeDifficulties.size) list = list.filter(r => activeDifficulties.has(r.difficulty))
     if (activeDietary.size) {
@@ -161,7 +169,7 @@ export default function MyRecipesPage() {
       list = [...list].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
     }
     return list
-  }, [recipes, search, activeCategories, activeDifficulties, activeDietary, activeKosher, activeStatus, sortBy])
+  }, [recipes, search, activeCategories, activeDifficulties, activeDietary, activeKosher, activeStatus, withPhotoOnly, sortBy])
 
   const paged = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
   // Two groups: what I'm working on, and what I published for everyone (with or without newer changes), apart and
@@ -243,6 +251,12 @@ export default function MyRecipesPage() {
           activeCategories={activeCategories}
           onToggleCategory={cat => toggleInSet({ setter: setActiveCategories, value: cat })}
           onClearCategories={() => setActiveCategories(new Set())}
+          extraChips={[{
+            key: 'photo',
+            label: <><ImageIcon aria-hidden className="size-4" />{tx.withPhoto}</>,
+            active: withPhotoOnly,
+            onClick: () => setSearchParams({ photo: withPhotoOnly ? undefined : '1' }),
+          }]}
           activeDifficulties={activeDifficulties}
           onToggleDifficulty={d => toggleInSet({ setter: setActiveDifficulties, value: d })}
           activeDietary={activeDietary}

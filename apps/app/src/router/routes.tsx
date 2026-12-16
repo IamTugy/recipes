@@ -106,7 +106,11 @@ export const MY_RECIPES_TABS = ['recipes', 'submissions', 'jobs'] as const
 const myRecipesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/my-recipes',
-  validateSearch: z.object({ tab: z.enum(MY_RECIPES_TABS).optional().catch(undefined) }),
+  // `photo=1` narrows the cookbook to recipes that have a photo: the drafts that can be published.
+  validateSearch: z.object({
+    tab: z.enum(MY_RECIPES_TABS).optional().catch(undefined),
+    photo: z.literal('1').optional().catch(undefined),
+  }),
   component: MyRecipesPage,
 })
 // Submissions and Jobs became tabs of My Recipes; old links still land on them.
