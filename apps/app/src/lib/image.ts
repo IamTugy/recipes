@@ -1,3 +1,8 @@
+// Our own uploads (and same-origin files) only: older recipes point at third-party pages that no longer serve the image.
+export function isShownPhoto(url: string): boolean {
+  return url.includes('assets.tugy.dev') || url.startsWith('/')
+}
+
 const R2_PUBLIC_URL = 'https://recipes-assets.tugy.dev'
 
 // Must match ALLOWED_WIDTHS in api/src/share/share-image.service.ts - the
