@@ -6,7 +6,7 @@
 minimum_release_age = "7d"
 
 [tools]
-node = "24.14.0"
+node = "26.15.0"
 pnpm = "10.30.3"
 gh = "2.102.0"
 # The no-smell scan (`pnpm smell`) and the Claude hooks.
