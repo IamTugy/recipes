@@ -2,6 +2,7 @@
   "compilerOptions": {
     "module": "commonjs",
     "target": "ES2021",
+    "lib": ["ES2023"],
     "declaration": false,
     "moduleResolution": "node",
     "emitDecoratorMetadata": true,
