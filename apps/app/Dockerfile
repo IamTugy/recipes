@@ -1,7 +1,8 @@
 # Built from the repo root (the deploy workflow's context), so the workspace lockfile is in reach.
 FROM node:26.15.0-alpine AS builder
 WORKDIR /repo
-RUN corepack enable
+# Node 25+ ships without corepack: install the pnpm package.json pins.
+RUN npm install -g pnpm@10.30.3
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/app/package.json apps/app/
 # Workspace packages are built while installing (their `prepare` script), so their sources come first.
