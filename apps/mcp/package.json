@@ -19,7 +19,7 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/ioredis-mock": "8.2.8",
-    "@types/node": "^22.10.5",
+    "@types/node": "^26.6.4",
     "ioredis-mock": "^8.13.1",
     "typescript": "^5.7.3"
   }

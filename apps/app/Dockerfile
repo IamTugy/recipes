@@ -1,5 +1,5 @@
 # Built from the repo root (the deploy workflow's context), so the workspace lockfile is in reach.
-FROM node:24-alpine AS builder
+FROM node:26.15.0-alpine AS builder
 WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
